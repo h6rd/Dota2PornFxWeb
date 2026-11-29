@@ -1,6 +1,58 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Earth Spirit Zemelya",
+      "category": "heroes"
+    },
+    {
+      "name": "Arc Warden Portrait",
+      "category": "hero-icons"
+    },
+    {
+      "name": "Frieren Background",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Brewmaster Loaded Prospects",
+      "category": "heroes"
+    },
+    {
+      "name": "Pobeda",
+      "category": "sounds"
+    },
+    {
+      "name": "Zloy Meepo",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Queen Of Pain Malenia",
+      "category": "heroes"
+    },
+    {
+      "name": "Light-Grey Hud",
+      "category": "huds"
+    },
+    {
+      "name": "Sora V2 Hud",
+      "category": "huds"
+    },
+    {
+      "name": "Shadow Fiend Ult Bezdarniy143",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Tinker Og Icons",
+      "category": "heroes"
+    },
+    {
+      "name": "Techies Og Icons",
+      "category": "heroes"
+    },
+    {
+      "name": "Batrider Night Terror Crow",
+      "category": "heroes"
+    },
+    {
       "name": "Queen Of Pain Marika",
       "category": "heroes"
     },
@@ -18526,6 +18578,110 @@
         "meta": {
           "date": 1795821008
         }
+      },
+      {
+        "name": "Batrider Night Terror Crow",
+        "preview": "Batrider Night Terror Crow.webp",
+        "file": "Batrider Night Terror Crow.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "andrej33"
+          }
+        ],
+        "meta": {
+          "date": 1795944761,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Techies Og Icons",
+        "preview": "Techies Og Icons.webp",
+        "file": "Techies Og Icons.zip",
+        "tags": {
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "кирпич фиолетовый"
+          }
+        ],
+        "meta": {
+          "date": 1795944761,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Tinker Og Icons",
+        "preview": "Tinker Og Icons.webp",
+        "file": "Tinker Og Icons.zip",
+        "tags": {
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "кирпич фиолетовый"
+          }
+        ],
+        "meta": {
+          "date": 1795944761,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Queen Of Pain Malenia",
+        "preview": "Queen Of Pain Malenia.webp",
+        "file": "Queen Of Pain Malenia.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "woldraks"
+          }
+        ],
+        "meta": {
+          "date": 1795944761,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Brewmaster Loaded Prospects",
+        "preview": "Brewmaster Loaded Prospects.webp",
+        "file": "Brewmaster Loaded Prospects.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "simonchmel"
+          }
+        ],
+        "meta": {
+          "date": 1795944761,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Earth Spirit Zemelya",
+        "preview": "Earth Spirit Zemelya.webp",
+        "file": "Earth Spirit Zemelya.zip",
+        "links": [
+          {
+            "type": "modded",
+            "url": "PerDynn"
+          },
+          {
+            "type": "author",
+            "url": "Harlord"
+          }
+        ],
+        "meta": {
+          "date": 1795944761,
+          "commit-sha": ""
+        }
       }
     ],
     "shaders": [
@@ -27417,6 +27573,36 @@
         "meta": {
           "date": 1795693403
         }
+      },
+      {
+        "name": "Sora V2 Hud",
+        "preview": "Sora V2 Hud.webp",
+        "file": "Sora V2 Hud.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "smirnoff"
+          }
+        ],
+        "meta": {
+          "date": 1795944761,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Light-Grey Hud",
+        "preview": "Light-Grey Hud.webp",
+        "file": "Light-Grey Hud.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "anyquu"
+          }
+        ],
+        "meta": {
+          "date": 1795944761,
+          "commit-sha": ""
+        }
       }
     ],
     "high-five": [
@@ -30725,6 +30911,24 @@
         "meta": {
           "date": 1795501252
         }
+      },
+      {
+        "name": "Frieren Background",
+        "preview": "Frieren Background.webp",
+        "file": "Frieren Background.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "Astolfo I Fate"
+          }
+        ],
+        "meta": {
+          "date": 1795944761,
+          "commit-sha": ""
+        }
       }
     ],
     "tools": [
@@ -31830,6 +32034,21 @@
         ],
         "meta": {
           "date": 1795821008
+        }
+      },
+      {
+        "name": "Arc Warden Portrait",
+        "preview": "Arc Warden Portrait.webp",
+        "file": "Arc Warden Portrait.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "зеркальная броня"
+          }
+        ],
+        "meta": {
+          "date": 1795944761,
+          "commit-sha": ""
         }
       }
     ],
@@ -35509,6 +35728,40 @@
         "meta": {
           "date": 1795821008
         }
+      },
+      {
+        "name": "Shadow Fiend Ult Bezdarniy143",
+        "preview": "Shadow Fiend Ult Bezdarniy143.webp",
+        "file": "Shadow Fiend Ult Bezdarniy143.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "я дискурсед вроде"
+          }
+        ],
+        "meta": {
+          "date": 1795944761,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Zloy Meepo",
+        "preview": "Zloy Meepo.webp",
+        "file": "Zloy Meepo.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "stay_bottom#2016"
+          },
+          {
+            "type": "preview",
+            "url": "https://youtu.be/zONtYtVUMAk"
+          }
+        ],
+        "meta": {
+          "date": 1795944761,
+          "commit-sha": ""
+        }
       }
     ],
     "sounds": [
@@ -36127,6 +36380,21 @@
         ],
         "meta": {
           "date": 1795821008
+        }
+      },
+      {
+        "name": "Pobeda",
+        "preview": "Pobeda.webp",
+        "file": "Pobeda.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Anonymous"
+          }
+        ],
+        "meta": {
+          "date": 1795944761,
+          "commit-sha": ""
         }
       }
     ],
