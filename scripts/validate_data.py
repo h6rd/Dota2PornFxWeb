@@ -2,7 +2,9 @@ import json
 import os
 import subprocess
 import sys
+import re
 import unicodedata
+from pathlib import Path
 from collections import Counter
 from urllib.parse import unquote, urlparse
 
@@ -42,6 +44,12 @@ def warn(file, msg):
 def fold(path):
     return unicodedata.normalize("NFC", path).casefold()
 
+def asset_name(fname):
+    p = Path(fname)
+    stem = fname[: -len(p.suffix)] if p.suffix else fname
+    stem = re.sub(r"[^A-Za-z0-9_.-]+", ".", stem)
+    stem = re.sub(r"\.{2,}", ".", stem).strip(".")
+    return (stem or "mod") + p.suffix
 
 class PathIndex:
     def __init__(self, paths):
@@ -146,6 +154,9 @@ class Validator:
 
         index = self.files_index if is_file else self.previews_index
         status, actual = index.lookup(full)
+        if status == "missing" and is_file:
+            head, _, tail = full.rpartition("/")
+            status, actual = index.lookup(f"{head}/{asset_name(tail)}")
         if is_file and actual:
             self.referenced_files.add(actual)
 

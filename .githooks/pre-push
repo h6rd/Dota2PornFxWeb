@@ -42,6 +42,7 @@ run() {
 
 if touched '^(assets/(data|files|previews)/|scripts/validate_data\.py$)'; then
   if have python3; then
+    export GITHUB_TOKEN="${GITHUB_TOKEN:-$(gh auth token 2>/dev/null)}"
     if ! git diff --quiet HEAD -- assets/data 2>/dev/null; then
       echo "pre-push: note - uncommitted changes in assets/data are validated too"
     fi
