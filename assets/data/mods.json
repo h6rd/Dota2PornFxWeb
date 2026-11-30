@@ -1,6 +1,18 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Nude Templar Assassin",
+      "category": "heroes"
+    },
+    {
+      "name": "Nude Lina",
+      "category": "heroes"
+    },
+    {
+      "name": "Crystal Maiden Nude",
+      "category": "heroes"
+    },
+    {
       "name": "Enchantress Nude",
       "category": "heroes"
     },
@@ -18856,6 +18868,78 @@
         ],
         "meta": {
           "date": 1796045590
+        }
+      },
+      {
+        "name": "Crystal Maiden Nude",
+        "preview": "Crystal Maiden Nude.webp",
+        "file": "Crystal Maiden Nude.zip",
+        "tags": {
+          "effects": false,
+          "icons": false,
+          "adult": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "Fr0dech"
+          },
+          {
+            "type": "source",
+            "url": "https://sfmlab.com/"
+          }
+        ],
+        "meta": {
+          "date": 1796046612,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Nude Lina",
+        "preview": "Nude Lina.webp",
+        "file": "Nude Lina.zip",
+        "tags": {
+          "effects": false,
+          "icons": false,
+          "adult": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "Fr0dech"
+          },
+          {
+            "type": "source",
+            "url": "https://sfmlab.com/"
+          }
+        ],
+        "meta": {
+          "date": 1796046652,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Nude Templar Assassin",
+        "preview": "Nude Templar Assassin.webp",
+        "file": "Nude Templar Assassin.zip",
+        "tags": {
+          "effects": false,
+          "icons": false,
+          "adult": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "Fr0dech"
+          },
+          {
+            "type": "source",
+            "url": "https://sfmlab.com/"
+          }
+        ],
+        "meta": {
+          "date": 1796046715,
+          "commit-sha": ""
         }
       }
     ],
