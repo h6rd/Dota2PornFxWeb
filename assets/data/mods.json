@@ -1,6 +1,10 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Abaddon Weary Sovereign",
+      "category": "heroes"
+    },
+    {
       "name": "Nude Templar Assassin",
       "category": "heroes"
     },
@@ -18939,6 +18943,21 @@
         ],
         "meta": {
           "date": 1796046715,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Abaddon Weary Sovereign",
+        "preview": "Abaddon Weary Sovereign.webp",
+        "file": "Abaddon Weary Sovereign.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "драг"
+          }
+        ],
+        "meta": {
+          "date": 1796050467,
           "commit-sha": ""
         }
       }
