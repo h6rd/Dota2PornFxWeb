@@ -1,6 +1,38 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Void Hud",
+      "category": "huds"
+    },
+    {
+      "name": "Crimson Hud",
+      "category": "huds"
+    },
+    {
+      "name": "Twilight Hud",
+      "category": "huds"
+    },
+    {
+      "name": "Anime Hud",
+      "category": "huds"
+    },
+    {
+      "name": "Christmas Winter Hud",
+      "category": "huds"
+    },
+    {
+      "name": "Transparent Hud",
+      "category": "huds"
+    },
+    {
+      "name": "Lonely Winter Hud",
+      "category": "huds"
+    },
+    {
+      "name": "Emerald Hud",
+      "category": "huds"
+    },
+    {
       "name": "Kez Itachi",
       "category": "heroes"
     },
@@ -27515,8 +27547,8 @@
           }
         ],
         "meta": {
-          "date": 1794152898,
-          "commit-sha": "4293b801d30542157c78c4566f586b6ddbe3600a"
+          "date": 1796126393,
+          "commit-sha": ""
         }
       },
       {
@@ -27534,8 +27566,8 @@
           }
         ],
         "meta": {
-          "date": 1794152898,
-          "commit-sha": "4293b801d30542157c78c4566f586b6ddbe3600a"
+          "date": 1796126430,
+          "commit-sha": ""
         }
       },
       {
@@ -27572,8 +27604,8 @@
           }
         ],
         "meta": {
-          "date": 1794152898,
-          "commit-sha": "4293b801d30542157c78c4566f586b6ddbe3600a"
+          "date": 1796126366,
+          "commit-sha": ""
         }
       },
       {
@@ -27633,8 +27665,8 @@
           }
         ],
         "meta": {
-          "date": 1794152898,
-          "commit-sha": "4293b801d30542157c78c4566f586b6ddbe3600a"
+          "date": 1796126452,
+          "commit-sha": ""
         }
       },
       {
@@ -27955,6 +27987,82 @@
         ],
         "meta": {
           "date": 1795944761
+        }
+      },
+      {
+        "name": "Christmas Winter Hud",
+        "preview": "Christmas Winter Hud.webp",
+        "file": "Christmas Winter Hud.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "lssqqqq"
+          },
+          {
+            "type": "preview",
+            "url": "https://youtu.be/veAyPRO5XTQ"
+          }
+        ],
+        "meta": {
+          "date": 1796126105,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Transparent Hud",
+        "preview": "Transparent Hud.webp",
+        "file": "Transparent Hud.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "lssqqqq"
+          },
+          {
+            "type": "preview",
+            "url": "https://youtu.be/N_Vr9PiTqYA"
+          }
+        ],
+        "meta": {
+          "date": 1796126105,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Lonely Winter Hud",
+        "preview": "Lonely Winter Hud.webp",
+        "file": "Lonely Winter Hud.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "lssqqqq"
+          },
+          {
+            "type": "preview",
+            "url": "https://youtu.be/6c-uI1coy_s"
+          }
+        ],
+        "meta": {
+          "date": 1796126105,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Emerald Hud",
+        "preview": "Emerald Hud.webp",
+        "file": "Emerald Hud.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "lssqqqq"
+          },
+          {
+            "type": "preview",
+            "url": "https://youtu.be/0JcTVxPTbs0"
+          }
+        ],
+        "meta": {
+          "date": 1796126105,
+          "commit-sha": ""
         }
       }
     ],
