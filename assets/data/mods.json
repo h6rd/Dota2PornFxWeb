@@ -1,6 +1,22 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Sniper Terraria Sounds Sfx",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Faceless Void Dioo",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Anti Mage Serga Chapalov",
+      "category": "hero-icons"
+    },
+    {
+      "name": "Kaneki And Rize",
+      "category": "backgrounds"
+    },
+    {
       "name": "Crystal Interface",
       "category": "parts"
     },
@@ -31388,6 +31404,24 @@
         "meta": {
           "date": 1795944761
         }
+      },
+      {
+        "name": "Kaneki And Rize",
+        "preview": "Kaneki And Rize.webp",
+        "file": "Kaneki And Rize.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "красивое уебище"
+          }
+        ],
+        "meta": {
+          "date": 1796168815,
+          "commit-sha": ""
+        }
       }
     ],
     "tools": [
@@ -32521,6 +32555,24 @@
         ],
         "meta": {
           "date": 1795944761
+        }
+      },
+      {
+        "name": "Anti Mage Serga Chapalov",
+        "preview": "Anti Mage Serga Chapalov.webp",
+        "file": "Anti Mage Serga Chapalov.zip",
+        "tags": {
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "Kaspolter"
+          }
+        ],
+        "meta": {
+          "date": 1796168815,
+          "commit-sha": ""
         }
       }
     ],
@@ -36249,6 +36301,40 @@
         ],
         "meta": {
           "date": 1796125753
+        }
+      },
+      {
+        "name": "Faceless Void Dioo",
+        "preview": "Faceless Void Dioo.webp",
+        "file": "Faceless Void Dioo.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Липтон 7319"
+          },
+          {
+            "type": "preview",
+            "url": "https://youtu.be/2diYR_POA5U?si=ANadKM9MBfTRyQ6Z"
+          }
+        ],
+        "meta": {
+          "date": 1796168815,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Sniper Terraria Sounds Sfx",
+        "preview": "Sniper Terraria Sounds Sfx.webp",
+        "file": "Sniper Terraria Sounds Sfx.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "668"
+          }
+        ],
+        "meta": {
+          "date": 1796168815,
+          "commit-sha": ""
         }
       }
     ],
