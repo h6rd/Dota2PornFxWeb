@@ -1,6 +1,26 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Kez Itachi",
+      "category": "heroes"
+    },
+    {
+      "name": "Monkey King Bart",
+      "category": "item-icons"
+    },
+    {
+      "name": "Queen Of Pain Malenia V3",
+      "category": "heroes"
+    },
+    {
+      "name": "Viper Hollow Purple",
+      "category": "heroes"
+    },
+    {
+      "name": "Ringmaster 42",
+      "category": "hero-sounds"
+    },
+    {
       "name": "Abaddon Weary Sovereign",
       "category": "heroes"
     },
@@ -18959,6 +18979,55 @@
         "meta": {
           "date": 1796050467
         }
+      },
+      {
+        "name": "Viper Hollow Purple",
+        "preview": "Viper Hollow Purple.webp",
+        "file": "Viper Hollow Purple.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "archikun"
+          }
+        ],
+        "meta": {
+          "date": 1796125753,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Queen Of Pain Malenia V3",
+        "preview": "Queen Of Pain Malenia V3.webp",
+        "file": "Queen Of Pain Malenia V3.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "woldraks"
+          }
+        ],
+        "meta": {
+          "date": 1796125753,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Kez Itachi",
+        "preview": "Kez Itachi.webp",
+        "file": "Kez Itachi.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "kostyan"
+          }
+        ],
+        "meta": {
+          "date": 1796125753,
+          "commit-sha": ""
+        }
       }
     ],
     "shaders": [
@@ -32047,6 +32116,21 @@
         "meta": {
           "date": 1795332201
         }
+      },
+      {
+        "name": "Monkey King Bart",
+        "preview": "Monkey King Bart.webp",
+        "file": "Monkey King Bart.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "c0nf1"
+          }
+        ],
+        "meta": {
+          "date": 1796125753,
+          "commit-sha": ""
+        }
       }
     ],
     "hero-icons": [
@@ -36044,6 +36128,25 @@
         ],
         "meta": {
           "date": 1795944761
+        }
+      },
+      {
+        "name": "Ringmaster 42",
+        "preview": "Ringmaster 42.webp",
+        "file": "Ringmaster 42.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Липтон 7319"
+          },
+          {
+            "type": "preview",
+            "url": "https://youtu.be/bahrnzmNss8"
+          }
+        ],
+        "meta": {
+          "date": 1796125753,
+          "commit-sha": ""
         }
       }
     ],
