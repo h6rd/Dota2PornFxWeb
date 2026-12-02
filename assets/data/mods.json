@@ -1,6 +1,14 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Viper Hollow Purple",
+      "category": "heroes"
+    },
+    {
+      "name": "Monkey King Bart",
+      "category": "item-icons"
+    },
+    {
       "name": "Sniper Terraria Sounds Sfx",
       "category": "hero-sounds"
     },
@@ -57,15 +65,7 @@
       "category": "heroes"
     },
     {
-      "name": "Monkey King Bart",
-      "category": "item-icons"
-    },
-    {
       "name": "Queen Of Pain Malenia V3",
-      "category": "heroes"
-    },
-    {
-      "name": "Viper Hollow Purple",
       "category": "heroes"
     },
     {
@@ -19047,7 +19047,8 @@
           }
         ],
         "meta": {
-          "date": 1796125753
+          "date": 1796169659,
+          "commit-sha": ""
         }
       },
       {
@@ -32265,7 +32266,8 @@
           }
         ],
         "meta": {
-          "date": 1796125753
+          "date": 1796169632,
+          "commit-sha": ""
         }
       }
     ],
