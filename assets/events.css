@@ -1057,3 +1057,71 @@ html.winter-revealed .header,
 html.hw-on .header {
     background-color: var(--md-header-blur);
 }
+
+/* winter: snowballs */
+.winter-fx-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 60;
+}
+
+.snow-ball {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 18px;
+    height: 18px;
+    margin: -9px 0 0 -9px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff, #e4effa 60%, #b9d3ec);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    pointer-events: none;
+    z-index: 70;
+}
+
+.snow-splat {
+    position: absolute;
+    width: 64px;
+    height: 64px;
+    margin: -32px 0 0 -32px;
+    pointer-events: none;
+    z-index: 45;
+    rotate: var(--r, 0deg);
+    animation: snow-splat 4s ease-out forwards;
+    filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.3));
+}
+
+.snow-splat svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+@keyframes snow-splat {
+    0% {
+        transform: scale(0.2);
+        opacity: 0;
+    }
+
+    6% {
+        transform: scale(1.15);
+        opacity: 1;
+    }
+
+    10% {
+        transform: scale(1);
+    }
+
+    70% {
+        transform: scale(1);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translateY(10px) scale(1.05, 1.25);
+        opacity: 0;
+    }
+}

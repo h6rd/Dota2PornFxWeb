@@ -351,6 +351,117 @@ function setWinterEnabled(on) {
 }
 seasonalHooks.push(setWinterEnabled);
 
+const winterSnowballs = (() => {
+    const html = document.documentElement;
+    const NO_SNOWBALL = '.card, button, a, input, select, textarea, label, video, header, footer, ' +
+        '.info-modal, .info-overlay, .fab, .fab-menu, .nav-rail-wrapper, m3e-nav-rail, .carousel-controls';
+
+    let cv = null, ctx = null, ps = [], raf = 0, lastBall = 0;
+
+    const active = () => html.classList.contains('winter-revealed') && !prefersReducedMotion();
+
+    function size() {
+        if (!cv) return;
+        const d = Math.min(window.devicePixelRatio || 1, 2);
+        cv.width = Math.floor(innerWidth * d);
+        cv.height = Math.floor(innerHeight * d);
+        ctx.setTransform(d, 0, 0, d, 0, 0);
+    }
+
+    function ensure() {
+        if (cv) return;
+        cv = document.createElement('canvas');
+        cv.className = 'winter-fx-canvas';
+        cv.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(cv);
+        ctx = cv.getContext('2d');
+        size();
+        window.addEventListener('resize', size);
+    }
+
+    function puff(x, y, n) {
+        ensure();
+        for (let i = 0; i < n; i++) {
+            const a = Math.random() * Math.PI * 2, s = 1 + Math.random() * 3.2;
+            ps.push({
+                x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 1.2,
+                g: 0.12, r: 1.2 + Math.random() * 2.4, ph: Math.random() * 6.28,
+                life: 0, max: 40 + Math.random() * 40,
+            });
+        }
+        if (!raf) raf = requestAnimationFrame(tick);
+    }
+
+    function tick() {
+        raf = 0;
+        if (!ctx) return;
+        ctx.clearRect(0, 0, innerWidth, innerHeight);
+        ps = ps.filter(p => p.life < p.max && p.y < innerHeight + 20);
+        for (const p of ps) {
+            p.life++;
+            p.vy = Math.min(p.vy + p.g, 3.2);
+            p.vx *= 0.985;
+            p.ph += 0.12;
+            p.x += p.vx + Math.sin(p.ph) * 0.35;
+            p.y += p.vy;
+            const a = Math.min(1, (p.max - p.life) / 25) * 0.8;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255,255,255,${a})`;
+            ctx.fill();
+        }
+        if (ps.length) raf = requestAnimationFrame(tick);
+    }
+
+    function throwBall(e) {
+        if (!active() || e.button !== 0) return;
+        if (e.target.closest(NO_SNOWBALL)) return;
+        const now = performance.now();
+        if (now - lastBall < 250) return;
+        lastBall = now;
+
+        const x = e.clientX, y = e.clientY, px = e.pageX, py = e.pageY;
+        const x0 = innerWidth * (0.2 + Math.random() * 0.6), y0 = innerHeight + 24;
+        const dx = x - x0, dy = y - y0, arc = 90 + Math.random() * 60;
+
+        const ball = document.createElement('i');
+        ball.className = 'snow-ball';
+        const frames = [];
+        for (let i = 0; i <= 8; i++) {
+            const t = i / 8;
+            frames.push({ transform: `translate(${x0 + dx * t}px, ${y0 + dy * t - 4 * arc * t * (1 - t)}px) scale(${1.5 - 0.8 * t})` });
+        }
+        document.body.appendChild(ball);
+        const anim = ball.animate(frames, { duration: 340, easing: 'linear', fill: 'forwards' });
+        anim.onfinish = () => {
+            ball.remove();
+            const s = document.createElement('div');
+            s.className = 'snow-splat';
+            s.style.left = px + 'px';
+            s.style.top = py + 'px';
+            s.style.setProperty('--r', (Math.random() * 360 | 0) + 'deg');
+            s.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="#fff" fill-opacity=".92">' +
+                '<path d="M32 8c5 0 7 6 12 6s9 5 7 10 4 7 1 12-7 4-8 9-8 7-13 4-8-5-12-4-9-6-6-11-3-8 1-12 7-3 9-8 5-6 9-6z"/>' +
+                '<circle cx="10" cy="14" r="3"/><circle cx="54" cy="52" r="2.5"/><circle cx="52" cy="10" r="2"/><circle cx="8" cy="50" r="2.2"/></g></svg>';
+            s.addEventListener('animationend', () => s.remove());
+            document.body.appendChild(s);
+            puff(x, y, 22);
+        };
+    }
+
+    function destroy() {
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0; ps = [];
+        window.removeEventListener('resize', size);
+        if (cv) cv.remove();
+        cv = ctx = null;
+        document.querySelectorAll('.snow-ball, .snow-splat').forEach(n => n.remove());
+    }
+
+    document.addEventListener('click', throwBall, true);
+    seasonalHooks.push(on => { if (!on) destroy(); });
+})();
+
 /* halloween */
 (function () {
     'use strict';
