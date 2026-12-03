@@ -1,6 +1,30 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Anti Mage Benandanti Blade",
+      "category": "heroes"
+    },
+    {
+      "name": "Clinkz Sizzling Saterist",
+      "category": "heroes"
+    },
+    {
+      "name": "Ringmaster Puppet King",
+      "category": "heroes"
+    },
+    {
+      "name": "Broodmother Bee Swarm",
+      "category": "herofx"
+    },
+    {
+      "name": "Pugna Persona",
+      "category": "heroes"
+    },
+    {
+      "name": "Windranger Hawkeye Harlequin",
+      "category": "heroes"
+    },
+    {
       "name": "White Play Button",
       "category": "parts"
     },
@@ -19257,6 +19281,85 @@
         "meta": {
           "date": 1796300795
         }
+      },
+      {
+        "name": "Windranger Hawkeye Harlequin",
+        "preview": "Windranger Hawkeye Harlequin.webp",
+        "file": "Windranger Hawkeye Harlequin.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "J0nathan550"
+          }
+        ],
+        "meta": {
+          "date": 1796304928,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Pugna Persona",
+        "preview": "Pugna Persona.webp",
+        "file": "Pugna Persona.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "J0nathan550"
+          }
+        ],
+        "meta": {
+          "date": 1796304928,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Ringmaster Puppet King",
+        "preview": "Ringmaster Puppet King.webp",
+        "file": "Ringmaster Puppet King.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "J0nathan550"
+          }
+        ],
+        "meta": {
+          "date": 1796304928,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Clinkz Sizzling Saterist",
+        "preview": "Clinkz Sizzling Saterist.webp",
+        "file": "Clinkz Sizzling Saterist.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "J0nathan550"
+          }
+        ],
+        "meta": {
+          "date": 1796304928,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Anti Mage Benandanti Blade",
+        "preview": "Anti Mage Benandanti Blade.webp",
+        "file": "Anti Mage Benandanti Blade.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "J0nathan550"
+          }
+        ],
+        "meta": {
+          "date": 1796304928,
+          "commit-sha": ""
+        }
       }
     ],
     "shaders": [
@@ -35041,6 +35144,25 @@
         "meta": {
           "date": 1794430681,
           "commit-sha": "550254c9e039f57f6f96631b815297fb7c0d981e"
+        }
+      },
+      {
+        "name": "Broodmother Bee Swarm",
+        "preview": "Broodmother Bee Swarm.webp",
+        "file": "Broodmother Bee Swarm.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "beedota"
+          }
+        ],
+        "meta": {
+          "date": 1796304928,
+          "commit-sha": ""
         }
       }
     ],
