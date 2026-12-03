@@ -1,6 +1,14 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Tinker Ardalan Atomics",
+      "category": "heroes"
+    },
+    {
+      "name": "Gyrocopter Big Top Bombardier",
+      "category": "heroes"
+    },
+    {
       "name": "Anti Mage Benandanti Blade",
       "category": "heroes"
     },
@@ -19354,6 +19362,44 @@
         ],
         "meta": {
           "date": 1796304928
+        }
+      },
+      {
+        "name": "Gyrocopter Big Top Bombardier",
+        "preview": "Gyrocopter Big Top Bombardier.webp",
+        "file": "Gyrocopter Big Top Bombardier.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "J0nathan550"
+          }
+        ],
+        "meta": {
+          "date": 1796309041,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Tinker Ardalan Atomics",
+        "preview": "Tinker Ardalan Atomics.webp",
+        "file": "Tinker Ardalan Atomics.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "J0nathan550"
+          }
+        ],
+        "meta": {
+          "date": 1796309041,
+          "commit-sha": ""
         }
       }
     ],
