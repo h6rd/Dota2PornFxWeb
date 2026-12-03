@@ -1,6 +1,58 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Carnival",
+      "category": "terrains"
+    },
+    {
+      "name": "Dota+ Autumn",
+      "category": "terrains"
+    },
+    {
+      "name": "Dota+ Summer",
+      "category": "terrains"
+    },
+    {
+      "name": "Dota+ Spring",
+      "category": "terrains"
+    },
+    {
+      "name": "Dota+ Winter",
+      "category": "terrains"
+    },
+    {
+      "name": "Crownfall",
+      "category": "terrains"
+    },
+    {
+      "name": "The Kings New Journey",
+      "category": "terrains"
+    },
+    {
+      "name": "TI10 Sanctum of the Divine",
+      "category": "terrains"
+    },
+    {
+      "name": "TI9 Overgrown Empire",
+      "category": "terrains"
+    },
+    {
+      "name": "TI8 Emerald Abyss",
+      "category": "terrains"
+    },
+    {
+      "name": "TI7 Reefs Edge",
+      "category": "terrains"
+    },
+    {
+      "name": "TI6 Immortal Gardens",
+      "category": "terrains"
+    },
+    {
+      "name": "TI5 Desert Terrain",
+      "category": "terrains"
+    },
+    {
       "name": "Viper Hollow Purple",
       "category": "heroes"
     },
@@ -20649,8 +20701,8 @@
           }
         ],
         "meta": {
-          "date": 1795068263,
-          "commit-sha": "62e6b2fc95b0c3cf0d65622aea3c935d2542e037"
+          "date": 1796258849,
+          "commit-sha": ""
         }
       },
       {
@@ -20664,8 +20716,8 @@
           }
         ],
         "meta": {
-          "date": 1795068263,
-          "commit-sha": "62e6b2fc95b0c3cf0d65622aea3c935d2542e037"
+          "date": 1796258889,
+          "commit-sha": ""
         }
       },
       {
@@ -20679,8 +20731,8 @@
           }
         ],
         "meta": {
-          "date": 1795068263,
-          "commit-sha": "62e6b2fc95b0c3cf0d65622aea3c935d2542e037"
+          "date": 1796258920,
+          "commit-sha": ""
         }
       },
       {
@@ -20694,8 +20746,8 @@
           }
         ],
         "meta": {
-          "date": 1795068263,
-          "commit-sha": "62e6b2fc95b0c3cf0d65622aea3c935d2542e037"
+          "date": 1796258956,
+          "commit-sha": ""
         }
       },
       {
@@ -20709,8 +20761,8 @@
           }
         ],
         "meta": {
-          "date": 1795068263,
-          "commit-sha": "62e6b2fc95b0c3cf0d65622aea3c935d2542e037"
+          "date": 1796258979,
+          "commit-sha": ""
         }
       },
       {
@@ -20724,8 +20776,8 @@
           }
         ],
         "meta": {
-          "date": 1795068263,
-          "commit-sha": "62e6b2fc95b0c3cf0d65622aea3c935d2542e037"
+          "date": 1796258999,
+          "commit-sha": ""
         }
       },
       {
@@ -20739,8 +20791,8 @@
           }
         ],
         "meta": {
-          "date": 1795068263,
-          "commit-sha": "62e6b2fc95b0c3cf0d65622aea3c935d2542e037"
+          "date": 1796259027,
+          "commit-sha": ""
         }
       },
       {
@@ -20754,8 +20806,8 @@
           }
         ],
         "meta": {
-          "date": 1795068263,
-          "commit-sha": "62e6b2fc95b0c3cf0d65622aea3c935d2542e037"
+          "date": 1796259116,
+          "commit-sha": ""
         }
       },
       {
@@ -20769,8 +20821,8 @@
           }
         ],
         "meta": {
-          "date": 1795068263,
-          "commit-sha": "62e6b2fc95b0c3cf0d65622aea3c935d2542e037"
+          "date": 1796259136,
+          "commit-sha": ""
         }
       },
       {
@@ -20784,8 +20836,8 @@
           }
         ],
         "meta": {
-          "date": 1795068263,
-          "commit-sha": "62e6b2fc95b0c3cf0d65622aea3c935d2542e037"
+          "date": 1796259164,
+          "commit-sha": ""
         }
       },
       {
@@ -20799,8 +20851,8 @@
           }
         ],
         "meta": {
-          "date": 1795068263,
-          "commit-sha": "62e6b2fc95b0c3cf0d65622aea3c935d2542e037"
+          "date": 1796259258,
+          "commit-sha": ""
         }
       },
       {
@@ -20814,8 +20866,8 @@
           }
         ],
         "meta": {
-          "date": 1795068263,
-          "commit-sha": "62e6b2fc95b0c3cf0d65622aea3c935d2542e037"
+          "date": 1796259281,
+          "commit-sha": ""
         }
       },
       {
@@ -20831,6 +20883,15 @@
         "meta": {
           "date": 1793866697,
           "commit-sha": "f1b462a5b2fca0169d7339829941287b65071296"
+        }
+      },
+      {
+        "name": "Carnival",
+        "preview": "Carnival.webp",
+        "file": "Carnival.zip",
+        "meta": {
+          "date": 1796259339,
+          "commit-sha": ""
         }
       }
     ],
@@ -25703,6 +25764,10 @@
         "preview": "Stariy Bog Mega-Kill.webp",
         "file": "Stariy Bog Mega-Kill.zip",
         "links": [
+          {
+            "type": "preview",
+            "url": "https://youtu.be/nQk1Z0PxK54"
+          },
           {
             "type": "author",
             "url": "rasstegai"
