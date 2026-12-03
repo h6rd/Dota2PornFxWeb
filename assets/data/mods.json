@@ -1,6 +1,46 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "White Play Button",
+      "category": "parts"
+    },
+    {
+      "name": "Sky Play Button",
+      "category": "parts"
+    },
+    {
+      "name": "Cursed Play Button",
+      "category": "parts"
+    },
+    {
+      "name": "Purple Play Button",
+      "category": "parts"
+    },
+    {
+      "name": "Play Red",
+      "category": "parts"
+    },
+    {
+      "name": "Play White",
+      "category": "parts"
+    },
+    {
+      "name": "Play Black",
+      "category": "parts"
+    },
+    {
+      "name": "Play Pinkv2",
+      "category": "parts"
+    },
+    {
+      "name": "Grey Play Button",
+      "category": "parts"
+    },
+    {
+      "name": "Pink Play Button",
+      "category": "parts"
+    },
+    {
       "name": "Broodmother Basic Bee",
       "category": "hero-items"
     },
@@ -1051,10 +1091,6 @@
     {
       "name": "The Final Doom By Armair",
       "category": "heroes"
-    },
-    {
-      "name": "White Play Button",
-      "category": "parts"
     },
     {
       "name": "Keeper Of The Light Taunt 10000 Weeping",
@@ -27044,8 +27080,8 @@
                 }
               ],
               "meta": {
-                "date": 1793178545,
-                "commit-sha": "6b57bfcd6931f586f2ed99b4c148d6ff848716bd"
+                "date": 1796303793,
+                "commit-sha": ""
               }
             },
             {
@@ -27062,8 +27098,8 @@
                 }
               ],
               "meta": {
-                "date": 1793178545,
-                "commit-sha": "6b57bfcd6931f586f2ed99b4c148d6ff848716bd"
+                "date": 1796303817,
+                "commit-sha": ""
               }
             },
             {
@@ -27080,8 +27116,8 @@
                 }
               ],
               "meta": {
-                "date": 1792330154,
-                "commit-sha": "c44599205b70fe44b5f70cf268b825a2d584ccb2"
+                "date": 1796303835,
+                "commit-sha": ""
               }
             },
             {
@@ -27098,8 +27134,8 @@
                 }
               ],
               "meta": {
-                "date": 1792412054,
-                "commit-sha": "506a00fec3b0ed9867c85b91783db85bb8237447"
+                "date": 1796303852,
+                "commit-sha": ""
               }
             },
             {
@@ -27116,8 +27152,8 @@
                 }
               ],
               "meta": {
-                "date": 1792412054,
-                "commit-sha": "506a00fec3b0ed9867c85b91783db85bb8237447"
+                "date": 1796303872,
+                "commit-sha": ""
               }
             },
             {
@@ -27134,8 +27170,8 @@
                 }
               ],
               "meta": {
-                "date": 1792591892,
-                "commit-sha": "20e3d803ba96c4197ac029e13a6b5179df422c2e"
+                "date": 1796303887,
+                "commit-sha": ""
               }
             },
             {
@@ -27152,8 +27188,8 @@
                 }
               ],
               "meta": {
-                "date": 1793178545,
-                "commit-sha": "6b57bfcd6931f586f2ed99b4c148d6ff848716bd"
+                "date": 1796303903,
+                "commit-sha": ""
               }
             },
             {
@@ -27170,8 +27206,8 @@
                 }
               ],
               "meta": {
-                "date": 1793178545,
-                "commit-sha": "6b57bfcd6931f586f2ed99b4c148d6ff848716bd"
+                "date": 1796303919,
+                "commit-sha": ""
               }
             },
             {
@@ -27188,8 +27224,8 @@
                 }
               ],
               "meta": {
-                "date": 1793178545,
-                "commit-sha": "6b57bfcd6931f586f2ed99b4c148d6ff848716bd"
+                "date": 1796303935,
+                "commit-sha": ""
               }
             },
             {
@@ -27206,8 +27242,8 @@
                 }
               ],
               "meta": {
-                "date": 1794775254,
-                "commit-sha": "bbb0cb11d4e43d3f04380b3cb5d979c6fa380c18"
+                "date": 1796303953,
+                "commit-sha": ""
               }
             }
           ]
