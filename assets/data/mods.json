@@ -1,6 +1,30 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Broodmother Basic Bee",
+      "category": "hero-items"
+    },
+    {
+      "name": "Sven Persona",
+      "category": "heroes"
+    },
+    {
+      "name": "Tidehunter Persona",
+      "category": "heroes"
+    },
+    {
+      "name": "Bee Swarm Simulator Sounds",
+      "category": "sounds"
+    },
+    {
+      "name": "Lich Persona",
+      "category": "heroes"
+    },
+    {
+      "name": "Lifestealer Persona",
+      "category": "heroes"
+    },
+    {
       "name": "Carnival",
       "category": "terrains"
     },
@@ -171,10 +195,6 @@
     {
       "name": "Ursa Viva La Zvezd",
       "category": "heroes"
-    },
-    {
-      "name": "Bee Swarm Simulator Sounds",
-      "category": "sounds"
     },
     {
       "name": "Queen Of Pain Nude",
@@ -19129,6 +19149,82 @@
         "meta": {
           "date": 1796125753
         }
+      },
+      {
+        "name": "Lifestealer Persona",
+        "preview": "Lifestealer Persona.webp",
+        "file": "Lifestealer Persona.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "J0nathan550"
+          }
+        ],
+        "meta": {
+          "date": 1796300795,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Lich Persona",
+        "preview": "Lich Persona.webp",
+        "file": "Lich Persona.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "J0nathan550"
+          }
+        ],
+        "meta": {
+          "date": 1796300795,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Tidehunter Persona",
+        "preview": "Tidehunter Persona.webp",
+        "file": "Tidehunter Persona.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "J0nathan550"
+          }
+        ],
+        "meta": {
+          "date": 1796300795,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Sven Persona",
+        "preview": "Sven Persona.webp",
+        "file": "Sven Persona.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "J0nathan550"
+          }
+        ],
+        "meta": {
+          "date": 1796300795,
+          "commit-sha": ""
+        }
       }
     ],
     "shaders": [
@@ -21600,6 +21696,24 @@
               "meta": {
                 "date": 1791084718,
                 "commit-sha": "cc08deb856e5b1de01773f1a483a80ec4c07e8c4"
+              }
+            },
+            {
+              "name": "Broodmother Basic Bee",
+              "preview": "Broodmother Basic Bee.webp",
+              "file": "Broodmother Basic Bee.zip",
+              "tags": {
+                "spiderling": true
+              },
+              "links": [
+                {
+                  "type": "author",
+                  "url": "beedota"
+                }
+              ],
+              "meta": {
+                "date": 1796300795,
+                "commit-sha": ""
               }
             }
           ]
@@ -37043,7 +37157,8 @@
           }
         ],
         "meta": {
-          "date": 1796045590
+          "date": 1796300795,
+          "commit-sha": ""
         }
       }
     ],
