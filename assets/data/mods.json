@@ -1,6 +1,22 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Chaos Baby Roshan",
+      "category": "couriers"
+    },
+    {
+      "name": "Eternal Roshan Hat",
+      "category": "roshan"
+    },
+    {
+      "name": "Cosmic Roshan Hat",
+      "category": "roshan"
+    },
+    {
+      "name": "Aghanims Roshan Hat",
+      "category": "roshan"
+    },
+    {
       "name": "Tinker Ardalan Atomics",
       "category": "heroes"
     },
@@ -25189,6 +25205,63 @@
           "date": 1794347188,
           "commit-sha": "e7fb5a6367295602ea901c681230b66a875d4da5"
         }
+      },
+      {
+        "name": "Aghanims Roshan Hat",
+        "preview": "Aghanims Roshan Hat.webp",
+        "file": "Aghanims Roshan Hat.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "hrdq"
+          }
+        ],
+        "meta": {
+          "date": 1796314401,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Cosmic Roshan Hat",
+        "preview": "Cosmic Roshan Hat.webp",
+        "file": "Cosmic Roshan Hat.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "hrdq"
+          }
+        ],
+        "meta": {
+          "date": 1796314401,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Eternal Roshan Hat",
+        "preview": "Eternal Roshan Hat.webp",
+        "file": "Eternal Roshan Hat.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "hrdq"
+          }
+        ],
+        "meta": {
+          "date": 1796314401,
+          "commit-sha": ""
+        }
       }
     ],
     "ancient": [
@@ -33850,6 +33923,33 @@
         "meta": {
           "date": 1793227820,
           "commit-sha": "62b8507f726a7e6f726d1bafd373a03ca4d13290"
+        }
+      },
+      {
+        "name": "Chaos Baby Roshan",
+        "styles": [
+          {
+            "label": "Style I",
+            "color": "#8b5cf6",
+            "preview": "Chaos Baby Roshan Style I.webp",
+            "file": "Chaos Baby Roshan Style I.zip"
+          },
+          {
+            "label": "Hat",
+            "color": "#aa42f0",
+            "preview": "Chaos Baby Roshan Hat.webp",
+            "file": "Chaos Baby Roshan Hat.zip"
+          }
+        ],
+        "links": [
+          {
+            "type": "author",
+            "url": "hrdq"
+          }
+        ],
+        "meta": {
+          "date": 1796314521,
+          "commit-sha": ""
         }
       }
     ],
