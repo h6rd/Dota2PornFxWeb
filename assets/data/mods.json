@@ -20877,6 +20877,12 @@
         "name": "Carnival",
         "preview": "Carnival.webp",
         "file": "Carnival.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "hrdq"
+          }
+        ],
         "meta": {
           "date": 1796259325
         }
