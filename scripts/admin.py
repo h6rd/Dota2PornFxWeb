@@ -45,7 +45,41 @@ APP = None
 _TR = dict(
     zip(
         "абвгдеёжзийклмнопрстуфхцчшщъыьэюя",
-        ["a","b","v","g","d","e","e","zh","z","i","y","k","l","m","n","o","p","r","s","t","u","f","h","ts","ch","sh","sch","","y","","e","yu","ya"],
+        [
+            "a",
+            "b",
+            "v",
+            "g",
+            "d",
+            "e",
+            "e",
+            "zh",
+            "z",
+            "i",
+            "y",
+            "k",
+            "l",
+            "m",
+            "n",
+            "o",
+            "p",
+            "r",
+            "s",
+            "t",
+            "u",
+            "f",
+            "h",
+            "ts",
+            "ch",
+            "sh",
+            "sch",
+            "",
+            "y",
+            "",
+            "e",
+            "yu",
+            "ya",
+        ],
     )
 )
 
@@ -77,7 +111,9 @@ def mods_base(s):
     Cyrillic is transliterated, characters a file name can't carry are dropped"""
     s = translit(str(s))
     s = re.sub(r"[^A-Za-z0-9 ._-]+", " ", s)
-    s = re.sub(r"(?<!\d)\.|\.(?!\d)", " ", s)  # 'Naga.Siren' -> 'Naga Siren' (mods.json has no dots), 'v1.2' stays
+    s = re.sub(
+        r"(?<!\d)\.|\.(?!\d)", " ", s
+    )  # 'Naga.Siren' -> 'Naga Siren' (mods.json has no dots), 'v1.2' stays
     s = re.sub(r"\s+", " ", s).strip(" ._-")
     return s or "mod"
 
@@ -85,7 +121,9 @@ def mods_base(s):
 def asset_name(fname):
     """how the file is called inside a GitHub release: spaces (and odd characters) become dots"""
     p = Path(str(fname))
-    stem, ext = (str(fname)[: -len(p.suffix)], p.suffix) if p.suffix else (str(fname), "")
+    stem, ext = (
+        (str(fname)[: -len(p.suffix)], p.suffix) if p.suffix else (str(fname), "")
+    )
     stem = re.sub(r"[^A-Za-z0-9_.-]+", ".", translit(stem))
     stem = re.sub(r"\.{2,}", ".", stem).strip(".")
     return (stem or "mod") + ext
@@ -237,6 +275,8 @@ class App:
         self.releases = Path(a.releases_dir).resolve()
         self.repo = a.repo
         self.dry = a.dry_run
+        self.dota_maps = Path(a.dota_maps_dir).expanduser()
+        self.terrain_busy = threading.Lock()
         self.token = secrets.token_urlsafe(24)
         self.work = Path(
             os.environ.get("D2PFX_ADMIN_HOME") or (Path.home() / ".d2pfx-admin")
@@ -296,7 +336,9 @@ class App:
         with self.lock:
             if self.consts_path.exists():
                 ts = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
-                shutil.copy2(self.consts_path, self.work / "backups" / f"consts-{ts}.json")
+                shutil.copy2(
+                    self.consts_path, self.work / "backups" / f"consts-{ts}.json"
+                )
                 old = sorted((self.work / "backups").glob("consts-*.json"))
                 for p in old[:-30]:
                     p.unlink(missing_ok=True)
@@ -344,7 +386,9 @@ class App:
 
     def in_manifest(self, cat, fname):
         k = self.manifest_keys()
-        return f"{cat}/{fname}".lower() in k or f"{cat}/{asset_name(fname)}".lower() in k
+        return (
+            f"{cat}/{fname}".lower() in k or f"{cat}/{asset_name(fname)}".lower() in k
+        )
 
     # uploads
     def upload_path(self, uid):
@@ -519,7 +563,9 @@ def place_previews(job, cat, plan):
     try:
         for x in plan:
             x["previewName"] = (
-                place_preview(x["preview"], cat, x["stem"]) if x.get("preview") else None
+                place_preview(x["preview"], cat, x["stem"])
+                if x.get("preview")
+                else None
             )
             if x["previewName"]:
                 placed.append(x["previewName"])
@@ -614,7 +660,9 @@ def build_plan(cat, used, index, base, zips, used_prev=None):
             }
         )
     if len({fkey(x["file"]) for x in plan}) != len(plan):
-        raise ValueError("two styles produce the same file name (give every style a different label)")
+        raise ValueError(
+            "two styles produce the same file name (give every style a different label)"
+        )
     return styled, plan
 
 
@@ -705,7 +753,10 @@ def register_authors(names, urls):
     with APP.lock:
         consts, text = APP.load_consts()
         if consts is None:
-            return [], "constants.json not found: new authors were not added to MOD_AUTHOR."
+            return (
+                [],
+                "constants.json not found: new authors were not added to MOD_AUTHOR.",
+            )
         known = {k.lower() for k in (consts.get("MOD_AUTHOR") or {})}
         new, seen = [], set()
         for n in names:
@@ -729,7 +780,9 @@ def register_authors(names, urls):
 def log_authors(job, authors, urls):
     added, warn = register_authors(authors, urls)
     if added:
-        job.log("New author(s) added to MOD_AUTHOR in constants.json: " + ", ".join(added))
+        job.log(
+            "New author(s) added to MOD_AUTHOR in constants.json: " + ", ".join(added)
+        )
     if warn:
         job.log("WARNING: " + warn)
 
@@ -810,7 +863,10 @@ def job_bulk_add(job, p):
             if name_taken(data, cat, name):
                 raise ValueError("a mod with this name already exists in this category")
             zips = it.get("styles") or [
-                {"uploadId": it["uploadId"], "previewUploadId": it.get("previewUploadId")}
+                {
+                    "uploadId": it["uploadId"],
+                    "previewUploadId": it.get("previewUploadId"),
+                }
             ]
             base = mods_base(it.get("fileBase") or name)
             styled, parts = build_plan(cat, used, index, base, zips, used_prev)
@@ -827,7 +883,9 @@ def job_bulk_add(job, p):
                 }
             )
         seen_names.add(name.lower())
-        used |= {fkey(x["file"]) for x in parts}  # later items must not reuse these file names
+        used |= {
+            fkey(x["file"]) for x in parts
+        }  # later items must not reuse these file names
         used_prev |= {x["stem"].lower() for x in parts if x["preview"]}
         plan.append(
             {
@@ -862,7 +920,12 @@ def job_bulk_add(job, p):
                 raise ValueError(f"a mod named '{it['name']}' appeared in the meantime")
         for it in plan:
             insert_entry(
-                data, cat, p, make_entry(it["name"], it["styled"], it["parts"], it["tags"], it["links"])
+                data,
+                cat,
+                p,
+                make_entry(
+                    it["name"], it["styled"], it["parts"], it["tags"], it["links"]
+                ),
             )
             if p.get("recent", True):
                 touch_recent(data, cat, it["name"])
@@ -879,10 +942,32 @@ def job_bulk_add(job, p):
 
 JUNK_FILES = {"thumbs.db", "desktop.ini", ".ds_store"}
 GENERIC_STEMS = {
-    "mod", "mods", "file", "files", "archive", "data", "download", "new", "untitled",
-    "pak", "pak01", "vpk", "copy", "main", "release",
+    "mod",
+    "mods",
+    "file",
+    "files",
+    "archive",
+    "data",
+    "download",
+    "new",
+    "untitled",
+    "pak",
+    "pak01",
+    "vpk",
+    "copy",
+    "main",
+    "release",
 }
-PALETTE = ["#8b5cf6", "#ef4444", "#3b82f6", "#22c55e", "#f59e0b", "#ec4899", "#14b8a6", "#a3a3a3"]
+PALETTE = [
+    "#8b5cf6",
+    "#ef4444",
+    "#3b82f6",
+    "#22c55e",
+    "#f59e0b",
+    "#ec4899",
+    "#14b8a6",
+    "#a3a3a3",
+]
 MAX_BUNDLE_IMAGE = 40 * 1024 * 1024
 
 
@@ -938,7 +1023,9 @@ def _pick_image(imgs, stem, level):
     if level == "shared":
         return None
     for im in imgs:
-        if re.search(r"preview|cover|thumb|screen|main|image|превью|обложка", im["base"], re.I):
+        if re.search(
+            r"preview|cover|thumb|screen|main|image|превью|обложка", im["base"], re.I
+        ):
             return im
     return sorted(imgs, key=lambda i: _natkey(i["base"]))[0]
 
@@ -1012,7 +1099,11 @@ def inspect_bundle(uid, mode="auto", force=False):
             if not parts:
                 continue
             base = parts[-1]
-            if "__MACOSX" in parts or base.startswith(".") or base.lower() in JUNK_FILES:
+            if (
+                "__MACOSX" in parts
+                or base.startswith(".")
+                or base.lower() in JUNK_FILES
+            ):
                 continue
             if base.lower() in ("mod.json", "hash.json"):
                 metas.setdefault(base.lower(), zi)
@@ -1020,7 +1111,9 @@ def inspect_bundle(uid, mode="auto", force=False):
             ext = Path(base).suffix.lower()
             kind = "zip" if ext == ".zip" else "img" if ext in IMG_TYPES else None
             if kind:
-                ents.append({"zi": zi, "dir": tuple(parts[:-1]), "base": base, "kind": kind})
+                ents.append(
+                    {"zi": zi, "dir": tuple(parts[:-1]), "base": base, "kind": kind}
+                )
         zips = [e for e in ents if e["kind"] == "zip"]
         imgs = [e for e in ents if e["kind"] == "img"]
         pm = _premod_manifest(zf, metas.get("mod.json"))
@@ -1035,7 +1128,7 @@ def inspect_bundle(uid, mode="auto", force=False):
 
         wrapper = tuple(os.path.commonprefix([e["dir"] for e in ents]))
         for e in ents:
-            e["dir"] = e["dir"][len(wrapper):]
+            e["dir"] = e["dir"][len(wrapper) :]
         root_name = wrapper[-1] if wrapper else arch_stem
 
         def mod_name(stem_or_dir, zip_stem=None):
@@ -1063,9 +1156,16 @@ def inspect_bundle(uid, mode="auto", force=False):
                     continue
                 if len(gz) == 1:
                     z = gz[0]
-                    name = mod_name(d[-1] if d else root_name, zstem(z)) if not d else _pretty(d[-1])
+                    name = (
+                        mod_name(d[-1] if d else root_name, zstem(z))
+                        if not d
+                        else _pretty(d[-1])
+                    )
                     mods.append(
-                        {"name": name, "pairs": [(z, _pick_image(g["imgs"], zstem(z), "any"))]}
+                        {
+                            "name": name,
+                            "pairs": [(z, _pick_image(g["imgs"], zstem(z), "any"))],
+                        }
                     )
                 elif not d:
                     left = list(g["imgs"])
@@ -1074,13 +1174,18 @@ def inspect_bundle(uid, mode="auto", force=False):
                         if im:
                             left.remove(im)
                         else:
-                            warnings.append(f"no preview matched by name for {z['base']}")
+                            warnings.append(
+                                f"no preview matched by name for {z['base']}"
+                            )
                         mods.append({"name": _pretty(zstem(z)), "pairs": [(z, im)]})
                 else:
                     mods.append(
                         {
                             "name": _pretty(d[-1]),
-                            "pairs": [(z, _pick_image(g["imgs"], zstem(z), "shared")) for z in gz],
+                            "pairs": [
+                                (z, _pick_image(g["imgs"], zstem(z), "shared"))
+                                for z in gz
+                            ],
                         }
                     )
             return mods
@@ -1090,7 +1195,10 @@ def inspect_bundle(uid, mode="auto", force=False):
             if len(gz) == 1:
                 z = gz[0]
                 return [
-                    {"name": mod_name(root_name, zstem(z)), "pairs": [(z, _pick_image(imgs, zstem(z), "any"))]}
+                    {
+                        "name": mod_name(root_name, zstem(z)),
+                        "pairs": [(z, _pick_image(imgs, zstem(z), "any"))],
+                    }
                 ]
             return [
                 {
@@ -1102,12 +1210,16 @@ def inspect_bundle(uid, mode="auto", force=False):
         auto = plan_auto()
         chosen = plan_single() if mode == "single" else auto
         if pm:  # PreMod package: the manifest says exactly which zip and image to use
-            z = next((e for e in zips if e["base"].lower() == pm["file"].lower()), None) or (
-                zips[0] if len(zips) == 1 else None
-            )
+            z = next(
+                (e for e in zips if e["base"].lower() == pm["file"].lower()), None
+            ) or (zips[0] if len(zips) == 1 else None)
             if z:
                 im = next(
-                    (e for e in imgs if pm["preview"] and e["base"].lower() == pm["preview"].lower()),
+                    (
+                        e
+                        for e in imgs
+                        if pm["preview"] and e["base"].lower() == pm["preview"].lower()
+                    ),
                     None,
                 ) or _pick_image(imgs, zstem(z), "any")
                 auto = chosen = [{"name": pm["name"], "pairs": [(z, im)], "pm": pm}]
@@ -1133,7 +1245,9 @@ def inspect_bundle(uid, mode="auto", force=False):
                     shutil.copyfileobj(s, t, 1 << 20)
             except RuntimeError as ex:  # encrypted member
                 shutil.rmtree(dd, ignore_errors=True)
-                raise ValueError(f"cannot read {e['base']} (password protected?): {ex}") from None
+                raise ValueError(
+                    f"cannot read {e['base']} (password protected?): {ex}"
+                ) from None
             cache[key] = (d, fname)
             return cache[key]
 
@@ -1161,10 +1275,13 @@ def inspect_bundle(uid, mode="auto", force=False):
                 base = slug(m["name"])
             mp = m.get("pm") or {}
             if mp and styles[0]["uploadId"] and hashes.get("vpk_zip_hash"):
-                if sha256_file(APP.upload_path(styles[0]["uploadId"])).lower() != str(
-                    hashes["vpk_zip_hash"]
-                ).lower():
-                    warnings.append("the mod zip does not match hash.json (damaged archive?)")
+                if (
+                    sha256_file(APP.upload_path(styles[0]["uploadId"])).lower()
+                    != str(hashes["vpk_zip_hash"]).lower()
+                ):
+                    warnings.append(
+                        "the mod zip does not match hash.json (damaged archive?)"
+                    )
             out.append(
                 {
                     "name": m["name"],
@@ -1203,11 +1320,21 @@ def api_set_meta(p):
         entry = lst[i]
         old = entry.get("links") if isinstance(entry.get("links"), list) else []
         pos = next(
-            (k for k, l in enumerate(old) if isinstance(l, dict) and l.get("type") == "author"),
+            (
+                k
+                for k, l in enumerate(old)
+                if isinstance(l, dict) and l.get("type") == "author"
+            ),
             0,
         )
-        others = [l for l in old if not (isinstance(l, dict) and l.get("type") == "author")]
-        links = others[:pos] + [{"type": "author", "url": a} for a in authors] + others[pos:]
+        others = [
+            l for l in old if not (isinstance(l, dict) and l.get("type") == "author")
+        ]
+        links = (
+            others[:pos]
+            + [{"type": "author", "url": a} for a in authors]
+            + others[pos:]
+        )
 
         def put(e, key, value):  # keep the usual order: ..., tags, links, meta
             if value in (None, [], {}):
@@ -1254,11 +1381,16 @@ def job_add_styles(job, p):
     base = mods_base(p.get("fileBase") or name)
     plan, taken = [], set()
     for i, z in enumerate(new):
-        label = str(z.get("label") or "").strip() or f"Style {roman(len(existing) + i + (2 if not existing else 1))}"
+        label = (
+            str(z.get("label") or "").strip()
+            or f"Style {roman(len(existing) + i + (2 if not existing else 1))}"
+        )
         stem = mods_base(f"{base} {label}")
         fname = f"{stem}.zip"
         if fkey(fname) in taken:
-            raise ValueError(f"two styles produce the same file name: {fname} (use different labels)")
+            raise ValueError(
+                f"two styles produce the same file name: {fname} (use different labels)"
+            )
         taken.add(fkey(fname))
         zp = APP.upload_path(z["uploadId"])
         if not zipfile.is_zipfile(zp):
@@ -1300,7 +1432,9 @@ def job_add_styles(job, p):
                 if k in entry:
                     first[k] = entry.pop(k)
             entry["styles"] = [first]
-            job.log(f"Converted '{name}' to a styled mod (existing file is now '{first['label']}').")
+            job.log(
+                f"Converted '{name}' to a styled mod (existing file is now '{first['label']}')."
+            )
         for x in plan:
             st = {"label": x["label"], "color": x["color"]}
             if x["previewName"]:
@@ -1355,6 +1489,213 @@ def job_replace_file(job, p):
         )
     job.log("")
     job.log("Done. Press 'Publish' to push mods.json (that starts the Pipeline).")
+
+
+# terrains: rebuild the zips from the game's custom map vpks (build_terrains.py) and upload them all at once
+
+
+# custom map vpk (in the game's maps folder) -> archive name (must equal the 'file' of the mod in mods.json)
+TERRAIN_VPK_TO_ZIP = {
+    "dota_autumn.vpk": "Autumn.zip",
+    "dota_cavern.vpk": "TI8 Emerald Abyss.zip",
+    "dota_coloseum.vpk": "TI6 Immortal Gardens.zip",
+    "dota_crownfall.vpk": "Crownfall.zip",
+    "dota_desert.vpk": "TI5 Desert Terrain.zip",
+    "dota_journey.vpk": "The Kings New Journey.zip",
+    "dota_jungle.vpk": "TI9 Overgrown Empire.zip",
+    "dota_reef.vpk": "TI7 Reefs Edge.zip",
+    "dota_spring.vpk": "Spring.zip",
+    "dota_summer.vpk": "Summer.zip",
+    "dota_ti10.vpk": "TI10 Sanctum of the Divine.zip",
+    "dota_winter.vpk": "Winter.zip",
+    "dota_carnival.vpk": "Carnival.zip",
+}
+
+
+def terrain_map():
+    return dict(TERRAIN_VPK_TO_ZIP)
+
+
+def venv_python():
+    d = APP.work / "venv"
+    return d / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
+
+
+def venv_has_vpk():
+    py = venv_python()
+    if not py.exists():
+        return False
+    try:
+        return (
+            subprocess.run(
+                [str(py), "-c", "import vpk"], capture_output=True
+            ).returncode
+            == 0
+        )
+    except OSError:
+        return False
+
+
+def ensure_terrain_env(job):
+    """own venv with the 'vpk' package (system pip is blocked on Arch: PEP 668) + the build script, Guide.txt, mapping"""
+    if not venv_has_vpk():
+        d = APP.work / "venv"
+        if d.exists() and not venv_python().exists():
+            shutil.rmtree(d, ignore_errors=True)  # broken venv
+        if not venv_python().exists():
+            job.log("Creating a Python venv for the terrain tool (first run only)...")
+            run_cmd(job, [sys.executable, "-m", "venv", d])
+        job.log("Installing the 'vpk' package into it...")
+        run_cmd(
+            job,
+            [
+                venv_python(),
+                "-m",
+                "pip",
+                "install",
+                "--disable-pip-version-check",
+                "vpk",
+            ],
+        )
+        if not venv_has_vpk():
+            raise RuntimeError(
+                "the 'vpk' package could not be imported after installing it"
+            )
+    tool = APP.work / "terrains-tool"
+    tool.mkdir(parents=True, exist_ok=True)
+    (tool / "build_terrains.py").write_text(TERRAIN_SCRIPT, encoding="utf-8")
+    (tool / "Guide.txt").write_text(TERRAIN_GUIDE, encoding="utf-8")
+    (tool / "map.json").write_text(json.dumps(TERRAIN_VPK_TO_ZIP), encoding="utf-8")
+    return tool
+
+
+def find_terrain_mod(data, zip_name):
+    """-> (mod entry, file name written in mods.json) of the terrain that uses this zip"""
+    key = fkey(zip_name)
+    for _g, lst in category_lists((data.get("modsData") or {}).get("terrains")):
+        for m in lst:
+            if isinstance(m, dict):
+                for _t, v in file_refs(m):
+                    if isinstance(v, str) and fkey(v) == key:
+                        return m, v
+    return None, None
+
+
+def terrains_state(data):
+    items = []
+    for vpk_name, zip_name in terrain_map().items():
+        m, ref = find_terrain_mod(data, zip_name)
+        items.append(
+            {
+                "vpk": vpk_name,
+                "zip": zip_name,
+                "mod": m.get("name") if m else None,
+                "vpkExists": (APP.dota_maps / vpk_name).exists(),
+                "inManifest": bool(ref and APP.in_manifest("terrains", ref)),
+            }
+        )
+    return {
+        "mapsDir": str(APP.dota_maps),
+        "baseOk": (APP.dota_maps / "dota.vpk").exists(),
+        "venvReady": venv_has_vpk(),
+        "items": items,
+    }
+
+
+def job_update_terrains(job, p):
+    if not APP.terrain_busy.acquire(blocking=False):
+        raise RuntimeError("a terrain update is already running")
+    try:
+        _update_terrains(job, p)
+    finally:
+        APP.terrain_busy.release()
+
+
+def _update_terrains(job, p):
+    known = set(terrain_map().values())
+    only = [z for z in dict.fromkeys(p.get("only") or []) if z in known]
+    if not only:
+        raise ValueError("select at least one terrain")
+    data, _ = APP.load()
+    todo = {}
+    for z in only:
+        m, ref = find_terrain_mod(data, z)
+        if not m:
+            raise ValueError(
+                f"{z}: no mod in the 'terrains' category uses this file (add the terrain once with 'Add mod')"
+            )
+        todo[z] = (m.get("name"), ref)
+
+    tool = ensure_terrain_env(job)
+    out = Path(tempfile.mkdtemp(prefix="terrains-out-", dir=APP.work))
+    work = Path(tempfile.mkdtemp(prefix="terrains-work-", dir=APP.work))
+    try:
+        job.log(f"Building {len(todo)} terrain(s) from {APP.dota_maps}")
+        run_cmd(
+            job,
+            [
+                venv_python(),
+                tool / "build_terrains.py",
+                "--maps-dir",
+                APP.dota_maps,
+                "--output-dir",
+                out,
+                "--work-dir",
+                work,
+                "--guide",
+                tool / "Guide.txt",
+                "--map-file",
+                tool / "map.json",
+                "--only",
+                *todo,
+            ],
+            check=False,  # exit code 2 = some terrains were not built; the rest is still uploaded
+        )
+        built = [z for z in todo if (out / z).is_file()]
+        failed = [z for z in todo if z not in built]
+        if not built:
+            raise RuntimeError(
+                "no terrain was built, nothing to upload (see the log above)"
+            )
+
+        upd, new = [], []
+        for z in built:
+            ref = todo[z][1]
+            (upd if APP.in_manifest("terrains", ref) else new).append((ref, out / z))
+        job.log("")
+        job.log(
+            f"Uploading {len(built)} archive(s): {len(upd)} to update, {len(new)} new"
+        )
+        if upd:
+            stage_and_upload(job, "terrains", upd, update=True)
+        if new:
+            stage_and_upload(job, "terrains", new, update=False)
+
+        if p.get("markUpdated", True):
+            with APP.lock:
+                data, _ = APP.load()
+                for z in built:
+                    m, _ref = find_terrain_mod(data, z)
+                    if not m:
+                        continue
+                    meta = m.get("meta") if isinstance(m.get("meta"), dict) else {}
+                    meta["date"] = now_ts()
+                    meta["commit-sha"] = ""
+                    m["meta"] = meta
+                    touch_recent(data, "terrains", m["name"])
+                APP.save(data)
+            job.log(
+                "meta.date updated, terrains moved to 'recently added' (Discord says 'Updated')."
+            )
+        job.log("")
+        job.log(
+            f"Uploaded {len(built)} terrain(s). Press 'Publish' to push mods.json (that starts the Pipeline)."
+        )
+        if failed:
+            raise RuntimeError("not built (skipped): " + ", ".join(failed))
+    finally:
+        shutil.rmtree(out, ignore_errors=True)
+        shutil.rmtree(work, ignore_errors=True)
 
 
 def job_validate(job, _p):
@@ -1483,7 +1824,11 @@ def api_state(_q):
             for m in lst:
                 if not isinstance(m, dict):
                     continue
-                for tk, tv in (m.get("tags") or {}).items() if isinstance(m.get("tags"), dict) else []:
+                for tk, tv in (
+                    (m.get("tags") or {}).items()
+                    if isinstance(m.get("tags"), dict)
+                    else []
+                ):
                     o = observed.setdefault(cat, {})
                     o[tk] = o.get(tk, False) or tv is False
                 refs = file_refs(m)
@@ -1521,12 +1866,19 @@ def api_state(_q):
         cid = c["id"]
         cmap = (cfg.get(cid) or {}).get("map") or {}
         seen = observed.get(cid, {})
-        opts = [{"key": k, "label": str(v), "off": bool(seen.get(k))} for k, v in cmap.items()]
+        opts = [
+            {"key": k, "label": str(v), "off": bool(seen.get(k))}
+            for k, v in cmap.items()
+        ]
         have = {o["key"] for o in opts}
         for k in sorted(seen):
             if k not in have:
                 opts.append(
-                    {"key": k, "label": k.replace("-", " ").title(), "off": bool(seen[k])}
+                    {
+                        "key": k,
+                        "label": k.replace("-", " ").title(),
+                        "off": bool(seen[k]),
+                    }
                 )
         tag_opts[cid] = opts
     _, branch, _ = git_out("rev-parse", "--abbrev-ref", "HEAD")
@@ -1546,6 +1898,7 @@ def api_state(_q):
         "releasesOk": (APP.releases / "manifest.json").exists(),
         "undo": len(list((APP.work / "backups").glob("mods-*.json"))),
         "pillow": _has_pillow(),
+        "terrains": terrains_state(data),
     }
 
 
@@ -1731,6 +2084,7 @@ JOB_ROUTES = {
     "/api/mod/add-styles": job_add_styles,
     "/api/mod/replace-file": job_replace_file,
     "/api/validate": job_validate,
+    "/api/terrains/update": job_update_terrains,
     "/api/sync": job_sync,
     "/api/pipeline": job_pipeline,
     "/api/publish": job_publish,
@@ -1803,7 +2157,9 @@ class Handler(BaseHTTPRequestHandler):
                 if f.suffix.lower() not in IMG_TYPES:
                     raise FileNotFoundError
                 return self._send(
-                    200, f.read_bytes(), IMG_TYPES[f.suffix.lower()],
+                    200,
+                    f.read_bytes(),
+                    IMG_TYPES[f.suffix.lower()],
                     {"Cache-Control": "private, max-age=3600"},
                 )
             except Exception:  # noqa: BLE001
@@ -2020,6 +2376,7 @@ dialog a{color:var(--primary)}
   <span class="chip" id="changes"></span><span class="chip warn" id="pending" hidden></span>
   <span class="spacer"></span>
   <button class="tonal" id="bSync"><span class="ms">sync</span>Sync</button>
+  <button class="tonal" id="bTerrains"><span class="ms">landscape</span>Update terrains</button>
   <button class="tonal" id="bValidate"><span class="ms">task_alt</span>Validate</button>
   <button class="tonal" id="bUndo"><span class="ms">undo</span>Undo</button>
   <button class="filled" id="bPublish"><span class="ms">cloud_upload</span>Publish…</button>
@@ -2318,6 +2675,21 @@ function renderAdd(){const cats=S.categories;$('#add').innerHTML=`<div class="ad
   $('#aGo').disabled=false;if(ok)renderAdd()}}
 
 $('#bSync').onclick=()=>runJob(api('/api/sync',{}),'Sync (git pull)');
+$('#bTerrains').onclick=()=>{const d=$('#dlg'),T=S.terrains||{items:[]};
+ const rows=T.items.map(x=>{const ok=x.vpkExists&&x.mod;const why=!x.vpkExists?`<span class="bad">${esc(x.vpk)} not found in the game folder</span>`:!x.mod?'<span class="bad">no mod in mods.json uses this file</span>':x.inManifest?'in releases, will be replaced':'not in releases yet, will be added';
+  return `<label class="chk"><input type="checkbox" class="tz" value="${esc(x.zip)}" ${ok?'checked':'disabled'}><span>${esc(x.mod||x.zip)}<small class="muted" style="display:block">${esc(x.zip)} · ${why}</small></span></label>`}).join('');
+ const bad=!T.baseOk;
+ d.innerHTML=`<h2>Update terrains</h2>
+ <div class="note">${ic('info')}<span>Rebuilds the terrain archives from the game's custom maps (<b>${esc(T.mapsDir||'')}</b>), uploads all selected ones to the releases repo in one run and marks them as updated. Takes a while and needs free disk space (a full copy of dota.vpk per terrain, removed after each one). mods.json changes locally until you press Publish.</span></div>
+ ${T.baseOk?'':'<p class="bad">dota.vpk not found in that folder. Start admin.py with --dota-maps-dir.</p>'}${T.venvReady?'':'<p class="muted">First run: a Python venv with the “vpk” package will be created automatically (needs internet).</p>'}
+ <div class="row" style="margin-top:8px"><button class="tonal sm fit" id="tzAll">Select all / none</button></div>
+ <div style="max-height:44vh;overflow:auto">${rows||'<p class="muted">No terrains configured.</p>'}</div>
+ <label class="chk"><input type="checkbox" id="tzMark" checked><span>Mark as updated (meta.date and “recently added”)</span></label>
+ <div class="row" style="margin-top:20px;justify-content:flex-end"><button class="fit" onclick="dlg.close()">Cancel</button><button class="filled fit" id="tzGo" ${bad?'disabled':''}>${ic('landscape')}Build and upload</button></div>`;
+ d.showModal();
+ $('#tzAll').onclick=()=>{const b=[...d.querySelectorAll('.tz:not(:disabled)')],on=b.some(x=>!x.checked);b.forEach(x=>x.checked=on)};
+ $('#tzGo').onclick=()=>{const only=[...d.querySelectorAll('.tz:checked')].map(x=>x.value);if(!only.length)return toast('Select at least one terrain');const mark=$('#tzMark').checked;d.close();
+  runJob(api('/api/terrains/update',{only,markUpdated:mark}),'Update terrains ('+only.length+')')}};
 $('#bValidate').onclick=()=>runJob(api('/api/validate',{}),'Validate');
 $('#bUndo').onclick=async()=>{if(!confirm('Restore the previous version of mods.json? (previews and release files are not reverted)'))return;try{await api('/api/undo',{});await refresh();SEL&&openMod(SEL.c,SEL.n)}catch(e){toast(e.message)}};
 $('#bPublish').onclick=()=>{const d=$('#dlg');d.innerHTML=`<h2>Publish</h2><div class="note"><span><b>Local changes</b><br>${S.changes.map(esc).join('<br>')||'none'}</span></div>
@@ -2331,6 +2703,248 @@ const dlg=$('#dlg');refresh().then(()=>{if(!S.mods.length){renderAdd();showPanel
 </script></body></html>"""
 
 
+# embedded terrain tool (written to ~/.d2pfx-admin/terrains-tool on use)
+
+TERRAIN_SCRIPT = r'''"""Rebuilds the terrain mod archives (dota.vpk replacement + Guide.txt) from the game's custom map VPKs.
+
+Written and started by admin.py ("Update terrains" button) inside its own venv (pip package: vpk).
+Exit code: 0 = everything built, 1 = bad setup, 2 = some terrains were not built.
+"""
+import argparse
+import gc
+import json
+import logging
+import os
+import shutil
+import sys
+import zipfile
+from pathlib import Path
+
+
+log = logging.getLogger("terrains")
+
+
+def extract_vpk(vpk_path: Path, dest_dir: Path) -> int:
+    import vpk
+
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    dir_variant = vpk_path.parent / (vpk_path.stem + "_dir.vpk")
+    target = dir_variant if dir_variant.exists() else vpk_path
+    log.info("  Extracting: %s", target.name)
+
+    count = 0
+    pak = vpk.open(str(target))
+    for file_path in pak:
+        try:
+            entry = pak.get_file(file_path)
+            out = dest_dir / file_path
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(entry.read())
+            count += 1
+        except Exception as exc:  # noqa: BLE001
+            log.warning("    Skipped %s: %s", file_path, exc)
+    gc.collect()
+    log.info("  Extracted %d files from %s", count, target.name)
+    return count
+
+
+def remove_extra_vmaps(content_dir: Path, keep_name: str = "dota.vmap_c") -> None:
+    removed = 0
+    for vmap_file in content_dir.rglob("*.vmap_c"):
+        if vmap_file.name != keep_name:
+            vmap_file.unlink()
+            removed += 1
+            log.info("    Removed extra vmap: %s", vmap_file.relative_to(content_dir))
+    if removed:
+        log.info("  Removed %d extra .vmap_c file(s)", removed)
+
+
+def build_vpk(source_dir: Path, output_vpk: Path) -> None:
+    import vpk
+
+    log.info("  Building VPK from: %s", source_dir.name)
+    output_vpk.parent.mkdir(parents=True, exist_ok=True)
+    new_pak = vpk.new(str(output_vpk))
+    new_pak.read_dir(str(source_dir))
+    new_pak.save(str(output_vpk))
+    log.info("  VPK saved: %s (%.1f MB)", output_vpk.name, output_vpk.stat().st_size / 1_048_576)
+
+
+def create_zip(zip_path: Path, dota_vpk: Path, guide_src: Path) -> None:
+    zip_path.parent.mkdir(parents=True, exist_ok=True)
+    log.info("  Creating archive: %s", zip_path.name)
+    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.write(dota_vpk, arcname="maps/dota.vpk")
+        zf.write(guide_src, arcname="Guide.txt")
+    log.info("  Archive ready: %s (%.1f MB)", zip_path.name, zip_path.stat().st_size / 1_048_576)
+
+
+def process_mod(maps_dir, work_dir, output_dir, guide, base_dir, custom_vpk_name, zip_name) -> bool:
+    custom_vpk_path = maps_dir / custom_vpk_name
+    if not custom_vpk_path.exists():
+        log.warning("Skipping (not found): %s", custom_vpk_name)
+        return False
+
+    mod_root = work_dir / Path(zip_name).stem
+    mod_work = mod_root / "content"
+    maps_out = mod_root / "maps"
+    log.info("")
+    log.info("Processing: %s -> %s", custom_vpk_name, zip_name)
+    try:
+        log.info("  Copying base content...")
+        shutil.copytree(str(base_dir), str(mod_work), dirs_exist_ok=True)
+        extract_vpk(custom_vpk_path, mod_work)
+        remove_extra_vmaps(mod_work)
+        maps_out.mkdir(parents=True, exist_ok=True)
+        build_vpk(mod_work, maps_out / "dota.vpk")
+        create_zip(output_dir / zip_name, maps_out / "dota.vpk", guide)
+    finally:
+        shutil.rmtree(mod_root, ignore_errors=True)  # a full copy of dota.vpk per terrain: free the disk at once
+    return True
+
+
+def main() -> None:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    logging.basicConfig(level=logging.INFO, format="%(message)s", handlers=[logging.StreamHandler(sys.stdout)])
+
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--maps-dir", type=Path, required=True)
+    ap.add_argument("--map-file", type=Path, required=True, help="json: {custom vpk: zip name}")
+    ap.add_argument("--output-dir", type=Path, required=True)
+    ap.add_argument("--work-dir", type=Path, required=True)
+    ap.add_argument("--guide", type=Path, required=True)
+    ap.add_argument("--only", nargs="*", default=[], metavar="ZIP", help="build only these archives")
+    ap.add_argument("--keep-work", action="store_true")
+    a = ap.parse_args()
+
+    vpk_to_zip = json.loads(a.map_file.read_text(encoding="utf-8"))
+    selected = {v: z for v, z in vpk_to_zip.items() if not a.only or z in a.only}
+    unknown = [z for z in a.only if z not in vpk_to_zip.values()]
+    errors = [f"Unknown archive: {z}" for z in unknown]
+    if not a.maps_dir.exists():
+        errors.append(f"Maps folder not found: {a.maps_dir}")
+    elif not (a.maps_dir / "dota.vpk").exists():
+        errors.append(f"Base VPK not found: {a.maps_dir / 'dota.vpk'}")
+    if not a.guide.exists():
+        errors.append(f"Guide.txt not found: {a.guide}")
+    try:
+        import vpk  # noqa: F401
+    except ImportError:
+        errors.append("Python package 'vpk' is missing: pip install vpk")
+    if errors:
+        for m in errors:
+            log.error(m)
+        sys.exit(1)
+
+    a.output_dir.mkdir(parents=True, exist_ok=True)
+    a.work_dir.mkdir(parents=True, exist_ok=True)
+    success, failed = [], []
+    try:
+        log.info("Extracting base dota.vpk")
+        base_dir = a.work_dir / "_base"
+        extract_vpk(a.maps_dir / "dota.vpk", base_dir)
+        log.info("")
+        log.info("Processing %d terrain(s)", len(selected))
+        for vpk_name, zip_name in selected.items():
+            try:
+                ok = process_mod(a.maps_dir, a.work_dir, a.output_dir, a.guide, base_dir, vpk_name, zip_name)
+            except Exception as exc:  # noqa: BLE001
+                log.error("Error processing %s: %s", vpk_name, exc, exc_info=True)
+                ok = False
+            (success if ok else failed).append(zip_name)
+    finally:
+        if not a.keep_work:
+            shutil.rmtree(a.work_dir, ignore_errors=True)
+
+    log.info("")
+    log.info("Built: %d, failed/skipped: %d", len(success), len(failed))
+    for z in failed:
+        log.warning("  not built: %s", z)
+    sys.exit(2 if failed else 0)
+
+
+if __name__ == "__main__":
+    main()
+'''
+
+TERRAIN_GUIDE = r"""-----------------------------------------ENGLISH-------------------------------------------
+
+Create a folder dota_123 in steamapps/common/dota 2 beta/game/
+Move the maps folder to dota_123 folder: steamapps/common/dota 2 beta/game/dota_123/
+In the launch options: -language 123
+
+If you are using minify, place the maps folder in the dota_minify folder
+In the launch options: -language minify
+
+
+-----------------------------------------RUSSIAN--------------------------------------------
+
+Для русского языка, поместите папку maps сюда: steamapps/common/dota 2 beta/game/dota_russian/
+В параметрах запуска: -language russian
+
+Для английского языка создайте папку dota_123 в steamapps/common/dota 2 beta/game/
+Поместите папку maps сюда: steamapps/common/dota 2 beta/game/dota_123/
+В параметрах запуска: -language 123
+
+Если вы используете minify(англ), то положите maps в папку dota_minify
+В параметрах запуска: -language minify
+
+
+-----------------------------------------UKRAINIAN--------------------------------------------
+
+Для української мови, помістіть папку maps сюди: steamapps/common/dota 2 beta/game/dota_ukrainian/
+У параметрах запуску: -language ukrainian
+
+Для російської мови, помістіть папку maps сюди: steamapps/common/dota 2 beta/game/dota_russian/
+У параметрах запуску: -language russian
+
+Для англійської мови створіть папку dota_123 в steamapps/common/dota 2 beta/game/
+Помістіть папку maps сюди: steamapps/common/dota 2 beta/game/dota_123/
+У параметрах запуску: -language 123
+
+Якщо ви використовуєте minify (англ.), то помістіть maps в папку dota_minify
+У параметрах запуску: -language minify
+
+
+--------------------------------------OTHER LANGUAGES-----------------------------------------
+
+Move the maps folder to the folder with your game language dota_[LANGUAGE] at the path: 
+steamapps/common/dota 2 beta/game/dota_[LANGUAGE]/
+In the launch options: -language [LANGUAGE]
+
+[LANGUAGE]:
+한국어 (Korean) - koreana
+简体中文 (Simplified Chinese) - schinese
+繁體中文 (Traditional Chinese) - tchinese
+Português Brasileiro (Brazilian Portuguese) - brazilian
+Español latinoamericano (Latin American Spanish) - latam
+Español (Spanish) - spanish
+Français (French) - french
+Italiano (Italian) - italian
+Deutsch (German) - german
+Ελληνικά (Greek) - greek
+ไทย (Thai) - thai
+日本語 (Japanese) - japanese
+Português (Portuguese) - portuguese
+Polski (Polish) - polish
+Dansk (Danish) - danish
+Nederlands (Dutch) - dutch
+Suomi (Finnish) - finnish
+Norsk (Norwegian) - norwegian
+Svenska (Swedish) - swedish
+Čeština (Czech)	- czech
+Magyar (Hungarian) - hungarian
+Română (Romanian) - romanian
+Български (Bulgarian) - bulgarian
+Türkçe (Turkish) - turkish
+Tiếng Việt (Vietnamese) - vietnamese
+
+e.g. for Deutsch:
+folder: dota_german
+launch options: -language german"""
+
+
 # main
 def main():
     global APP
@@ -2339,6 +2953,12 @@ def main():
     )
     ap.add_argument("--releases-dir", default="../Dota2PornFx")
     ap.add_argument("--repo", default="h6rd/Dota2PornFx")
+    ap.add_argument(
+        "--dota-maps-dir",
+        default=os.environ.get("D2PFX_DOTA_MAPS")
+        or "/home/hrdq/.local/share/Steam/steamapps/common/dota 2 beta/game/dota/maps",
+        help="game folder with dota.vpk and the custom dota_*.vpk (for Update terrains)",
+    )
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--no-browser", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
