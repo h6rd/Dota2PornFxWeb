@@ -1,6 +1,14 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Largo By Pirat",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Material You Interface",
+      "category": "parts"
+    },
+    {
       "name": "Carnival",
       "category": "terrains"
     },
@@ -27738,6 +27746,24 @@
               "meta": {
                 "date": 1796168424
               }
+            },
+            {
+              "name": "Material You Interface",
+              "preview": "Material You Interface.webp",
+              "file": "Material You Interface.zip",
+              "tags": {
+                "css": true
+              },
+              "links": [
+                {
+                  "type": "author",
+                  "url": "Swin-РукаBlood"
+                }
+              ],
+              "meta": {
+                "date": 1796400654,
+                "commit-sha": ""
+              }
             }
           ]
         },
@@ -36788,6 +36814,25 @@
         ],
         "meta": {
           "date": 1796168815
+        }
+      },
+      {
+        "name": "Largo By Pirat",
+        "preview": "Largo By Pirat.webp",
+        "file": "Largo By Pirat.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "tapich"
+          },
+          {
+            "type": "preview",
+            "url": "https://youtu.be/7fys6ORolEs"
+          }
+        ],
+        "meta": {
+          "date": 1796400654,
+          "commit-sha": ""
         }
       }
     ],
