@@ -1,6 +1,10 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Dota 2 Mod Manager",
+      "category": "tools"
+    },
+    {
       "name": "Largo By Pirat",
       "category": "hero-sounds"
     },
@@ -751,10 +755,6 @@
     {
       "name": "Anti Mage Custom Wei",
       "category": "heroes"
-    },
-    {
-      "name": "Dota 2 Mod Manager",
-      "category": "tools"
     },
     {
       "name": "Last Match Vidget",
