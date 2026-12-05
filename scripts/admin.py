@@ -266,6 +266,11 @@ class Job:
             self.lines.append(str(line))
 
 
+class ConsoleJob(Job):
+    def log(self, line):
+        print(line, flush=True)
+
+
 class App:
     def __init__(self, a):
         self.root = Path.cwd()
@@ -544,8 +549,8 @@ def check_file_name(cat, fname, zp, used, index):
         raise ValueError(
             f"file name is already taken: {fname} (change the mod name or the 'file name' field)"
         )
-    entry_m = index.get(f"{cat}/{asset_name(fname)}".lower()) or index.get(
-        f"{cat}/{fname}".lower()
+    entry_m = index.get(f"{cat}/{fname}".lower()) or index.get(
+        f"{cat}/{asset_name(fname)}".lower()
     )
     if entry_m:
         # in the manifest but not in mods.json = leftover of an interrupted run; identical content is reused
@@ -555,6 +560,147 @@ def check_file_name(cat, fname, zp, used, index):
             f"file name is already taken: {fname} (change the 'file name' field)"
         )
     return False
+
+
+# manifest.json: 'name' = catalog file name (spaces), the asset keeps the dots
+
+
+def catalog_file_refs(data):
+    """{(category lower, fkey): {exact 'file' values}} for every zip referenced by mods.json"""
+    out = {}
+    for cat, content in (data.get("modsData") or {}).items():
+        for _g, lst in category_lists(content):
+            for m in lst:
+                if isinstance(m, dict):
+                    for _t, v in file_refs(m):
+                        if simple_name(v):
+                            out.setdefault((cat.lower(), fkey(v)), set()).add(v)
+    return out
+
+
+def plan_manifest_name_fixes(data, manifest, only=None, extra=None):
+    """-> (fixes [(entry, old_name, new_name)], skipped [(category, name, reason)]).
+    An entry is wrong when its name equals a catalog name only after turning spaces into dots."""
+    refs = catalog_file_refs(data)
+    for k, v in (extra or {}).items():
+        refs.setdefault(k, set()).update(v)
+    files = [
+        f
+        for f in manifest.get("files", [])
+        if isinstance(f, dict) and isinstance(f.get("name"), str) and "category" in f
+    ]
+    have = {(str(f["category"]).lower(), f["name"].lower()) for f in files}
+    exact = {(c, v.lower()) for (c, _k), vs in refs.items() for v in vs}
+    fixes, skipped = [], []
+    for f in files:
+        cat, name = str(f["category"]), f["name"]
+        key = (cat.lower(), name.lower())
+        if key in exact or (only is not None and (cat.lower(), fkey(name)) not in only):
+            continue
+        cands = refs.get((cat.lower(), fkey(name)))
+        if not cands:
+            continue  # not in the catalog: not ours to rename
+        if len(cands) > 1:
+            skipped.append((cat, name, "ambiguous: " + ", ".join(sorted(cands))))
+            continue
+        new = next(iter(cands))
+        if (cat.lower(), new.lower()) in have:
+            skipped.append((cat, name, f"'{new}' already exists in the manifest"))
+            continue
+        fixes.append((f, name, new))
+    return fixes, skipped
+
+
+def rename_in_manifest_text(text, fixes):
+    """rename the 'name' values inside the manifest TEXT (the file is not reformatted).
+    -> (new_text, applied, failed). Verified by parsing the result: only those names may differ."""
+    expected = json.loads(text)
+    new_text, applied, failed = text, [], []
+    for f, old, new in fixes:
+        done = False
+        for ea in (False, True):
+            rx = re.compile(r'("name"\s*:\s*)' + re.escape(json.dumps(old, ensure_ascii=ea)))
+            if len(rx.findall(new_text)) == 1:
+                new_text = rx.sub(
+                    lambda m, n=new, e=ea: m.group(1) + json.dumps(n, ensure_ascii=e),
+                    new_text,
+                    count=1,
+                )
+                done = True
+                break
+        (applied if done else failed).append((f, old, new))
+    for f, old, new in applied:
+        for e in expected.get("files", []):
+            if e.get("category") == f.get("category") and e.get("name") == old:
+                e["name"] = new
+                break
+    if json.loads(new_text) != expected:
+        raise RuntimeError("renaming would change something else in manifest.json; nothing written")
+    return new_text, applied, failed
+
+
+def repair_manifest_names(job, apply=True, only=None, extra=None, pull=False):
+    """-> number of entries that needed a fix"""
+    rel = APP.releases
+    mf = rel / "manifest.json"
+    if not mf.exists():
+        job.log(f"manifest.json not found in {rel}")
+        return 0
+    if pull and apply and not APP.dry:
+        run_cmd(job, ["git", "-C", rel, "pull", "--ff-only"])
+    with open(mf, encoding="utf-8", newline="") as fh:  # newline="": keep CRLF/LF as it is
+        text = fh.read()
+    data, _ = APP.load()
+    fixes, skipped = plan_manifest_name_fixes(data, json.loads(text), only, extra)
+    for cat, name, why in skipped:
+        job.log(f"  skipped {cat}/{name}: {why}")
+    if not fixes:
+        job.log("Manifest names are fine.")
+        return 0
+    for f, old, new in fixes:
+        keep = f" (asset stays {f['asset']})" if f.get("asset") else ""
+        job.log(f"  {f['category']}: {old}  ->  {new}{keep}")
+    if not apply or APP.dry:
+        job.log(
+            f"{len(fixes)} manifest entr{'y' if len(fixes) == 1 else 'ies'} would be renamed. "
+            + ("[dry-run]" if APP.dry else "Nothing written; add --apply to fix them.")
+        )
+        return len(fixes)
+    new_text, applied, failed = rename_in_manifest_text(text, fixes)
+    for f, old, _new in failed:
+        job.log(f"  could not rename {f['category']}/{old} (name occurs more than once), edit by hand")
+    if not applied:
+        return len(fixes)
+    tmp = mf.with_name("manifest.json.tmp")
+    with open(tmp, "w", encoding="utf-8", newline="") as fh:
+        fh.write(new_text)
+    os.replace(tmp, mf)
+    run_cmd(job, ["git", "-C", rel, "add", "manifest.json"])
+    rc, _, _ = git_out("diff", "--cached", "--quiet", cwd=rel)
+    if rc != 0:
+        run_cmd(
+            job,
+            ["git", "-C", rel, "commit", "-m", f"fix: manifest names with spaces ({len(applied)})"],
+        )
+        run_cmd(job, ["git", "-C", rel, "push"])
+        job.log(f"Fixed and pushed {len(applied)} manifest entr{'y' if len(applied) == 1 else 'ies'}.")
+    return len(fixes)
+
+
+def ensure_manifest_names(job, cat, names):
+    """after an upload: each uploaded file must be in the manifest under its spaced catalog name"""
+    if APP.dry:
+        return
+    extra = {(cat.lower(), fkey(n)): {n} for n in names}
+    try:
+        n = repair_manifest_names(job, apply=True, only=set(extra), extra=extra)
+        if n:
+            job.log("Manifest names corrected after the upload.")
+    except Exception as e:  # noqa: BLE001
+        job.log(
+            f"WARNING: could not check/fix manifest names automatically: {e}\n"
+            "  fix later with:  python admin.py --fix-manifest --apply"
+        )
 
 
 def place_previews(job, cat, plan):
@@ -578,7 +724,10 @@ def place_previews(job, cat, plan):
 
 
 def upload_plan(job, cat, plan):
-    todo = [(asset_name(x["file"]), x["zip"]) for x in plan if not x["reuse"]]
+    # The file is staged under the CATALOG name (spaces, exactly the 'file' value of mods.json):
+    # add_mod.py writes this name into manifest.json, and the manager asks for exactly that name.
+    # The dotted name ("A.B.C.zip") is only the GitHub asset name and is made by GitHub / add_mod.py.
+    todo = [(x["file"], x["zip"]) for x in plan if not x["reuse"]]
     for x in plan:
         if x["reuse"]:
             job.log(
@@ -586,11 +735,13 @@ def upload_plan(job, cat, plan):
             )
     if todo:
         job.log(
-            f"Uploading {len(todo)} file(s) to the releases repo as: "
+            f"Uploading {len(todo)} file(s) to the releases repo: "
             + ", ".join(n for n, _p in todo[:3])
             + (" ..." if len(todo) > 3 else "")
         )
         stage_and_upload(job, cat, todo, update=False)
+    # safety net: whatever add_mod.py wrote, manifest 'name' must be the spaced catalog name
+    ensure_manifest_names(job, cat, [x["file"] for x in plan])
 
 
 def insert_entry(data, cat, p, entry):
@@ -1722,6 +1873,17 @@ def job_pipeline(job, _p):
 
 
 def job_publish(job, p):
+    try:
+        mf = APP.releases / "manifest.json"
+        data, _ = APP.load()
+        bad, _skipped = plan_manifest_name_fixes(data, json.loads(mf.read_text(encoding="utf-8")))
+        if bad:
+            job.log(
+                f"WARNING: {len(bad)} manifest entr{'y has' if len(bad) == 1 else 'ies have'} dotted names "
+                "(the manager gets 404 for them). Fix: python admin.py --fix-manifest --apply"
+            )
+    except Exception:  # noqa: BLE001
+        pass
     msg = (p.get("message") or "chore: update mods via admin").strip()
     st = APP.get_state()
     pending = list(st.get("pending_remove") or [])
@@ -2962,6 +3124,13 @@ def main():
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--no-browser", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument(
+        "--fix-manifest",
+        action="store_true",
+        help="list manifest.json entries whose name has dots instead of the catalog's spaces "
+        "(add --apply to rename them, commit and push); then exit",
+    )
+    ap.add_argument("--apply", action="store_true", help="with --fix-manifest: write, commit and push")
     a = ap.parse_args()
 
     if not (Path.cwd() / MODS_REL).exists():
@@ -2972,6 +3141,9 @@ def main():
         if not p.exists():
             sys.exit(f"{p.name} not found next to admin.py")
     APP = App(a)
+    if a.fix_manifest:
+        n = repair_manifest_names(ConsoleJob(), apply=a.apply, pull=True)
+        sys.exit(0 if (a.apply or not n) else 3)
     if not (APP.releases / "manifest.json").exists():
         print(
             f"WARNING: {APP.releases} is not a clone of the releases repo (manifest.json missing); "
