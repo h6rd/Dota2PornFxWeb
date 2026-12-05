@@ -1,6 +1,10 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Dota 2 Mod Manager",
+      "category": "tools"
+    },
+    {
       "name": "Crystal Interface",
       "category": "parts"
     },
@@ -23,10 +27,6 @@
     {
       "name": "Reposition Multi-Unit Display",
       "category": "parts"
-    },
-    {
-      "name": "Dota 2 Mod Manager",
-      "category": "tools"
     },
     {
       "name": "Largo By Pirat",
