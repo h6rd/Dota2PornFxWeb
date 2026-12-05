@@ -1,6 +1,26 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Legion Commander Automaton Ru",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Sven Automaton Ru",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Grid Blocks Trees",
+      "category": "trees"
+    },
+    {
+      "name": "Mega Kill By Tapich",
+      "category": "mega-kill"
+    },
+    {
+      "name": "Reposition Multi-Unit Display",
+      "category": "parts"
+    },
+    {
       "name": "Dota 2 Mod Manager",
       "category": "tools"
     },
@@ -21595,6 +21615,39 @@
           "date": 1795046713,
           "commit-sha": "9252391ca24d9974bab94fe5b10ad82204d53ddd"
         }
+      },
+      {
+        "name": "Grid Blocks Trees",
+        "styles": [
+          {
+            "label": "Grid Blocks",
+            "color": "#0df811",
+            "preview": "Grid Blocks Trees.webp",
+            "file": "Grid Blocks Trees.zip"
+          },
+          {
+            "label": "Grid Hedge",
+            "color": "#447447",
+            "preview": "Grid Blocks Trees Grid Hedge.webp",
+            "file": "Grid Blocks Trees Grid Hedge.zip"
+          },
+          {
+            "label": "Grid Ghost B",
+            "color": "#429bd7",
+            "preview": "Grid Blocks Trees Grid Ghost B.webp",
+            "file": "Grid Blocks Trees Grid Ghost B.zip"
+          }
+        ],
+        "links": [
+          {
+            "type": "author",
+            "url": "Harlord"
+          }
+        ],
+        "meta": {
+          "date": 1796429300,
+          "commit-sha": ""
+        }
       }
     ],
     "hero-items": {
@@ -26301,6 +26354,25 @@
           "date": 1795162294,
           "commit-sha": "e385522091c89de83aff557764e5f5868900ba3c"
         }
+      },
+      {
+        "name": "Mega Kill By Tapich",
+        "preview": "Mega Kill By Tapich.webp",
+        "file": "Mega Kill By Tapich.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "tapich"
+          },
+          {
+            "type": "source",
+            "url": "https://youtu.be/444FXiYPGvk"
+          }
+        ],
+        "meta": {
+          "date": 1796429300,
+          "commit-sha": ""
+        }
       }
     ],
     "announcers": [
@@ -27879,6 +27951,24 @@
               "meta": {
                 "date": 1794775254,
                 "commit-sha": "bbb0cb11d4e43d3f04380b3cb5d979c6fa380c18"
+              }
+            },
+            {
+              "name": "Reposition Multi-Unit Display",
+              "preview": "Reposition Multi-Unit Display.webp",
+              "file": "Reposition Multi-Unit Display.zip",
+              "tags": {
+                "css": true
+              },
+              "links": [
+                {
+                  "type": "author",
+                  "url": "YZT"
+                }
+              ],
+              "meta": {
+                "date": 1796429300,
+                "commit-sha": ""
               }
             }
           ]
@@ -36819,6 +36909,44 @@
         ],
         "meta": {
           "date": 1796400654
+        }
+      },
+      {
+        "name": "Sven Automaton Ru",
+        "preview": "Sven Automaton Ru.webp",
+        "file": "Sven Automaton Ru.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Swin-РукаBlood"
+          },
+          {
+            "type": "preview",
+            "url": "https://youtu.be/s0_ied8i_1Y"
+          }
+        ],
+        "meta": {
+          "date": 1796429300,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Legion Commander Automaton Ru",
+        "preview": "Legion Commander Automaton Ru.webp",
+        "file": "Legion Commander Automaton Ru.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Swin-РукаBlood"
+          },
+          {
+            "type": "preview",
+            "url": "https://youtu.be/VvZ2DxbwtIE"
+          }
+        ],
+        "meta": {
+          "date": 1796429300,
+          "commit-sha": ""
         }
       }
     ],
