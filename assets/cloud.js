@@ -4,8 +4,13 @@
     const API_BASE = (window.D2PFX_API_BASE || 'https://d2pfx-api.hrdq.workers.dev').replace(/\/+$/, '');
     const SESSION_TOKEN_KEY = 'd2pfx_session_token';
     const SCHEMA_VERSION = 1;
-    const SAVE_DEBOUNCE_MS = 2500;
-    const PULL_MIN_INTERVAL_MS = 60 * 1000;
+    const SAVE_DEBOUNCE_MS = 10 * 60 * 1000;
+    const PUSH_MIN_INTERVAL_MS = 60 * 60 * 1000;
+    const PULL_MIN_INTERVAL_MS = 40 * 60 * 1000;
+    const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
+    const ERROR_COOLDOWN_MS = 2 * 60 * 1000;
+    const MANUAL_SYNC_COOLDOWN_MS = 15 * 1000;
+    const MAX_CONFLICT_RETRIES = 3;
     const REQUEST_TIMEOUT_MS = 12000;
     const MAX_BACKOFF_MS = 5 * 60 * 1000;
     const MAX_PAYLOAD_BYTES = 900 * 1024;
@@ -13,6 +18,7 @@
     const META_KEY = 'd2pfx_cloud_meta';
     const USER_KEY = 'd2pfx_cloud_user';
     const BACKUP_KEY = 'd2pfx_pre_cloud_backup';
+    const CHECK_KEY = 'd2pfx_cloud_check';
 
     const SECTION_KEYS = {
         settings: ['theme', 'gifTheme', 'gifIndex', 'variant', 'contrast', 'gameLang', 'hideAnimeMods',
@@ -48,8 +54,11 @@
         backoff: 0,
         running: false,
         again: false,
-        lastPull: 0,
         started: false,
+        conflictRetries: 0,
+        leaving: false,
+        reconciling: null,
+        lastManual: 0,
     };
 
     const $ = (id) => document.getElementById(id);
@@ -62,6 +71,24 @@
     function writeMeta(meta) {
         withoutWatching(() => {
             try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch (_) { }
+        });
+    }
+
+    function readCheck() {
+        try { return JSON.parse(localStorage.getItem(CHECK_KEY) || 'null') || {}; } catch (_) { return {}; }
+    }
+    function patchCheck(patch) {
+        withoutWatching(() => {
+            try { localStorage.setItem(CHECK_KEY, JSON.stringify({ ...readCheck(), ...patch })); } catch (_) { }
+        });
+    }
+    function markPull() {
+        st.conflictRetries = 0;
+        st.backoff = 0;
+        if (!st.user) return;
+        patchCheck({
+            userId: st.user.id, pull: Date.now(), blockedUntil: 0, ro: st.readOnly,
+            fmt: window.D2PFXSettings.FORMAT_VERSION, sv: SCHEMA_VERSION,
         });
     }
 
@@ -149,6 +176,7 @@
 
     function clearSessionToken() {
         try { localStorage.removeItem(SESSION_TOKEN_KEY); } catch (_) { }
+        try { localStorage.removeItem(CHECK_KEY); } catch (_) { }
     }
 
     async function api(path, { method = 'GET', body, keepalive = false } = {}) {
@@ -251,17 +279,44 @@
         await refreshSession({ justLoggedIn: !!(auth && auth.ok) });
 
         document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'hidden') flushOnHide();
-            else if (st.status === 'signed-in' && Date.now() - st.lastPull > PULL_MIN_INTERVAL_MS) reconcile({ quiet: true });
+            if (document.visibilityState === 'hidden') return;
+            else if (st.status === 'signed-in') syncIfNeeded();
+            else if (st.status === 'offline' && Date.now() >= (readCheck().blockedUntil || 0)) refreshSession({ force: true });
         });
         window.addEventListener('pagehide', flushOnHide);
+        window.addEventListener('pageshow', () => { st.leaving = false; });
         window.addEventListener('online', () => {
-            if (st.status === 'offline') refreshSession({});
-            else if (st.status === 'signed-in') scheduleSave(0);
+            if (st.status === 'offline') { patchCheck({ blockedUntil: 0 }); refreshSession({ force: true }); }
+            else if (st.status === 'signed-in') scheduleSave();
         });
     }
 
-    async function refreshSession({ justLoggedIn = false } = {}) {
+    async function refreshSession({ justLoggedIn = false, force = false } = {}) {
+        const token = readSessionToken();
+        const cached = readCachedUser();
+
+        if (!token && !justLoggedIn) {
+            clearCachedUser();
+            st.user = null;
+            setStatus('guest');
+            return;
+        }
+
+        if (!force && !justLoggedIn) {
+            const check = readCheck();
+            if (cached && check.userId === cached.id && Date.now() - (check.me || 0) < SESSION_TTL_MS) {
+                st.user = cached;
+                setStatus('signed-in');
+                await syncIfNeeded();
+                return;
+            }
+            if (Date.now() < (check.blockedUntil || 0)) {
+                st.user = cached;
+                if (cached) { st.sync = 'offline'; setStatus('offline'); } else { setStatus('guest'); }
+                return;
+            }
+        }
+
         let me;
         try {
             me = await api('/api/me');
@@ -278,7 +333,7 @@
                 }
                 return;
             }
-            const cached = readCachedUser();
+            patchCheck({ blockedUntil: Date.now() + ERROR_COOLDOWN_MS });
             st.user = cached;
             if (cached) { st.sync = 'offline'; setStatus('offline'); } else { setStatus('guest'); }
             return;
@@ -286,9 +341,34 @@
 
         st.user = pickUser(me);
         cacheUser(st.user);
+        patchCheck({ userId: st.user.id, me: Date.now(), blockedUntil: 0 });
         if (me.schemaVersion && me.schemaVersion < SCHEMA_VERSION) console.warn('[cloud] server is older than client');
         setStatus('signed-in');
         await reconcile({ justLoggedIn });
+    }
+
+    async function syncIfNeeded({ quiet = true } = {}) {
+        if (st.status !== 'signed-in' || !st.user) return;
+        if (st.timer || st.running || st.reconciling) return;
+        const check = readCheck();
+        if (Date.now() < (check.lock || 0)) return;
+        const meta = readMeta();
+        const fresh = check.userId === st.user.id
+            && meta && meta.userId === st.user.id
+            && Date.now() - (check.pull || 0) < PULL_MIN_INTERVAL_MS
+            && check.fmt === window.D2PFXSettings.FORMAT_VERSION
+            && check.sv === SCHEMA_VERSION;
+        if (!fresh) {
+            if (Date.now() < (check.blockedUntil || 0)) { st.sync = 'offline'; render(); return; }
+            return reconcile({ quiet });
+        }
+        st.revision = meta.revision;
+        st.lastSyncedAt = check.pull;
+        if (check.ro) { st.readOnly = true; setSync('readonly'); return; }
+        let local;
+        try { local = await buildCloudPayload(); } catch (_) { return; }
+        if (dirtySections(local, meta.hashes).length) scheduleSave();
+        else setSync('synced');
     }
 
     function pickUser(me) {
@@ -327,10 +407,16 @@
         } catch (_) { }
     }
 
-    async function reconcile({ justLoggedIn = false, quiet = false } = {}) {
+    function reconcile(opts = {}) {
+        if (st.reconciling) return st.reconciling;
+        patchCheck({ lock: Date.now() + REQUEST_TIMEOUT_MS * 2 });
+        st.reconciling = doReconcile(opts).finally(() => { st.reconciling = null; patchCheck({ lock: 0 }); });
+        return st.reconciling;
+    }
+
+    async function doReconcile({ justLoggedIn = false, quiet = false } = {}) {
         if (st.status !== 'signed-in') return;
         setSync('syncing');
-        st.lastPull = Date.now();
         try {
             let cloud = null;
             try {
@@ -354,10 +440,12 @@
                 st.revision = cloud.revision;
                 setSync('readonly');
                 toast('Your cloud profile was saved by a newer version of the site. Reload to update; sync is paused.');
+                markPull();
                 return;
             }
             st.readOnly = false;
             st.revision = cloud.revision;
+            patchCheck({ pull: Date.now() });
 
             const dirty = sameUser ? dirtySections(local, meta.hashes) : [];
 
@@ -379,6 +467,7 @@
                 await pushSnapshot(merged, cloud.revision, { applyAfter: cloud.revision !== meta.revision });
             }
             setSync('synced');
+            markPull();
         } catch (e) {
             handleSyncError(e);
         } finally {
@@ -420,6 +509,8 @@
             await commitMeta(res.revision);
         }
         setSync('synced');
+        markPull();
+        patchCheck({ push: Date.now() });
         return res;
     }
 
@@ -436,14 +527,23 @@
         st.lastSyncedAt = Date.now();
         await applyCloudData(merged);
         await commitMeta(res.revision);
+        markPull();
+        patchCheck({ push: Date.now() });
         return res;
     }
 
-    function scheduleSave(delay = SAVE_DEBOUNCE_MS) {
+    function nextSaveDelay() {
+        const last = readCheck().push || 0;
+        return Math.max(SAVE_DEBOUNCE_MS, last + PUSH_MIN_INTERVAL_MS - Date.now());
+    }
+
+    function scheduleSave(delay) {
         if (st.status !== 'signed-in' || st.readOnly) return;
+        if (delay === undefined) delay = nextSaveDelay();
+        if (st.timer && delay > 0) return;
         clearTimeout(st.timer);
         setSync('pending');
-        st.timer = setTimeout(save, delay);
+        st.timer = setTimeout(() => { st.timer = null; save(); }, delay);
     }
 
     async function save() {
@@ -476,12 +576,15 @@
 
     function flushOnHide() {
         if (st.status !== 'signed-in' || st.readOnly || !st.timer) return;
+        if (Date.now() - (readCheck().push || 0) < PUSH_MIN_INTERVAL_MS) return;
         clearTimeout(st.timer);
         st.timer = null;
+        st.leaving = true;
         save();
     }
 
     function handleSyncError(e) {
+        if (st.leaving) return;
         console.warn('[cloud] sync failed:', e && e.code ? e.code : e);
         if (e.status === 401) {
             clearSessionToken();
@@ -492,9 +595,14 @@
             return;
         }
         if (e.status === 413) { st.sync = 'error'; toast('Settings are too large for cloud sync'); return; }
-        if (e.status === 404 || e.status === 409) { st.backoff = 0; scheduleRetry(1500); return; }
+        if ((e.status === 404 || e.status === 409) && st.conflictRetries < MAX_CONFLICT_RETRIES) {
+            st.conflictRetries++;
+            scheduleRetry(1500 * st.conflictRetries);
+            return;
+        }
         st.sync = e.status === 0 ? 'offline' : 'error';
         st.backoff = Math.min(MAX_BACKOFF_MS, (st.backoff || 5000) * 2);
+        patchCheck({ blockedUntil: Date.now() + Math.max(ERROR_COOLDOWN_MS, st.backoff) });
         scheduleRetry(st.backoff);
     }
 
@@ -514,6 +622,7 @@
         try {
             await api('/api/profile', { method: 'DELETE' });
             try { localStorage.removeItem(META_KEY); } catch (_) { }
+            patchCheck({ pull: 0 });
             st.revision = 0;
             st.lastSyncedAt = null;
             setSync('idle');
@@ -522,6 +631,12 @@
             toast('Could not delete the cloud profile');
         }
         render();
+    }
+
+    function manualSync() {
+        if (Date.now() - st.lastManual < MANUAL_SYNC_COOLDOWN_MS) return null;
+        st.lastManual = Date.now();
+        return reconcile({});
     }
 
     function setStatus(s) { st.status = s; render(); }
@@ -545,7 +660,7 @@
         idle: 'Not synced yet',
         syncing: 'Syncing…',
         synced: 'Saved to the cloud',
-        pending: 'Changes will be saved in a moment',
+        pending: 'Saved on this device, will sync to the cloud later',
         offline: 'Cloud unavailable — working locally',
         readonly: 'Sync paused: profile saved by a newer version',
         error: 'Cloud error — will retry',
@@ -578,20 +693,6 @@
                 }
             }
             if (label) label.textContent = user ? user.name : 'Sign in';
-
-            if (id === 'accountButton') {
-                let nameEl = btn.querySelector('.account-name');
-                if (user) {
-                    if (!nameEl) {
-                        nameEl = document.createElement('span');
-                        nameEl.className = 'account-name';
-                        btn.appendChild(nameEl);
-                    }
-                    nameEl.textContent = user.name;
-                } else if (nameEl) {
-                    nameEl.remove();
-                }
-            }
 
             if (id === 'accountButton') {
                 let nameEl = btn.querySelector('.account-name');
@@ -674,7 +775,7 @@
 
         const group = document.createElement('div');
         group.className = 'st-group';
-        group.appendChild(actionRow('sync', 'Sync now', 'Pull the latest version from the cloud', () => reconcile({})));
+        group.appendChild(actionRow('sync', 'Sync now', 'Pull the latest version from the cloud', () => { if (!manualSync()) toast('Already synced a moment ago'); }));
         group.appendChild(actionRow('badge', 'Refresh roles', 'Re-check your roles on the Discord server', login));
         group.appendChild(actionRow('cloud_off', 'Delete cloud profile', 'Remove the stored copy; this device keeps its settings', deleteCloudProfile));
         group.appendChild(actionRow('logout', 'Sign out', 'This device keeps working with local settings', logout));
@@ -713,7 +814,7 @@
 
     window.D2PFXCloud = {
         notifyChange: onLocalChange,
-        syncNow: () => reconcile({}),
+        syncNow: () => manualSync(),
         login,
         logout,
         get status() { return st.status; },
