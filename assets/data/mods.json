@@ -1,6 +1,14 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Arc Warden Miku A I R",
+      "category": "heroes"
+    },
+    {
+      "name": "Arc Warden Black Knight",
+      "category": "heroes"
+    },
+    {
       "name": "Zeus Thunder warhawk",
       "category": "heroes"
     },
@@ -18541,8 +18549,8 @@
           }
         ],
         "meta": {
-          "date": 1793767768,
-          "commit-sha": "92d57734329b37978b9c0de41342dd01211dd11a"
+          "date": 1796577895,
+          "commit-sha": ""
         }
       },
       {
@@ -29702,6 +29710,25 @@
         ],
         "meta": {
           "date": 1796576769
+        }
+      },
+      {
+        "name": "Arc Warden Miku A I R",
+        "preview": "Arc Warden Miku A I R.webp",
+        "file": "Arc Warden Miku A I R.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "NahuiToSay"
+          }
+        ],
+        "meta": {
+          "date": 1796577941,
+          "commit-sha": ""
         }
       }
     ],
