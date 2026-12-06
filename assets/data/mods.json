@@ -1,6 +1,42 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Mlp",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Tokyo Ghoul",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Forest",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Bristleback Automaton Ru",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Senpai",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Tidehunter Automaton Ru",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Shadow Fiend Ult Sound Onda",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Aoi Mukou",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Spin Web Outline",
+      "category": "herofx"
+    },
+    {
       "name": "Arc Warden Miku A I R",
       "category": "heroes"
     },
@@ -42220,6 +42256,96 @@
         "meta": {
           "date": 1796168815
         }
+      },
+      {
+        "name": "Aoi Mukou",
+        "preview": "Aoi Mukou.webp",
+        "file": "Aoi Mukou.zip",
+        "tags": {
+          "image": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "NoName"
+          }
+        ],
+        "meta": {
+          "date": 1796580237,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Senpai",
+        "preview": "Senpai.webp",
+        "file": "Senpai.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "NoName"
+          }
+        ],
+        "meta": {
+          "date": 1796580237,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Forest",
+        "preview": "Forest.webp",
+        "file": "Forest.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "quizor"
+          }
+        ],
+        "meta": {
+          "date": 1796580237,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Tokyo Ghoul",
+        "preview": "Tokyo Ghoul.webp",
+        "file": "Tokyo Ghoul.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "NoName"
+          }
+        ],
+        "meta": {
+          "date": 1796580237,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Mlp",
+        "preview": "Mlp.webp",
+        "file": "Mlp.zip",
+        "tags": {
+          "image": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "NoName"
+          }
+        ],
+        "meta": {
+          "date": 1796580237,
+          "commit-sha": ""
+        }
       }
     ],
     "tools": [
@@ -45692,6 +45818,21 @@
         "meta": {
           "date": 1796304928
         }
+      },
+      {
+        "name": "Spin Web Outline",
+        "preview": "Spin Web Outline.webp",
+        "file": "Spin Web Outline.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "YZT"
+          }
+        ],
+        "meta": {
+          "date": 1796580237,
+          "commit-sha": ""
+        }
       }
     ],
     "hero-sounds": [
@@ -47228,6 +47369,59 @@
         ],
         "meta": {
           "date": 1796429301
+        }
+      },
+      {
+        "name": "Shadow Fiend Ult Sound Onda",
+        "preview": "Shadow Fiend Ult Sound Onda.webp",
+        "file": "Shadow Fiend Ult Sound Onda.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "exolure"
+          }
+        ],
+        "meta": {
+          "date": 1796580237,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Tidehunter Automaton Ru",
+        "preview": "Tidehunter Automaton Ru.webp",
+        "file": "Tidehunter Automaton Ru.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Swin-РукаBlood"
+          },
+          {
+            "type": "preview",
+            "url": "https://youtu.be/wcgu8CcZGe8"
+          }
+        ],
+        "meta": {
+          "date": 1796580237,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Bristleback Automaton Ru",
+        "preview": "Bristleback Automaton Ru.webp",
+        "file": "Bristleback Automaton Ru.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Swin-РукаBlood"
+          },
+          {
+            "type": "preview",
+            "url": "https://youtu.be/3WBsSn6GJ5Q"
+          }
+        ],
+        "meta": {
+          "date": 1796580237,
+          "commit-sha": ""
         }
       }
     ],
