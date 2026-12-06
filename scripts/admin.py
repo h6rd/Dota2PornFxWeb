@@ -619,7 +619,9 @@ def rename_in_manifest_text(text, fixes):
     for f, old, new in fixes:
         done = False
         for ea in (False, True):
-            rx = re.compile(r'("name"\s*:\s*)' + re.escape(json.dumps(old, ensure_ascii=ea)))
+            rx = re.compile(
+                r'("name"\s*:\s*)' + re.escape(json.dumps(old, ensure_ascii=ea))
+            )
             if len(rx.findall(new_text)) == 1:
                 new_text = rx.sub(
                     lambda m, n=new, e=ea: m.group(1) + json.dumps(n, ensure_ascii=e),
@@ -635,7 +637,9 @@ def rename_in_manifest_text(text, fixes):
                 e["name"] = new
                 break
     if json.loads(new_text) != expected:
-        raise RuntimeError("renaming would change something else in manifest.json; nothing written")
+        raise RuntimeError(
+            "renaming would change something else in manifest.json; nothing written"
+        )
     return new_text, applied, failed
 
 
@@ -648,7 +652,9 @@ def repair_manifest_names(job, apply=True, only=None, extra=None, pull=False):
         return 0
     if pull and apply and not APP.dry:
         run_cmd(job, ["git", "-C", rel, "pull", "--ff-only"])
-    with open(mf, encoding="utf-8", newline="") as fh:  # newline="": keep CRLF/LF as it is
+    with open(
+        mf, encoding="utf-8", newline=""
+    ) as fh:  # newline="": keep CRLF/LF as it is
         text = fh.read()
     data, _ = APP.load()
     fixes, skipped = plan_manifest_name_fixes(data, json.loads(text), only, extra)
@@ -668,7 +674,9 @@ def repair_manifest_names(job, apply=True, only=None, extra=None, pull=False):
         return len(fixes)
     new_text, applied, failed = rename_in_manifest_text(text, fixes)
     for f, old, _new in failed:
-        job.log(f"  could not rename {f['category']}/{old} (name occurs more than once), edit by hand")
+        job.log(
+            f"  could not rename {f['category']}/{old} (name occurs more than once), edit by hand"
+        )
     if not applied:
         return len(fixes)
     tmp = mf.with_name("manifest.json.tmp")
@@ -680,10 +688,19 @@ def repair_manifest_names(job, apply=True, only=None, extra=None, pull=False):
     if rc != 0:
         run_cmd(
             job,
-            ["git", "-C", rel, "commit", "-m", f"fix: manifest names with spaces ({len(applied)})"],
+            [
+                "git",
+                "-C",
+                rel,
+                "commit",
+                "-m",
+                f"fix: manifest names with spaces ({len(applied)})",
+            ],
         )
         run_cmd(job, ["git", "-C", rel, "push"])
-        job.log(f"Fixed and pushed {len(applied)} manifest entr{'y' if len(applied) == 1 else 'ies'}.")
+        job.log(
+            f"Fixed and pushed {len(applied)} manifest entr{'y' if len(applied) == 1 else 'ies'}."
+        )
     return len(fixes)
 
 
@@ -1876,7 +1893,9 @@ def job_publish(job, p):
     try:
         mf = APP.releases / "manifest.json"
         data, _ = APP.load()
-        bad, _skipped = plan_manifest_name_fixes(data, json.loads(mf.read_text(encoding="utf-8")))
+        bad, _skipped = plan_manifest_name_fixes(
+            data, json.loads(mf.read_text(encoding="utf-8"))
+        )
         if bad:
             job.log(
                 f"WARNING: {len(bad)} manifest entr{'y has' if len(bad) == 1 else 'ies have'} dotted names "
@@ -2531,23 +2550,230 @@ dialog a{color:var(--primary)}
  .rows{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+:root{
+--tertiary:#efb8c8;--tertiary-container:#633b48;--on-tertiary-container:#ffd8e4;
+--spring:cubic-bezier(.34,1.45,.64,1);--fade:cubic-bezier(.2,0,0,1);
+--r-xl:32px;--r-lg:28px;--r-md:20px;--r-sm:14px}
+@supports (transition-timing-function:linear(0,1)){:root{--spring:linear(0,0.099,0.312,0.546,0.748,0.897,0.993,1.044,1.062,1.061,1.049,1.034,1.02,1.01,1.002,0.998,0.996,0.996,0.997,0.998,0.998,0.999,1,1,1,1,1,1,1,1,1)}}
+@media(prefers-color-scheme:light){:root{--tertiary:#7d5260;--tertiary-container:#ffd8e4;--on-tertiary-container:#31111d}}
+body{font-optical-sizing:auto;letter-spacing:.005em}
+::selection{background:var(--primary-container);color:var(--on-primary-container)}
+
+/* shape-morphing buttons: pill at rest, squarer on press, springy */
+button,.btn{height:44px;padding:0 22px;font-weight:600;transition:background .2s var(--fade),box-shadow .2s var(--fade),border-radius .45s var(--spring),transform .45s var(--spring),color .2s}
+button:active:not(:disabled),.btn:active{border-radius:14px;transform:scale(.97)}
+.sm{height:36px;padding:0 16px}
+.filled{box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.icon-btn{width:44px;height:44px;border-radius:16px}
+.icon-btn:hover{border-radius:50%}
+
+/* app bar */
+header{padding:14px 24px;gap:10px;background:color-mix(in srgb,var(--surface) 82%,transparent)}
+.brand{display:flex;align-items:center;gap:12px;margin-right:6px}
+.logo{width:46px;height:46px;display:grid;place-items:center;background:var(--primary);color:var(--on-primary);border-radius:42% 58% 55% 45%/55% 45% 58% 42%;transition:border-radius 1.2s var(--spring),transform 1.2s var(--spring)}
+.logo:hover{border-radius:58% 42% 45% 55%/45% 58% 42% 55%;transform:rotate(-8deg) scale(1.06)}
+.logo .ms{font-size:26px}
+header h1{display:flex;flex-direction:column;margin:0;font-size:24px;line-height:1;font-weight:700;letter-spacing:-.02em}
+header h1 small{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--on-surface-variant);margin-top:4px}
+.chip{height:32px;padding:0 14px;font-weight:500;border-radius:12px}
+.chip.warn{background:color-mix(in srgb,var(--warn) 18%,var(--sc-high))}
+.chip.dry{border-radius:99px}
+#changes{cursor:pointer;transition:border-radius .4s var(--spring),background .2s}
+#changes:hover{border-radius:99px}
+.group{display:flex;gap:2px}
+.group>button{border-radius:8px;padding:0 16px;transition:border-radius .45s var(--spring),background .2s,transform .45s var(--spring)}
+.group>button:first-child{border-radius:99px 8px 8px 99px}
+.group>button:last-child{border-radius:8px 99px 99px 8px}
+.group>button:hover:not(:disabled){border-radius:99px}
+.group>button:active:not(:disabled){border-radius:12px}
+#bPublish{height:48px;padding:0 24px;font-size:15px;box-shadow:0 2px 8px color-mix(in srgb,var(--primary) 40%,transparent)}
+.count{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--on-primary);color:var(--primary);font-size:12px;font-weight:700}
+
+/* toolbar, search, filter chips */
+.toolbar{gap:10px 12px;padding:10px 0 12px}
+.field{height:56px;background:var(--sc-high);border-radius:99px;flex:1 1 300px}
+.field .ms{left:20px;font-size:22px}
+.field input{padding:0 22px 0 54px;font-size:15px}
+.field:focus-within{box-shadow:inset 0 0 0 2px var(--primary);background:var(--sc-highest)}
+.seg{gap:2px;box-shadow:none;border-radius:99px;overflow:visible}
+.seg button{height:56px;width:56px;border-radius:8px;background:var(--sc-high)}
+.seg button:first-child{border-radius:99px 8px 8px 99px}
+.seg button:last-child{border-radius:8px 99px 99px 8px}
+.seg button[aria-pressed=true]{background:var(--primary);color:var(--on-primary);border-radius:99px}
+#count{font-weight:600;font-size:13px;padding:0 4px}
+#tAdd{height:56px;padding:0 28px;font-size:15px;background:var(--primary-container);color:var(--on-primary-container);border-radius:20px;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#tAdd:hover{border-radius:99px;background:color-mix(in srgb,var(--on-primary-container) 8%,var(--primary-container))}
+#tBulk{height:56px;background:var(--tertiary-container);color:var(--on-tertiary-container);border-radius:20px}
+#tBulk:hover{border-radius:99px;background:color-mix(in srgb,var(--on-tertiary-container) 8%,var(--tertiary-container))}
+.chipbar{flex:0 0 100%;display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none}
+.chipbar::-webkit-scrollbar{display:none}
+.fchip{flex:none;height:38px;padding:0 16px;border-radius:12px;background:var(--sc-high);color:var(--on-surface-variant);box-shadow:inset 0 0 0 1px var(--outline-variant)}
+.fchip .n{font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:color-mix(in srgb,var(--on-surface) 9%,transparent)}
+.fchip:hover{border-radius:99px}
+.fchip.on{background:var(--secondary-container);color:var(--on-secondary-container);box-shadow:none;border-radius:99px}
+.fchip .ms{font-size:18px;margin-left:-4px}
+
+/* cards: big radius that morphs, staggered spring entrance */
+.grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.mcard{border-radius:var(--r-lg);background:var(--sc-low);box-shadow:inset 0 0 0 1px var(--outline-variant);transition:border-radius .5s var(--spring),transform .5s var(--spring),background .25s var(--fade),box-shadow .25s}
+.mcard:hover{border-radius:var(--r-md);transform:translateY(-4px);background:color-mix(in srgb,var(--primary) 10%,var(--sc-low));box-shadow:0 8px 20px rgba(0,0,0,.28)}
+.mcard:active{transform:scale(.97);border-radius:var(--r-sm)}
+.mcard.sel{border-radius:var(--r-sm);background:color-mix(in srgb,var(--primary-container) 55%,var(--surface));box-shadow:inset 0 0 0 2px var(--primary)}
+.mcard .media{margin:8px 8px 0;border-radius:calc(var(--r-lg) - 8px);transition:border-radius .5s var(--spring)}
+.mcard:hover .media{border-radius:calc(var(--r-md) - 6px)}
+.mcard.sel .media{border-radius:8px}
+.media img{transition:transform .7s var(--spring)}
+.mcard:hover .media img{transform:scale(1.06)}
+.mcard .body{padding:12px 18px 16px}
+.mcard .t{font-size:16px;font-weight:600}
+.badge{background:var(--tertiary-container);color:var(--on-tertiary-container);font-weight:600;backdrop-filter:none;-webkit-backdrop-filter:none;padding:3px 12px}
+.anim .mcard{animation:rise .6s var(--spring) both;animation-delay:calc(var(--i,0)*28ms)}
+@keyframes rise{from{opacity:0;transform:translateY(22px) scale(.92)}}
+.rows .mcard{border-radius:var(--r-md);padding:6px}
+.rows .media{margin:0;border-radius:16px}
+.rows .mcard:hover{transform:translateX(3px)}
+.skel .media,.skel .t,.skel .s{background:linear-gradient(100deg,var(--sc-high) 30%,var(--sc-highest) 50%,var(--sc-high) 70%) 0 0/300% 100%;animation:shimmer 1.4s linear infinite;border-radius:12px}
+.skel{box-shadow:none;pointer-events:none}
+.skel .t{height:18px;width:70%;margin-bottom:8px}.skel .s{height:13px;width:40%}
+@keyframes shimmer{to{background-position:-300% 0}}
+.empty{font-size:15px}.empty .ms{font-size:56px;color:var(--primary)}
+
+/* side panel */
+#panel{border-radius:var(--r-xl);background:var(--sc-low);box-shadow:inset 0 0 0 1px var(--outline-variant);scrollbar-width:thin}
+#panel:not([hidden]){animation:panelIn .55s var(--spring)}
+@keyframes panelIn{from{opacity:0;transform:translateX(28px) scale(.97)}}
+#panelBar button{width:44px;height:44px;border-radius:16px}
+#panelBar button:hover{border-radius:50%;background:rgba(20,18,24,.8)}
+.hero{margin:10px 10px 0;border-radius:calc(var(--r-xl) - 10px);overflow:hidden}
+.head{padding:18px 24px 6px}.head h2,.addhead h2{font-size:28px;font-weight:700;letter-spacing:-.015em;line-height:1.15}
+.addhead{padding:24px 24px 4px}
+.sect{margin:12px 12px 0;padding:16px 18px 18px;border-radius:var(--r-lg);background:var(--sc)}
+.sect h3,.sect>summary{display:flex;align-items:center;gap:12px;margin:0 0 10px;font-size:16px;font-weight:600}
+.sect h3 .ms,.sect>summary>.ms{display:grid;place-items:center;width:36px;height:36px;font-size:20px;border-radius:12px;background:var(--primary-container);color:var(--on-primary-container);transition:border-radius .5s var(--spring)}
+.sect:hover h3 .ms,.sect:hover>summary>.ms{border-radius:50%}
+details.sect>summary{list-style:none;cursor:pointer;margin:0;user-select:none}
+details.sect>summary::-webkit-details-marker{display:none}
+details.sect>summary::after{content:"expand_more";font-family:"Material Symbols Rounded";font-feature-settings:"liga";font-size:24px;margin-left:auto;color:var(--on-surface-variant);transition:transform .5s var(--spring)}
+html:not(.icons) details.sect>summary::after{display:none}
+details.sect[open]>summary{margin-bottom:10px}
+details.sect[open]>summary::after{transform:rotate(180deg)}
+.danger-zone h3 .ms,.danger-zone>summary>.ms{background:color-mix(in srgb,var(--error) 25%,var(--sc));color:var(--error)}
+.ref+.ref{border-top:0}
+.ref{padding:10px;margin:0 -10px;border-radius:16px;transition:background .2s}
+.ref:hover{background:var(--sc-high)}
+.thumb{border-radius:14px}
+.note{border-radius:var(--r-md);padding:14px 16px;background:color-mix(in srgb,var(--primary-container) 35%,var(--sc-high))}
+.note .ms{color:var(--primary)}
+.pchip{height:36px;padding:0 14px;border-radius:12px;transition:border-radius .45s var(--spring),background .2s,transform .45s var(--spring)}
+button.pchip:hover{border-radius:99px}
+button.pchip:active{transform:scale(.95)}
+.pchip.on{border-radius:99px}
+.pchip button{width:24px;height:24px;border-radius:50%}
+.pchip.new{background:color-mix(in srgb,var(--warn) 18%,var(--sc-high))}
+.style-row{border-radius:var(--r-md);background:var(--sc-high);padding:4px 16px 16px}
+.bthumb{border-radius:12px;width:84px}
+
+/* forms: switches, checkboxes, fields, drop-zones */
+label{font-weight:500;letter-spacing:.01em}
+input[type=text],textarea{border-radius:16px;height:52px;padding:0 18px;background:var(--sc-high);transition:box-shadow .2s,background .2s}
+textarea{height:auto;padding:14px 16px;border-radius:16px}
+input[type=text]:focus,textarea:focus{background:var(--sc-highest)}
+.sect select,dialog select{height:52px;border-radius:16px;padding:0 16px;width:100%}
+input[type=color]{width:60px;height:52px;border-radius:16px;transition:border-radius .45s var(--spring)}
+input[type=color]:hover{border-radius:50%}
+input[type=file]{display:block;width:100%;padding:16px;border:2px dashed var(--outline-variant);border-radius:var(--r-md);background:transparent;transition:border-color .2s,background .2s,border-radius .45s var(--spring)}
+input[type=file]:hover{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 7%,transparent);border-radius:var(--r-sm)}
+input[type=file]::file-selector-button{height:38px;padding:0 18px;font-weight:600}
+label.chk{align-items:center;gap:14px;margin:14px 0 4px;line-height:1.4}
+label.chk>input[type=checkbox]:not(.tz){-webkit-appearance:none;appearance:none;flex:none;position:relative;width:52px;height:32px;margin:0;border-radius:99px;background:var(--sc-highest);box-shadow:inset 0 0 0 2px var(--outline);cursor:pointer;transition:background .25s var(--fade),box-shadow .25s var(--fade)}
+label.chk>input[type=checkbox]:not(.tz)::before{content:"";position:absolute;left:8px;top:8px;width:16px;height:16px;border-radius:50%;background:var(--outline);transition:left .5s var(--spring),top .5s var(--spring),width .5s var(--spring),height .5s var(--spring),background .2s}
+label.chk>input[type=checkbox]:not(.tz):checked{background:var(--primary);box-shadow:inset 0 0 0 2px var(--primary)}
+label.chk>input[type=checkbox]:not(.tz):checked::before{left:24px;top:4px;width:24px;height:24px;background:var(--on-primary)}
+label.chk:active>input[type=checkbox]:not(.tz)::before{width:28px;height:28px;top:2px}
+label.chk:active>input[type=checkbox]:not(.tz):checked::before{left:21px}
+input.tz{-webkit-appearance:none;appearance:none;position:relative;width:24px;height:24px;margin:0;border-radius:8px;box-shadow:inset 0 0 0 2px var(--outline);cursor:pointer;transition:background .2s,border-radius .4s var(--spring)}
+input.tz:checked{background:var(--primary);box-shadow:none;border-radius:50%}
+input.tz:checked::after{content:"";position:absolute;left:8px;top:4px;width:5px;height:10px;border:solid var(--on-primary);border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+input.tz:disabled{opacity:.38;cursor:default}
+#add>div:last-child,#bulk>div:last-child{display:contents}
+#add .note,#bulk .note{margin:12px 12px 0}
+#aGo,#bGo{position:sticky;bottom:14px;z-index:3;width:calc(100% - 24px);height:60px;margin:14px 12px 0;font-size:16px;border-radius:22px;box-shadow:0 6px 18px color-mix(in srgb,var(--primary) 45%,transparent),0 2px 6px rgba(0,0,0,.3)}
+#aGo:hover:not(:disabled),#bGo:hover:not(:disabled){border-radius:99px}
+#aGo:disabled,#bGo:disabled{box-shadow:none}
+#bSave,#eMetaSave,#sGo{border-radius:18px}
+
+/* log: bottom sheet with a wavy progress indicator */
+#log{border-radius:var(--r-xl) var(--r-xl) 0 0;background:var(--sc-highest);max-width:1100px;left:50%;right:auto;width:100%;transform:translateX(-50%);overflow:hidden}
+#log[style*="block"]{animation:sheetUp .55s var(--spring)}
+@keyframes sheetUp{from{transform:translate(-50%,40%);opacity:0}}
+#log::before{content:"";display:block;width:36px;height:4px;border-radius:99px;margin:10px auto 0;background:var(--outline)}
+#log .bar{padding:6px 12px 6px 24px;font-size:16px;font-weight:600}
+#logTitle{display:flex;align-items:center;gap:10px}
+#logTitle::before{font-family:"Material Symbols Rounded";font-feature-settings:"liga";font-size:24px;font-weight:400;line-height:1;content:"terminal";color:var(--on-surface-variant)}
+html:not(.icons) #logTitle::before{display:none}
+#log.busy #logTitle::before{content:"progress_activity";color:var(--primary);animation:spin 1s linear infinite}
+#log.ok #logTitle::before{content:"check_circle";color:var(--ok)}
+#log.fail #logTitle::before{content:"error";color:var(--error)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.wave{display:none;height:10px;margin:0 24px 6px;background:var(--primary);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='10' viewBox='0 0 28 10'%3E%3Cpath d='M0 5Q7 -1 14 5T28 5' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") 0 0/28px 10px repeat-x;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='10' viewBox='0 0 28 10'%3E%3Cpath d='M0 5Q7 -1 14 5T28 5' fill='none' stroke='black' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") 0 0/28px 10px repeat-x;animation:wave 1s linear infinite}
+#log.busy .wave{display:block}
+@keyframes wave{to{-webkit-mask-position:28px 0;mask-position:28px 0}}
+#log pre{padding:6px 24px 22px;max-height:calc(45vh - 80px)}
+
+/* dialogs, snackbars, drop overlay */
+dialog{border-radius:var(--r-xl);padding:28px;background:var(--sc-high);box-shadow:0 12px 40px rgba(0,0,0,.45)}
+dialog[open]{animation:pop .5s var(--spring)}
+dialog[open]::backdrop{animation:fadeIn .3s var(--fade)}
+@keyframes pop{from{opacity:0;transform:scale(.86) translateY(16px)}}
+@keyframes fadeIn{from{opacity:0}}
+dialog h2{font-size:28px;font-weight:700;letter-spacing:-.015em;margin-bottom:14px}
+dialog p{margin:0 0 6px;color:var(--on-surface-variant);font-size:15px;line-height:1.5;white-space:pre-line}
+dialog::backdrop{backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.dactions{display:flex;gap:8px;justify-content:flex-end;margin-top:24px}
+.filled.dng{background:var(--error);color:var(--on-error)}
+.snack{display:flex;align-items:flex-start;gap:12px;padding:14px 20px;border-radius:var(--r-md);font-weight:500;cursor:pointer;animation:snackIn .55s var(--spring);transition:opacity .25s,transform .25s}
+.snack.err{background:var(--error);color:var(--on-error)}
+.snack.out{opacity:0;transform:translateY(10px) scale(.96)}
+@keyframes snackIn{from{opacity:0;transform:translateY(24px) scale(.9)}}
+#drop{position:fixed;inset:0;z-index:60;display:grid;place-items:center;pointer-events:none;opacity:0;background:color-mix(in srgb,var(--surface) 70%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:opacity .25s}
+#drop.on{opacity:1}
+#drop>div{display:flex;flex-direction:column;align-items:center;gap:10px;padding:48px 72px;border-radius:44px;border:3px dashed var(--primary);background:var(--primary-container);color:var(--on-primary-container);font-size:20px;font-weight:700;transform:scale(.9);transition:transform .6s var(--spring)}
+#drop.on>div{transform:scale(1)}
+#drop .ms{font-size:56px}
+#drop small{font-size:14px;font-weight:500;opacity:.8}
+
+@media(max-width:1100px){.group .lbl{display:none}.group>button{padding:0 14px}}
+@media(max-width:900px){
+ header{position:sticky}
+ .toolbar{position:sticky}
+ #panel{border-radius:0;box-shadow:none}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+ #tAdd,#tBulk{height:52px;padding:0 20px}
+ #drop>div{padding:32px 40px}
+}
+@media(max-width:640px){header{padding:10px 14px}.toolbar{gap:8px}.seg button{width:48px;height:52px}.field{height:52px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+/* no icon font -> never show ligature names as text */
+html:not(.icons) .sect h3 .ms,html:not(.icons) .sect>summary>.ms,html:not(.icons) #drop .ms,html:not(.icons) .logo .ms{display:none}
 </style></head><body>
 <header>
-  <h1>D2PFX admin</h1>
+  <div class="brand"><div class="logo" aria-hidden="true"><span class="ms">extension</span></div><h1>D2PFX<small>admin</small></h1></div>
   <span class="chip" id="branch"></span><span class="chip dry" id="dry" hidden>DRY-RUN: GitHub is not touched</span>
-  <span class="chip" id="changes"></span><span class="chip warn" id="pending" hidden></span>
+  <span class="chip" id="changes" role="button" tabindex="0" title="Review and publish"></span><span class="chip warn" id="pending" hidden></span>
   <span class="spacer"></span>
-  <button class="tonal" id="bSync"><span class="ms">sync</span>Sync</button>
-  <button class="tonal" id="bTerrains"><span class="ms">landscape</span>Update terrains</button>
-  <button class="tonal" id="bValidate"><span class="ms">task_alt</span>Validate</button>
-  <button class="tonal" id="bUndo"><span class="ms">undo</span>Undo</button>
-  <button class="filled" id="bPublish"><span class="ms">cloud_upload</span>Publish…</button>
+  <div class="group" role="group" aria-label="Tools">
+    <button class="tonal" id="bSync" title="Pull the latest changes (git pull)"><span class="ms">sync</span><span class="lbl">Sync</span></button>
+    <button class="tonal" id="bTerrains" title="Update terrains"><span class="ms">landscape</span><span class="lbl">Terrains</span></button>
+    <button class="tonal" id="bValidate" title="Validate the data"><span class="ms">task_alt</span><span class="lbl">Validate</span></button>
+    <button class="tonal" id="bUndo" title="Restore the previous mods.json"><span class="ms">undo</span><span class="lbl">Undo</span></button>
+  </div>
+  <button class="filled" id="bPublish" title="Commit and push local changes"><span class="ms">cloud_upload</span><span class="lbl">Publish</span><span class="count" id="pubN" hidden></span></button>
 </header>
 <main id="shell">
   <section id="browse">
     <div class="toolbar">
-      <label class="field" aria-label="Search mods"><span class="ms">search</span><input type="search" id="q" placeholder="Search mods…" autocomplete="off"></label>
-      <select id="cat" aria-label="Category"></select>
+      <label class="field" aria-label="Search mods"><span class="ms">search</span><input type="search" id="q" placeholder="Search mods…  ( / )" autocomplete="off"></label>
+      <select id="cat" aria-label="Category" hidden></select>
       <div class="seg" role="group" aria-label="View">
         <button id="vGrid" aria-label="Grid view" aria-pressed="true"><span class="ms">grid_view</span></button>
         <button id="vRows" aria-label="List view" aria-pressed="false"><span class="ms">view_list</span></button>
@@ -2556,8 +2782,9 @@ dialog a{color:var(--primary)}
       <span class="spacer"></span>
       <button class="tonal" id="tBulk"><span class="ms">library_add</span>Bulk upload</button>
       <button class="filled" id="tAdd"><span class="ms">add</span>Add mod</button>
+      <div class="chipbar" id="catChips" role="group" aria-label="Categories"></div>
     </div>
-    <div id="list" class="grid"></div>
+    <div id="list" class="grid"><div class="mcard skel"><div class="media"></div><div class="body"><div class="t"></div><div class="s"></div></div></div><div class="mcard skel"><div class="media"></div><div class="body"><div class="t"></div><div class="s"></div></div></div><div class="mcard skel"><div class="media"></div><div class="body"><div class="t"></div><div class="s"></div></div></div><div class="mcard skel"><div class="media"></div><div class="body"><div class="t"></div><div class="s"></div></div></div><div class="mcard skel"><div class="media"></div><div class="body"><div class="t"></div><div class="s"></div></div></div><div class="mcard skel"><div class="media"></div><div class="body"><div class="t"></div><div class="s"></div></div></div><div class="mcard skel"><div class="media"></div><div class="body"><div class="t"></div><div class="s"></div></div></div><div class="mcard skel"><div class="media"></div><div class="body"><div class="t"></div><div class="s"></div></div></div></div>
   </section>
   <aside id="panel" hidden>
     <div id="panelBar"><span></span><button class="icon-btn" id="pClose" aria-label="Close"><span class="ms">close</span></button></div>
@@ -2566,12 +2793,14 @@ dialog a{color:var(--primary)}
     <div id="bulk" hidden></div>
   </aside>
 </main>
-<div id="log"><div class="bar"><span id="logTitle">Log</span><button class="icon-btn" onclick="hideLog()" aria-label="Close log"><span class="ms">close</span></button></div><pre id="logPre"></pre></div>
+<div id="log"><div class="bar"><span id="logTitle">Log</span><button class="icon-btn" onclick="hideLog()" aria-label="Close log"><span class="ms">close</span></button></div><div class="wave"></div><pre id="logPre"></pre></div>
 <datalist id="dlAuthors"></datalist>
 <dialog id="dlg"></dialog>
+<dialog id="dlgC"></dialog>
+<div id="drop"><div><span class="ms">upload_file</span>Drop zip files to add mods<small>PreMod packages and plain zips both work</small></div></div>
 <div id="snacks" role="status" aria-live="polite"></div>
 <script>
-const TOKEN="__TOKEN__";let S={mods:[],categories:[]},SEL=null,BUST=Date.now(),VIEW='grid';
+const TOKEN="__TOKEN__";let S={mods:[],categories:[]},SEL=null,BUST=Date.now(),VIEW='grid',ANIM=true,LOADED=false;
 try{VIEW=localStorage.getItem('d2pfx_admin_view')==='rows'?'rows':'grid'}catch(e){}
 const $=s=>document.querySelector(s);
 document.fonts.load('20px "Material Symbols Rounded"').then(f=>{if(f.length)document.documentElement.classList.add('icons')},()=>{});
@@ -2582,26 +2811,26 @@ const pv=(c,n)=>`/preview?cat=${encodeURIComponent(c)}&name=${encodeURIComponent
 async function api(path,body){const o={headers:{'X-Admin-Token':TOKEN}};if(body!==undefined){o.method='POST';o.headers['Content-Type']='application/json';o.body=JSON.stringify(body)}
  const r=await fetch(path,o);const j=await r.json().catch(()=>({error:'bad response'}));if(!r.ok)throw new Error(j.error||r.statusText);return j}
 async function upload(file){if(file._uid)return file._uid;const r=await fetch('/api/upload?name='+encodeURIComponent(file.name),{method:'POST',headers:{'X-Admin-Token':TOKEN},body:file});const j=await r.json();if(!r.ok)throw new Error(j.error);file._uid=j.id;return j.id}
-function toast(m,ms=5000){const t=document.createElement('div');t.className='snack';t.textContent=m;$('#snacks').appendChild(t);setTimeout(()=>t.remove(),ms)}
+function toast(m,ms=5000){const t=document.createElement('div');t.className='snack'+(/error|invalid|fail|warning/i.test(m)?' err':'');t.textContent=m;t.title='Click to dismiss';t.onclick=()=>t.remove();$('#snacks').appendChild(t);setTimeout(()=>{t.classList.add('out');setTimeout(()=>t.remove(),260)},ms)}
 function hideLog(){$('#log').style.display='none'}
-async function runJob(p,title){$('#log').style.display='block';$('#logTitle').textContent=title;const pre=$('#logPre');pre.textContent='';
- let id;try{id=(await p).job}catch(e){pre.textContent='ERROR: '+e.message;return false}
+async function runJob(p,title){$('#log').style.display='block';$('#log').className='busy';$('#logTitle').textContent=title;const pre=$('#logPre');pre.textContent='';
+ let id;try{id=(await p).job}catch(e){pre.textContent='ERROR: '+e.message;$('#log').className='fail';return false}
  let from=0;for(;;){const j=await api('/api/job?id='+id+'&from='+from);if(j.lines.length){pre.textContent+=j.lines.join('\n')+'\n';pre.scrollTop=pre.scrollHeight}from=j.next;
-  if(j.status!=='running'){$('#logTitle').textContent=title+(j.status==='ok'?' — done':' — FAILED');BUST=Date.now();await refresh();return j.status==='ok'}await new Promise(r=>setTimeout(r,700))}}
+  if(j.status!=='running'){$('#logTitle').textContent=title+(j.status==='ok'?' — done':' — FAILED');$('#log').className=j.status==='ok'?'ok':'fail';BUST=Date.now();await refresh();return j.status==='ok'}await new Promise(r=>setTimeout(r,700))}}
 async function refresh(){S=await api('/api/state');$('#dlAuthors').innerHTML=(S.authors||[]).map(a=>`<option value="${esc(a.name)}">`).join('');$('#branch').innerHTML=ic('call_split')+esc(S.branch);$('#dry').hidden=!S.dry;
  $('#changes').innerHTML=ic(S.changes.length?'edit_note':'check')+(S.changes.length?S.changes.length+' local change(s)':'no local changes');$('#changes').className='chip'+(S.changes.length?' warn':'');
  $('#pending').hidden=!S.pendingRemove.length;$('#pending').textContent=S.pendingRemove.length+' file(s) to remove from releases on Publish';
- $('#bUndo').disabled=!S.undo;const sel=$('#cat'),cur=sel.value;sel.innerHTML='<option value="">All categories</option>'+S.categories.map(c=>`<option>${esc(c.id)}</option>`).join('');sel.value=cur;renderList();
+ $('#bUndo').disabled=!S.undo;{const n=S.changes.length;$('#pubN').hidden=!n;$('#pubN').textContent=n}const sel=$('#cat'),cur=sel.value;sel.innerHTML='<option value="">All categories</option>'+S.categories.map(c=>`<option>${esc(c.id)}</option>`).join('');sel.value=cur;LOADED=true;drawChips();renderList();
  if(!S.releasesOk)toast('Releases repo clone not found: uploads will fail. Use --releases-dir.')}
 
 /* list with previews */
 function markSel(){document.querySelectorAll('.mcard').forEach(e=>e.classList.toggle('sel',!!SEL&&e.dataset.c===SEL.c&&e.dataset.n===SEL.n))}
-function renderList(){const q=$('#q').value.toLowerCase(),c=$('#cat').value;
+function renderList(){if(!LOADED)return;const q=$('#q').value.toLowerCase(),c=$('#cat').value;
  const items=S.mods.filter(m=>(!c||m.category===c)&&(!q||(m.name||'').toLowerCase().includes(q)||(m.file||'').toLowerCase().includes(q)));
- const L=$('#list');L.className=VIEW==='rows'?'rows':'grid';
+ const L=$('#list');L.className=(VIEW==='rows'?'rows':'grid')+(ANIM?' anim':'');ANIM=false;
  $('#count').textContent=items.length===S.mods.length?items.length+' mods':items.length+' of '+S.mods.length;
- L.innerHTML=items.map(m=>{const media=m.preview?`<img loading="lazy" decoding="async" alt="" src="${pv(m.category,m.preview)}" onerror="this.parentNode.classList.add('nopv');this.remove()">`:'';
-  return `<article class="mcard" tabindex="0" role="button" aria-label="${esc(m.name)}" data-c="${esc(m.category)}" data-n="${esc(m.name)}"><div class="media${m.preview?'':' nopv'}">${media}${m.styles>1?`<span class="badge">${m.styles} styles</span>`:''}</div><div class="body"><div class="t" title="${esc(m.name)}">${esc(m.name)}</div><div class="s">${esc(m.category)}${m.group?' / '+esc(m.group):''}</div></div></article>`}).join('')
+ L.innerHTML=items.map((m,i)=>{const media=m.preview?`<img loading="lazy" decoding="async" alt="" src="${pv(m.category,m.preview)}" onerror="this.parentNode.classList.add('nopv');this.remove()">`:'';
+  return `<article class="mcard" style="--i:${Math.min(i,14)}" tabindex="0" role="button" aria-label="${esc(m.name)}" data-c="${esc(m.category)}" data-n="${esc(m.name)}"><div class="media${m.preview?'':' nopv'}">${media}${m.styles>1?`<span class="badge">${m.styles} styles</span>`:''}</div><div class="body"><div class="t" title="${esc(m.name)}">${esc(m.name)}</div><div class="s">${esc(m.category)}${m.group?' / '+esc(m.group):''}</div></div></article>`}).join('')
   ||`<div class="empty">${ic('search_off')}<div>Nothing found. Try another name or category.</div></div>`;
  L.querySelectorAll('.mcard').forEach(e=>{const go=()=>openMod(e.dataset.c,e.dataset.n);e.onclick=go;e.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go()}}});markSel()}
 function setView(v){VIEW=v;try{localStorage.setItem('d2pfx_admin_view',v)}catch(e){}$('#vGrid').setAttribute('aria-pressed',v==='grid');$('#vRows').setAttribute('aria-pressed',v==='rows');renderList()}
@@ -2612,7 +2841,7 @@ $('#q').oninput=renderList;$('#cat').onchange=renderList;
 function showPanel(t){$('#panel').hidden=false;$('#shell').classList.add('has-panel');$('#edit').hidden=t!=='edit';$('#add').hidden=t!=='add';$('#bulk').hidden=t!=='bulk';$('#panel').scrollTop=0;if(innerWidth<=900)document.body.classList.add('noscroll')}
 function closePanel(){$('#panel').hidden=true;$('#shell').classList.remove('has-panel');document.body.classList.remove('noscroll');SEL=null;markSel()}
 $('#pClose').onclick=closePanel;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dlg').open&&!$('#panel').hidden)closePanel()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&!$('#panel').hidden)closePanel()});
 $('#tAdd').onclick=()=>{SEL=null;markSel();renderAdd();showPanel('add')};
 $('#tBulk').onclick=()=>{SEL=null;markSel();renderBulk();showPanel('bulk')};
 
@@ -2627,17 +2856,17 @@ async function openMod(c,n){SEL={c,n};markSel();showPanel('edit');const box=$('#
  <section class="sect"><h3>${ic('folder_zip')}Files (zip)</h3>${files}<label class="chk"><input type="checkbox" id="mark" checked><span>After replacing a file, mark as updated (meta.date and “recently added”, so Discord says “Updated”)</span></label></section>
  <section class="sect"><h3>${ic('person')}Authors and tags</h3><label>Authors</label><div id="eAuth"></div><label>Tags</label><div id="eTags"></div>
   <div class="row" style="margin-top:10px"><button class="filled fit" id="eMetaSave">${ic('save')}Save authors and tags</button><span class="muted">Local only until you press Publish.</span></div></section>
- <section class="sect"><h3>${ic('palette')}Add styles</h3>
+ <details class="sect fold"><summary>${ic('palette')}Add styles</summary>
   ${ns?'':`<div class="note">${ic('info')}<span>This mod has a single file. Adding a style converts it to a styled mod: the current file becomes the first style.</span></div><label>Label for the existing file</label><div class="row"><input type="text" id="sFirst" placeholder="Style I"><input type="color" id="sFirstCol" class="fit" value="#888888"></div>`}
   <div id="sRows"></div><button class="tonal sm" id="sMore" style="margin-top:10px">${ic('add')}Add style row</button>
   <label>Or select several PreMod packages / zips at once: each file becomes a style</label><input type="file" accept=".zip" multiple id="sMulti">
   <label class="chk"><input type="checkbox" id="sMark" checked><span>Mark as updated (meta.date and “recently added”)</span></label>
-  <button class="filled" id="sGo" style="margin-top:10px">${ic('upload')}Upload styles</button></section>
- <section class="sect"><h3>${ic('data_object')}Entry (JSON)</h3><textarea id="json" spellcheck="false">${esc(JSON.stringify(d.entry,null,2))}</textarea>
-  <div class="row" style="margin-top:10px"><button class="filled fit" id="bSave">${ic('save')}Save JSON</button><span class="muted">Changes the local mods.json only. Publish to push.</span></div></section>
- <section class="sect danger-zone"><h3>${ic('delete')}Delete</h3><label class="chk"><input type="checkbox" id="rmf" checked><span>Also remove the zip file(s) from the releases repo (done on Publish, after the site stops using them)</span></label>
-  <button class="danger" id="bDel" style="margin-top:10px">${ic('delete')}Delete this mod</button></section>`;
- document.querySelectorAll('.rf').forEach(i=>i.onchange=async()=>{const f=i.files[0];if(!f)return;if(!confirm('Replace '+i.dataset.t+' with '+f.name+'?'))return;
+  <button class="filled" id="sGo" style="margin-top:10px">${ic('upload')}Upload styles</button></details>
+ <details class="sect fold"><summary>${ic('data_object')}Entry (JSON)</summary><textarea id="json" spellcheck="false">${esc(JSON.stringify(d.entry,null,2))}</textarea>
+  <div class="row" style="margin-top:10px"><button class="filled fit" id="bSave">${ic('save')}Save JSON</button><span class="muted">Changes the local mods.json only. Publish to push.</span></div></details>
+ <details class="sect danger-zone fold"><summary>${ic('delete')}Delete</summary><label class="chk"><input type="checkbox" id="rmf" checked><span>Also remove the zip file(s) from the releases repo (done on Publish, after the site stops using them)</span></label>
+  <button class="danger" id="bDel" style="margin-top:10px">${ic('delete')}Delete this mod</button></details>`;
+ document.querySelectorAll('.rf').forEach(i=>i.onchange=async()=>{const f=i.files[0];if(!f)return;if(!await ask('Replace file?',i.dataset.t+' will be replaced with '+f.name+'.','Replace'))return;
   await runJob((async()=>{const id=await upload(f);return api('/api/mod/replace-file',{category:c,name:n,target:i.dataset.t,uploadId:id,markUpdated:$('#mark').checked})})(),'Replace file');openMod(c,n)});
  document.querySelectorAll('.rp').forEach(i=>i.onchange=async()=>{const f=i.files[0];if(!f)return;try{const id=await upload(f);await api('/api/mod/replace-preview',{category:c,name:n,target:i.dataset.t,uploadId:id});BUST=Date.now();await refresh();openMod(c,n);toast('Preview replaced')}catch(e){toast(e.message)}});
  const EA=authorPicker($('#eAuth'),(d.entry.links||[]).filter(l=>l&&l.type==='author').map(l=>l.url)),ET=tagPicker($('#eTags'),c,d.entry.tags||{});
@@ -2651,8 +2880,8 @@ async function openMod(c,n){SEL={c,n};markSel();showPanel('edit');const box=$('#
    return api('/api/mod/add-styles',{category:c,name:n,styles,firstLabel:fl?fl.value.trim():'',firstColor:fc?fc.value:'',markUpdated:$('#sMark').checked})})(),'Add styles to "'+n+'"');
   $('#sGo').disabled=false;if(ok)openMod(c,n)};
  $('#bSave').onclick=async()=>{let e;try{e=JSON.parse($('#json').value)}catch(x){return toast('Invalid JSON: '+x.message)}try{await api('/api/mod/save',{category:c,name:n,entry:e});await refresh();SEL={c,n:e.name};markSel();openMod(c,e.name);toast('Saved locally')}catch(x){toast(x.message)}};
- $('#bDel').onclick=async()=>{if(!confirm('Delete "'+n+'" from mods.json?'))return;try{const r=await api('/api/mod/delete',{category:c,name:n,removeFiles:$('#rmf').checked});
-  let m='Deleted locally.';if(r.queued.length)m+='\nQueued for removal from releases on Publish:\n'+r.queued.join('\n');if(r.packWarnings.length)m+='\n\nWARNING: still listed in packs:\n'+r.packWarnings.join('\n');alert(m);closePanel();await refresh()}catch(x){toast(x.message)}}}
+ $('#bDel').onclick=async()=>{if(!await ask('Delete this mod?','"'+n+'" will be removed from mods.json. You can still undo it before you publish.','Delete',true))return;try{const r=await api('/api/mod/delete',{category:c,name:n,removeFiles:$('#rmf').checked});
+  let m='Deleted locally.';if(r.queued.length)m+='\nQueued for removal from releases on Publish:\n'+r.queued.join('\n');if(r.packWarnings.length)m+='\n\nWARNING: still listed in packs:\n'+r.packWarnings.join('\n');toast(m,15000);closePanel();await refresh()}catch(x){toast(x.message)}}}
 
 /* names: file names are made from the MOD NAME. mods.json keeps spaces, the release asset gets dots */
 const ROMAN=n=>{let o='';for(const[v,r]of[[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])while(n>=v){o+=r;n-=v}return o||'I'};
@@ -2836,6 +3065,25 @@ function renderAdd(){const cats=S.categories;$('#add').innerHTML=`<div class="ad
    return api('/api/mod/add',body)})(),'Add mod "'+name+'"');
   $('#aGo').disabled=false;if(ok)renderAdd()}}
 
+function ask(title,text,ok,danger){return new Promise(res=>{const d=$('#dlgC');
+ d.innerHTML=`<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="dactions"><button class="fit" data-v="">Cancel</button><button class="filled fit${danger?' dng':''}" data-v="1" autofocus>${esc(ok||'OK')}</button></div>`;
+ d.returnValue='';d.onclose=()=>res(d.returnValue==='1');d.querySelectorAll('button').forEach(b=>b.onclick=()=>d.close(b.dataset.v));d.showModal()})}
+/* category filter chips (the hidden #cat select keeps the value) */
+function drawChips(){const c=$('#cat').value,box=$('#catChips'),by={};S.mods.forEach(m=>by[m.category]=(by[m.category]||0)+1);
+ const mk=(id,label,n)=>`<button type="button" class="fchip${c===id?' on':''}" data-id="${esc(id)}" aria-pressed="${c===id}">${c===id?ic('check'):''}${esc(label)}<span class="n">${n}</span></button>`;
+ box.innerHTML=mk('','All',S.mods.length)+S.categories.map(x=>mk(x.id,x.id,by[x.id]||0)).join('');
+ box.querySelectorAll('.fchip').forEach(b=>b.onclick=()=>{$('#cat').value=b.dataset.id;ANIM=true;drawChips();renderList()})}
+/* drag zip files anywhere on the page -> bulk upload */
+{let n=0;const hasF=e=>e.dataTransfer&&[...e.dataTransfer.types].includes('Files'),ov=$('#drop');
+ addEventListener('dragenter',e=>{if(hasF(e)){n++;ov.classList.add('on')}});
+ addEventListener('dragleave',e=>{if(hasF(e)){n=Math.max(0,n-1);if(!n)ov.classList.remove('on')}});
+ addEventListener('dragover',e=>{if(hasF(e)&&!(e.target.closest&&e.target.closest('input[type=file]')))e.preventDefault()});
+ addEventListener('drop',e=>{if(!hasF(e))return;n=0;ov.classList.remove('on');if(e.target.closest&&e.target.closest('input[type=file]'))return;e.preventDefault();
+  const fs=[...e.dataTransfer.files].filter(f=>/\.zip$/i.test(f.name));if(!fs.length)return toast('Drop .zip files to add mods');if(!S.categories.length)return;
+  if($('#panel').hidden||$('#bulk').hidden){SEL=null;markSel();renderBulk();showPanel('bulk')}BULK_INGEST(fs)})}
+/* shortcuts: "/" focuses search; the changes chip opens Publish */
+addEventListener('keydown',e=>{if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)&&!document.querySelector('dialog[open]')){e.preventDefault();$('#q').focus()}});
+$('#changes').onclick=()=>$('#bPublish').click();$('#changes').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('#bPublish').click()}};
 $('#bSync').onclick=()=>runJob(api('/api/sync',{}),'Sync (git pull)');
 $('#bTerrains').onclick=()=>{const d=$('#dlg'),T=S.terrains||{items:[]};
  const rows=T.items.map(x=>{const ok=x.vpkExists&&x.mod;const why=!x.vpkExists?`<span class="bad">${esc(x.vpk)} not found in the game folder</span>`:!x.mod?'<span class="bad">no mod in mods.json uses this file</span>':x.inManifest?'in releases, will be replaced':'not in releases yet, will be added';
@@ -2853,7 +3101,7 @@ $('#bTerrains').onclick=()=>{const d=$('#dlg'),T=S.terrains||{items:[]};
  $('#tzGo').onclick=()=>{const only=[...d.querySelectorAll('.tz:checked')].map(x=>x.value);if(!only.length)return toast('Select at least one terrain');const mark=$('#tzMark').checked;d.close();
   runJob(api('/api/terrains/update',{only,markUpdated:mark}),'Update terrains ('+only.length+')')}};
 $('#bValidate').onclick=()=>runJob(api('/api/validate',{}),'Validate');
-$('#bUndo').onclick=async()=>{if(!confirm('Restore the previous version of mods.json? (previews and release files are not reverted)'))return;try{await api('/api/undo',{});await refresh();SEL&&openMod(SEL.c,SEL.n)}catch(e){toast(e.message)}};
+$('#bUndo').onclick=async()=>{if(!await ask('Undo last change?','Restores the previous version of mods.json. Previews and release files are not reverted.','Undo'))return;try{await api('/api/undo',{});await refresh();SEL&&openMod(SEL.c,SEL.n)}catch(e){toast(e.message)}};
 $('#bPublish').onclick=()=>{const d=$('#dlg');d.innerHTML=`<h2>Publish</h2><div class="note"><span><b>Local changes</b><br>${S.changes.map(esc).join('<br>')||'none'}</span></div>
  ${S.pendingRemove.length?`<div class="note"><span><b>Will be removed from releases after the push</b><br>${S.pendingRemove.map(k=>esc(k)+' <a href="#" data-k="'+esc(k)+'" class="uq">cancel</a>').join('<br>')}</span></div>`:''}
  <label>Commit message</label><input type="text" id="pMsg" value="chore: update mods via admin">
@@ -3130,7 +3378,11 @@ def main():
         help="list manifest.json entries whose name has dots instead of the catalog's spaces "
         "(add --apply to rename them, commit and push); then exit",
     )
-    ap.add_argument("--apply", action="store_true", help="with --fix-manifest: write, commit and push")
+    ap.add_argument(
+        "--apply",
+        action="store_true",
+        help="with --fix-manifest: write, commit and push",
+    )
     a = ap.parse_args()
 
     if not (Path.cwd() / MODS_REL).exists():
