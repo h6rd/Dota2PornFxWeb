@@ -70,15 +70,17 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Commit and push downloads stats
+      - name: Commit and push downloads and geo stats
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add assets/data/downloads.json
+          for f in assets/data/downloads.json assets/data/geo.json; do
+            [ -f "$f" ] && git add "$f"
+          done
           if git diff --staged --quiet; then
-            echo "No downloads changes"
+            echo "No downloads or geo changes"
           else
-            git commit -m "chore: update downloads stats [skip ci]"
+            git commit -m "chore: update downloads and geo stats [skip ci]"
             git pull --rebase --autostash
             git push
           fi

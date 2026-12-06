@@ -1,0 +1,474 @@
+.wrapped-page {
+    overflow: hidden;
+    margin: 0
+}
+
+.wr {
+    --spring: cubic-bezier(.34, 1.56, .64, 1);
+    --ease: cubic-bezier(.2, .9, .2, 1);
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    color: var(--fg);
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+    overflow: hidden
+}
+
+.wr {
+    --ac: var(--md-sys-color-primary, #d0bcff);
+    --on-ac: var(--md-sys-color-on-primary, #381e72);
+    --fg: var(--md-sys-color-on-surface, #e6e0e9);
+    --bg: var(--md-sys-color-surface, #141218)
+}
+
+.wr-load {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center
+}
+
+.wr-bars {
+    position: absolute;
+    z-index: 5;
+    top: max(16px, env(safe-area-inset-top));
+    left: clamp(16px, 4vw, 40px);
+    right: 84px;
+    display: flex;
+    gap: 6px
+}
+
+.wr-bars i {
+    flex: 1;
+    height: 5px;
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--fg) 22%, transparent);
+    overflow: hidden
+}
+
+.wr-bars i b {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: 5px;
+    background: var(--ac)
+}
+
+.wr-bars i.done b {
+    width: 100%
+}
+
+.wr-bars i.on b {
+    animation: fill var(--dur, 7s) linear forwards
+}
+
+.wr.paused .wr-bars i.on b {
+    animation-play-state: paused
+}
+
+@keyframes fill {
+    to {
+        width: 100%
+    }
+}
+
+.wr-x {
+    position: absolute;
+    z-index: 6;
+    top: max(6px, calc(env(safe-area-inset-top) - 4px));
+    right: clamp(12px, 3vw, 32px);
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    color: var(--fg);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--fg) 10%, transparent);
+    transition: border-radius .3s var(--spring), transform .3s var(--spring)
+}
+
+.wr-x:hover {
+    border-radius: 16px;
+    transform: rotate(90deg)
+}
+
+.wr-stage,
+.wr-slide {
+    position: absolute;
+    inset: 0
+}
+
+.wr-slide {
+    background: var(--bg);
+    color: var(--fg);
+    display: flex;
+    align-items: center;
+    visibility: hidden;
+    overflow: hidden;
+    padding: max(96px, env(safe-area-inset-top)) 0 max(72px, env(safe-area-inset-bottom))
+}
+
+.wr-slide.prev {
+    visibility: visible;
+    z-index: 1
+}
+
+.wr-slide.on {
+    visibility: visible;
+    z-index: 2;
+    animation: reveal .85s var(--ease) both
+}
+
+@keyframes reveal {
+    from {
+        clip-path: circle(0 at var(--ox, 85%) var(--oy, 85%))
+    }
+
+    to {
+        clip-path: circle(150vmax at var(--ox, 85%) var(--oy, 85%))
+    }
+}
+
+.wr-shape {
+    position: absolute;
+    right: -10vmin;
+    top: 50%;
+    translate: 0 -50%;
+    --m3e-shape-size: min(115vh, 70vw);
+    --m3e-shape-container-color: color-mix(in srgb, var(--ac) 16%, transparent);
+    width: min(115vh, 70vw);
+    height: min(115vh, 70vw);
+    rotate: 0deg;
+    pointer-events: none
+}
+
+.wr-slide:nth-child(even) .wr-shape {
+    top: auto;
+    bottom: -30vmin;
+    translate: 0 0;
+    right: -18vmin
+}
+
+.wr-slide:nth-child(3n) .wr-shape {
+    right: auto;
+    left: auto;
+    right: -30vmin;
+    top: -20vmin;
+    translate: 0 0
+}
+
+.wr-slide.on .wr-shape {
+    animation: shapeIn 1.1s var(--spring) .15s backwards, spin var(--sd, 60s) linear 1.2s infinite
+}
+
+@keyframes shapeIn {
+    from {
+        scale: .2;
+        rotate: var(--sr, -90deg);
+        opacity: 0
+    }
+}
+
+@keyframes spin {
+    to {
+        rotate: var(--sp, 360deg)
+    }
+}
+
+.wr-in {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(14px, 2.4vh, 26px);
+    margin-left: clamp(24px, 9vw, 170px);
+    max-width: min(780px, 88vw)
+}
+
+.wr-k {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px 8px 12px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ac) 18%, transparent);
+    color: var(--ac);
+    font-size: clamp(14px, 1.5vw, 18px);
+    font-weight: 600
+}
+
+.wr-k .material-symbols-rounded {
+    font-size: 22px
+}
+
+.wr-big {
+    font-size: clamp(84px, 21vw, 260px);
+    line-height: .88;
+    font-weight: 900;
+    font-variation-settings: 'wght' 900;
+    letter-spacing: -.04em;
+    font-feature-settings: 'tnum'
+}
+
+.wr-title {
+    font-size: clamp(38px, 7vw, 96px);
+    line-height: 1;
+    font-weight: 800;
+    font-variation-settings: 'wght' 800;
+    letter-spacing: -.03em;
+    word-break: break-word
+}
+
+.wr-sub {
+    font-size: clamp(17px, 2vw, 26px);
+    opacity: .82;
+    max-width: 32ch;
+    line-height: 1.35
+}
+
+.w {
+    display: inline-block
+}
+
+.wr-slide.on .wr-in>* {
+    animation: enter var(--d, .9s) var(--spring) var(--dl, 0s) backwards
+}
+
+@keyframes enter {
+    from {
+        opacity: 0;
+        transform: translate(var(--dx, 0px), var(--dy, 40px)) rotate(var(--r, 0deg)) scale(var(--s, .95));
+        filter: blur(var(--bl, 0px))
+    }
+}
+
+.wr-slide.on .wr-in>.wr-title {
+    animation: none
+}
+
+.wr-slide.on .w {
+    animation: enter var(--d, .8s) var(--spring) var(--dl, 0s) backwards
+}
+
+.wr-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: clamp(5px, 1vw, 12px);
+    height: clamp(190px, 36vh, 340px);
+    width: min(720px, 86vw)
+}
+
+.wr-chart div {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    height: 100%;
+    font-size: 13px;
+    font-weight: 600
+}
+
+.wr-chart span {
+    display: block;
+    width: 100%;
+    height: var(--h);
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--fg) 16%, transparent)
+}
+
+.wr-chart .top span {
+    background: var(--ac)
+}
+
+.wr-slide.on .wr-chart span {
+    animation: grow 1s var(--spring) var(--dl, .4s) backwards
+}
+
+@keyframes grow {
+    from {
+        height: 0
+    }
+}
+
+.wr-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    counter-reset: r;
+    padding: 0;
+    margin: 0;
+    width: min(640px, 86vw)
+}
+
+.wr-list li {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 22px 12px 12px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--fg) 7%, transparent);
+    font-size: clamp(17px, 2.2vw, 28px);
+    font-weight: 700
+}
+
+.wr-list li::before {
+    counter-increment: r;
+    content: counter(r);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--ac);
+    color: var(--on-ac);
+    font-size: 19px;
+    font-weight: 800;
+    flex: none
+}
+
+.wr-list li:first-child::before {
+    border-radius: 14px
+}
+
+.wr-slide.on .wr-list li {
+    animation: enter .8s var(--spring) var(--dl, .3s) backwards
+}
+
+.wr-list em {
+    margin-left: auto;
+    font-style: normal;
+    opacity: .78;
+    font-weight: 600;
+    font-size: .8em;
+    white-space: nowrap;
+    padding-left: 12px
+}
+
+.wr-list b {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: inherit
+}
+
+.wr-btns {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap
+}
+
+.wr-btn {
+    font: inherit;
+    font-weight: 700;
+    font-size: 18px;
+    height: 60px;
+    border: 0;
+    border-radius: 30px;
+    padding: 0 30px 0 22px;
+    background: var(--ac);
+    color: var(--on-ac);
+    cursor: pointer;
+    display: inline-flex;
+    gap: 10px;
+    align-items: center;
+    transition: border-radius .35s var(--spring), transform .35s var(--spring)
+}
+
+.wr-btn .material-symbols-rounded {
+    font-size: 26px
+}
+
+.wr-btn:hover {
+    border-radius: 18px
+}
+
+.wr-btn:active {
+    border-radius: 12px;
+    transform: scale(.95)
+}
+
+.wr-btn.alt {
+    background: color-mix(in srgb, var(--fg) 10%, transparent);
+    color: var(--fg)
+}
+
+.wr-nav {
+    position: absolute;
+    z-index: 6;
+    right: clamp(16px, 3vw, 40px);
+    bottom: clamp(16px, 3vh, 36px);
+    display: flex;
+    gap: 10px
+}
+
+.wr-nav button {
+    width: 56px;
+    height: 56px;
+    border: 0;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--fg) 10%, transparent);
+    color: var(--fg);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    transition: border-radius .3s var(--spring), transform .3s var(--spring)
+}
+
+.wr-nav button:hover {
+    border-radius: 18px
+}
+
+.wr-nav button:active {
+    transform: scale(.9)
+}
+
+@media (hover:none) {
+    .wr-nav {
+        display: none
+    }
+}
+
+.wr-hint {
+    position: absolute;
+    z-index: 5;
+    bottom: max(18px, env(safe-area-inset-bottom));
+    left: clamp(24px, 9vw, 170px);
+    font-size: 13px;
+    opacity: .55;
+    pointer-events: none;
+    transition: opacity .5s
+}
+
+.wr-hint.gone {
+    opacity: 0
+}
+
+@media (max-width:700px) {
+    .wr-shape {
+        --m3e-shape-size: 130vw;
+        width: 130vw;
+        height: 130vw;
+        right: -55vw;
+        top: 30%
+    }
+
+    .wr-slide:nth-child(even) .wr-shape {
+        bottom: -45vw
+    }
+
+    .wr-hint {
+        display: none
+    }
+}
+
+@media (prefers-reduced-motion:reduce) {
+    .wr * {
+        animation-duration: .01s !important;
+        animation-delay: 0s !important
+    }
+}

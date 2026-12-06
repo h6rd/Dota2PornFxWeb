@@ -73,6 +73,9 @@ GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN")
 DOWNLOADS_URL = "https://d2pfx-counter.hrdqfck.workers.dev/downloads.json"
 DOWNLOADS_JSON_PATH = os.path.join(REPO_ROOT, "assets", "data", "downloads.json")
 
+GEO_URL = "https://d2pfx-counter.hrdqfck.workers.dev/geo.json"
+GEO_JSON_PATH = os.path.join(REPO_ROOT, "assets", "data", "geo.json")
+
 
 def api_get(url):
     req = urllib.request.Request(url)
@@ -154,16 +157,16 @@ def sum_numbers(node):
     return 0
 
 
-def update_downloads():
+def sync_counter_file(label, url, path):
     try:
-        new = fetch_json(DOWNLOADS_URL)
+        new = fetch_json(url)
     except Exception as exc:
-        print(f"[WARN] Failed to fetch downloads.json: {exc}", file=sys.stderr)
+        print(f"[WARN] Failed to fetch {label}: {exc}", file=sys.stderr)
         return False
 
     if not isinstance(new, (dict, list)) or not new:
         print(
-            "[WARN] downloads.json: empty or invalid response, keeping old file",
+            f"[WARN] {label}: empty or invalid response, keeping old file",
             file=sys.stderr,
         )
         return False
@@ -171,35 +174,44 @@ def update_downloads():
     new_total = sum_numbers(new)
     if new_total <= 0:
         print(
-            "[WARN] downloads.json: all counters are zero, keeping old file",
+            f"[WARN] {label}: all counters are zero, keeping old file",
             file=sys.stderr,
         )
         return False
 
     try:
-        old = load_json(DOWNLOADS_JSON_PATH, None)
+        old = load_json(path, None)
     except Exception:
         old = None
 
     if old is not None:
         if old == new:
-            print("[OK] downloads.json: no change")
+            print(f"[OK] {label}: no change")
             return False
         old_total = sum_numbers(old)
         if old_total > new_total:
             print(
-                f"[WARN] downloads.json: total decreased ({old_total} -> {new_total}), keeping old file",
+                f"[WARN] {label}: total decreased ({old_total} -> {new_total}), keeping old file",
                 file=sys.stderr,
             )
             return False
 
-    save_json(DOWNLOADS_JSON_PATH, new)
-    print(f"[UPDATE] downloads.json updated (total {new_total})")
+    save_json(path, new)
+    print(f"[UPDATE] {label} updated (total {new_total})")
     return True
+
+
+def update_downloads():
+    return sync_counter_file("downloads.json", DOWNLOADS_URL, DOWNLOADS_JSON_PATH)
+
+
+def update_geo():
+    return sync_counter_file("geo.json", GEO_URL, GEO_JSON_PATH)
 
 
 def main():
     update_downloads()
+    update_geo()
 
     state = load_json(STATE_JSON_PATH, {})
     mods_data = load_json(MODS_JSON_PATH, {"recentlyAddedMods": []})
