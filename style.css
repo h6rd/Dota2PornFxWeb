@@ -1735,6 +1735,12 @@ fcode {
   color: var(--md-sys-color-on-surface);
   margin-bottom: 5px;
   line-height: 1.3;
+  /* Фикс: название всегда в одну строку, длинное обрезается через «…»,
+     поэтому высота карточек не меняется */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
 }
 
 .card-subtitle {
