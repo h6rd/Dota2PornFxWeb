@@ -71,7 +71,36 @@
   function top(map, k = 1) { return [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, k); }
   const bump = (m, k, v = 1) => m.set(k, (m.get(k) || 0) + v);
 
-  function compute(all, hasCounts, countries) {
+  const sq = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const HERO_CATS = ['heroes', 'hero-sounds', 'herofx', 'hero-items', 'hero-icons'];
+  const STOP = new Set('the of and for with from his her ru en ii iii iv dota mod new by to in on a an at'.split(' '));
+  function extras(y, months, heroNames) {
+    const hsq = new Map(heroNames.map((h) => [sq(h), h]));
+    const heroOf = (name) => {
+      const w = name.split(/\s+/); let best = null;
+      for (let a = 0; a < w.length; a++) {
+        let acc = '';
+        for (let b = a; b < w.length; b++) { acc += sq(w[b]); const h = hsq.get(acc); if (h && (!best || acc.length > best.len)) best = { h, len: acc.length }; }
+      }
+      return best && best.h;
+    };
+    const heroes = new Map(), heroDl = new Map();
+    y.filter((x) => HERO_CATS.includes(x.cat)).forEach((x) => {
+      const h = heroOf(x.mod.name); if (!h) return;
+      bump(heroes, h); if (x.dl) bump(heroDl, h, x.dl);
+    });
+    const heroTok = new Set(heroNames.flatMap((h) => h.toLowerCase().match(/[a-z]+/g) || []));
+    const words = new Map();
+    y.forEach((x) => new Set((x.mod.name.toLowerCase().match(/[a-z]+/g) || []).filter((w) => w.length > 2 && !STOP.has(w) && !heroTok.has(w))).forEach((w) => bump(words, w)));
+    const byCat = new Map();
+    y.forEach((x) => { if (!x.dl) return; const c = byCat.get(x.label) || { label: x.label, dl: 0, best: null }; c.dl += x.dl; if (!c.best || x.dl > c.best.dl) c.best = x; byCat.set(x.label, c); });
+    const topCats = [...byCat.values()].sort((a, b) => b.dl - a.dl).slice(0, 4).map((c) => ({ label: c.label, dl: c.dl, mod: c.best.mod.name, modDl: c.best.dl }));
+    const byDl = heroDl.size > 0;
+    const heroTop = [...heroes.keys()].map((name) => ({ name, n: heroes.get(name), dl: heroDl.get(name) || 0 })).sort((a, b) => (byDl ? b.dl - a.dl : b.n - a.n)).slice(0, 3);
+    return { heroTop, words: top(words, 9), topCats };
+  }
+
+  function compute(all, hasCounts, countries, heroNames) {
     const y = all.filter((x) => x.ts && new Date(x.ts).getFullYear() === YEAR);
     const months = Array(12).fill(0);
     y.forEach((x) => months[new Date(x.ts).getMonth()]++);
@@ -87,6 +116,8 @@
     }
     const bm = months.indexOf(Math.max(...months));
     return {
+      ...extras(y, months, heroNames),
+      authorSum: [...authors.values()].reduce((a, n) => a + n, 0),
       count: y.length, months, bestMonth: bm, bestMonthCount: months[bm],
       cats: top(cats, 3), authors: top(authors, 5), authorsTotal: authors.size,
       rookie: top(rookies, 1)[0], mods, total, countries: countries.slice(0, 5),
@@ -95,7 +126,9 @@
 
   const K = (ic, t) => `<div class="wr-k"><span class="material-symbols-rounded">${ic}</span>${t}</div>`;
   const W = (t) => esc(t).split(' ').map((w, i) => `<span class="w" style="--i:${i}">${w}</span>`).join(' ');
-  const LIST = (rows) => `<ol class="wr-list">${rows.map((r) => `<li><b>${r[0]}</b><em>${r[1]}</em></li>`).join('')}</ol>`;
+  const LIST = (rows, cls = '') => `<ol class="wr-list ${cls}">${rows.map((r) => `<li${r[2] != null ? ` style="--p:${r[2]}%"` : ''}><b>${r[0]}</b><em>${r[1]}</em></li>`).join('')}</ol>`;
+  const compact = (n) => new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
+  const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
   function buildSlides(s) {
     const L = [];
     L.push(`${K('auto_awesome', 'Dota2PornFx')}<div class="wr-big">${YEAR}</div><div class="wr-title">${W('Year in mods')}</div><div class="wr-sub">Everything the community made and shared this year.</div>`);
@@ -109,10 +142,27 @@
       L.push(`${K('emoji_events', 'Mod of the year')}<div class="wr-title">${W(m.mod.name)}</div><div class="wr-big" data-count="${m.dl}">0</div><div class="wr-sub">downloads · ${esc(m.label)}</div>`);
       if (s.mods.length > 1) L.push(`${K('trending_up', 'New releases people loved most')}<div class="wr-title">${W('Top 5 of ' + YEAR)}</div>${LIST(s.mods.map((x) => [esc(x.mod.name), fmt(x.dl)]))}`);
     }
+    if (s.heroTop.length) {
+      const h = s.heroTop[0], byDl = h.dl > 0, v = (x) => (byDl ? x.dl : x.n);
+      const next = s.heroTop.slice(1).filter((x) => v(x) > 0);
+      L.push(`${K('military_tech', 'Hero of the year')}<div class="wr-title">${W(h.name)}</div><div class="wr-big" data-count="${v(h)}">0</div><div class="wr-sub">${byDl ? `downloads across ${h.n} new mods` : 'new mods'}</div>${next.length ? LIST(next.map((x) => [esc(x.name), fmt(v(x)), Math.round(v(x) / v(h) * 100)]), 'bars after') : ''}`);
+    }
     if (s.cats.length) L.push(`${K('category', 'Favorite category')}<div class="wr-title">${W(s.cats[0][0])}</div><div class="wr-sub">${fmt(s.cats[0][1])} new mods.${s.cats[1] ? ` Next up: ${esc(s.cats[1][0])}${s.cats[2] ? ' and ' + esc(s.cats[2][0]) : ''}.` : ''}</div>`);
+    if (s.words.length > 2) {
+      const mx = s.words[1][1];
+      L.push(`${K('abc', 'Word of the year')}<div class="wr-title">${W(cap(s.words[0][0]))}</div><div class="wr-sub">Appears in ${fmt(s.words[0][1])} new mod names.</div>
+      <div class="wr-cloud">${s.words.slice(1).map(([w, n]) => `<span class="wr-chip" style="--z:${(.9 + 1.1 * n / mx).toFixed(2)}">${esc(cap(w))}</span>`).join('')}</div>`);
+    }
+    if (s.topCats.length >= 3) {
+      L.push(`${K('category', 'Most downloaded categories')}<div class="wr-title">${W('Champions')}</div><div class="wr-bento">${s.topCats.map((c) => `<div class="wr-tile"><div class="th"><span class="tc">${esc(c.label)}</span><span class="tt">${compact(c.dl)} total</span></div><b class="tn">${esc(c.mod)}</b><div class="tb"><span class="tv" data-count="${c.modDl}">0</span><span class="tl">downloads</span></div></div>`).join('')}</div>`);
+    }
     if (s.authors.length) {
       L.push(`${K('person', 'Author of the year')}<div class="wr-title">${W(s.authors[0][0])}</div><div class="wr-big" data-count="${s.authors[0][1]}">0</div><div class="wr-sub">mods released in ${YEAR}.</div>`);
-      L.push(`${K('leaderboard', 'The most productive authors')}${LIST(s.authors.map((a) => [esc(a[0]), a[1] + ' mods']))}`);
+      const A = s.authors.slice(0, 5), rest = Math.max(0, s.authorSum - A.reduce((a, x) => a + x[1], 0));
+      const parts = [...A, ...(rest > 0 ? [['Others', rest]] : [])], R0 = 84, C = 2 * Math.PI * R0;
+      let off = 0;
+      const segs = parts.map(([, v], i) => { const len = v / s.authorSum * C, o = off; off += len; return `<circle class="seg" r="${R0}" cx="100" cy="100" style="--C:${C.toFixed(1)};--i:${i}" stroke-dasharray="${Math.max(len - 3, 1).toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-o).toFixed(1)}"/>`; });
+      L.push(`${K('groups', 'Who built the year')}<div class="wr-title">${W('A team effort')}</div><div class="wr-split"><div class="wr-donut"><svg viewBox="0 0 200 200"><g><circle class="trk" r="${R0}" cx="100" cy="100"/>${segs.join('')}</g></svg><div class="wr-donut-c"><b>${Math.round(A[0][1] / s.authorSum * 100)}%</b><span>${esc(A[0][0])}</span></div></div>${LIST(parts.map((p) => [esc(p[0]), fmt(p[1]) + ' mods']))}</div>`);
     }
     if (s.rookie) L.push(`${K('rocket_launch', 'Newcomer of the year')}<div class="wr-title">${W(s.rookie[0])}</div><div class="wr-sub">Joined in ${YEAR} and already shipped ${s.rookie[1]} mods.</div>`);
     if (s.countries.length) L.push(`${K('public', 'Where downloads came from')}${LIST(s.countries.map((c) => [`${c.flag} ${esc(c.name)}`, fmt(c.n)]))}`);
@@ -138,14 +188,15 @@
     t(YEAR, 80, 330, 190, 850);
     t('wrapped', 80, 410, 60, 600, .8);
     const rows = [['New mods', fmt(s.count)], ['Busiest month', MONTHS_FULL[s.bestMonth]], ['Top category', s.cats[0] ? s.cats[0][0] : '-'],
-    ['Author of the year', s.authors[0] ? s.authors[0][0] : '-'], ['Mod of the year', s.mods[0] ? s.mods[0].mod.name : '-'], ['All-time downloads', s.total ? fmt(s.total) : '-']];
-    rows.forEach(([k, v], i) => { const y = 600 + i * 190; t(k, 80, y, 38, 500, .65); t(v, 80, y + 80, 72, 750); });
+    ['Author of the year', s.authors[0] ? s.authors[0][0] : '-'], ['Mod of the year', s.mods[0] ? s.mods[0].mod.name : '-'],
+    ['Hero of the year', s.heroTop[0] ? s.heroTop[0].name : '-'], ['Word of the year', s.words[0] ? cap(s.words[0][0]) : '-'], ['All-time downloads', s.total ? fmt(s.total) : '-']];
+    rows.forEach(([k, v], i) => { const y = 560 + i * 160; t(k, 80, y, 34, 500, .65); t(v, 80, y + 72, 64, 750); });
     t('d2pfx · tap to see yours', 80, H - 90, 36, 500, .5);
     return c;
   }
   function share(s) {
     drawCard(s).toBlob(async (blob) => {
-      const file = new File([blob], `d2pfx-wrapped-${YEAR}.png`, { type: 'image/png' });
+      const file = new File([blob], `Dota2PornFx-${YEAR}.png`, { type: 'image/png' });
       if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (_) { /* fall through */ } }
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
     });
@@ -199,22 +250,24 @@
     bars.forEach((el, n) => el.style.setProperty('--dl', (.3 + bo[n] * R(.04, .09)).toFixed(2) + 's'));
     const rows = [...slide.querySelectorAll('.wr-list li')], ro = shuffled(rows.length);
     rows.forEach((el, n) => setVars(el, { ...fx(), dl: (.25 + ro[n] * R(.07, .14)).toFixed(2) + 's' }));
+    const bits = [...slide.querySelectorAll('.wr-tile,.wr-chip')], bto = shuffled(bits.length);
+    bits.forEach((el, n) => setVars(el, { ...fx(), dl: (.3 + bto[n] * R(.08, .15)).toFixed(2) + 's' }));
     const sh = slide.querySelector('.wr-shape');
     if (sh) setVars(sh, { sr: sign() * R(60, 200) + 'deg', sp: sign() * 360 + 'deg', sd: R(40, 80).toFixed(0) + 's' });
   }
 
-  const SHAPES = ['sunny', '4-sided-cookie', 'very-sunny', 'pentagon'];
+  const SHAPES = ['sunny', '4-sided-cookie', 'very-sunny', 'pentagon', 'soft-boom', '8-leaf-clover', 'triangle', 'bun', 'pill', 'square', 'gem', 'arrow', '4-leaf-clover', 'flower'];
   function play(slidesHtml, s) {
     const stage = document.getElementById('wrStage'), bars = document.getElementById('wrBars'), wr = document.getElementById('wr');
     const hues = themeHues(), pals = slidesHtml.map((_, n) => palette(hues[n % hues.length]));
-    stage.innerHTML = slidesHtml.map((h, n) => `<section class="wr-slide" style="${palStyle(pals[n])}"><m3e-shape class="wr-shape" name="${SHAPES[n % 4]}"></m3e-shape><div class="wr-in">${h}</div></section>`).join('');
+    stage.innerHTML = slidesHtml.map((h, n) => `<section class="wr-slide" style="${palStyle(pals[n])}"><m3e-shape class="wr-shape" name="${SHAPES[n % SHAPES.length]}"></m3e-shape><div class="wr-in">${h}</div></section>`).join('');
     bars.innerHTML = slidesHtml.map(() => '<i><b></b></i>').join('');
     bars.style.setProperty('--dur', SLIDE_MS + 'ms');
     const sl = [...stage.children], bs = [...bars.children];
     let i = -1;
     const countUp = (el) => {
       const to = Number(el.dataset.count), t0 = performance.now();
-      const step = (t) => { const p = Math.min(1, (t - t0) / 1300); el.textContent = fmt(Math.round(to * (1 - Math.pow(1 - p, 4)))); if (p < 1) requestAnimationFrame(step); };
+      const step = (t) => { const p = Math.min(1, (t - t0) / 1300); el.textContent = fmt(Math.round(to * (1 - Math.pow(1 - p, 4)))) + (el.dataset.suffix || ''); if (p < 1) requestAnimationFrame(step); };
       requestAnimationFrame(step);
     };
     const go = (n, x, y) => {
@@ -264,7 +317,7 @@
       const all = flatten(mf.modsData, labels);
       const [counts, countries] = await Promise.all([loadCounts(), geo()]);
       COUNTS = counts;
-      const s = compute(all, !!counts, countries);
+      const s = compute(all, !!counts, countries, ((mf.modsData['hero-items'] || {}).groups || []).map((g) => g.name));
       document.getElementById('wrLoad').remove();
       play(buildSlides(s), s);
     } catch (e) {
