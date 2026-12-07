@@ -400,6 +400,13 @@ class App:
             n = f"{r.get('category')}/{r.get('new')}".lower()
             if o in idx and n not in idx:
                 idx[n] = idx[o]
+        for r in (
+            self.get_state().get("pending_recat") or []
+        ):  # moved to another category, not yet published
+            o = f"{r.get('category')}/{r.get('name')}".lower()
+            n = f"{r.get('newCategory')}/{r.get('name')}".lower()
+            if o in idx and n not in idx:
+                idx[n] = idx[o]
         self._mi = (sig, idx)
         return idx
 
@@ -1999,6 +2006,48 @@ def job_publish(job, p):
             run_pipeline = True  # hashes / Hugging Face must see the new manifest
         job.log("Releases repo updated.")
 
+    recats = list(APP.get_state().get("pending_recat") or [])
+    if recats:
+        job.log("")
+        job.log(
+            f"Moving {len(recats)} file(s) to another category in the releases repo..."
+        )
+        if APP.dry:
+            for r in recats:
+                job.log(
+                    f"[dry-run] would move {r['category']}/{r['name']} -> {r['newCategory']}"
+                )
+        else:
+            applied = apply_manifest_recats(job, recats)
+            done = {(r["category"], r["name"]) for r in applied}
+            st2 = APP.get_state()
+            pr = []
+            for r in (
+                st2.get("pending_rename") or []
+            ):  # renames queued for moved files now live in the new category
+                mv = next(
+                    (
+                        x
+                        for x in applied
+                        if x["category"] == r.get("category")
+                        and x["name"] == r.get("old")
+                    ),
+                    None,
+                )
+                pr.append({**r, "category": mv["newCategory"]} if mv else r)
+            APP.set_state(
+                {
+                    **st2,
+                    "pending_rename": pr,
+                    "pending_recat": [
+                        r for r in recats if (r["category"], r["name"]) not in done
+                    ],
+                }
+            )
+            if applied:
+                run_pipeline = True
+        job.log("Releases repo updated.")
+
     renames = list(APP.get_state().get("pending_rename") or [])
     if renames:
         job.log("")
@@ -2059,6 +2108,7 @@ def api_state(_q):
                         "name": m.get("name"),
                         "file": refs[0][1] if refs else "",
                         "files": len(refs),
+                        "authors": entry_authors(m),
                         "styles": len(m.get("styles") or []),
                         "preview": next(
                             (
@@ -2594,8 +2644,1080 @@ def api_job(q):
         nxt = len(job.lines)
     return {"lines": lines, "next": nxt, "status": job.status, "error": job.error}
 
+def entry_authors(entry):
+    return [
+        l["url"]
+        for l in (entry.get("links") or [])
+        if isinstance(l, dict)
+        and l.get("type") == "author"
+        and isinstance(l.get("url"), str)
+    ]
 
-GET_ROUTES = {"/api/state": api_state, "/api/mod": api_mod, "/api/job": api_job}
+
+def _put_key(e, key, value):
+    """set/remove a key keeping the usual order: ..., tags, links, meta"""
+    if value in (None, [], {}):
+        e.pop(key, None)
+        return e
+    if key in e:
+        e[key] = value
+        return e
+    out = {}
+    for k, v in e.items():
+        if k == "meta" and key not in out:
+            out[key] = value
+        out[k] = v
+    out.setdefault(key, value)
+    return out
+
+
+def set_entry_authors(entry, authors):
+    old = entry.get("links") if isinstance(entry.get("links"), list) else []
+    pos = next(
+        (
+            k
+            for k, l in enumerate(old)
+            if isinstance(l, dict) and l.get("type") == "author"
+        ),
+        0,
+    )
+    others = [l for l in old if not (isinstance(l, dict) and l.get("type") == "author")]
+    links = (
+        others[:pos] + [{"type": "author", "url": a} for a in authors] + others[pos:]
+    )
+    return _put_key(entry, "links", links)
+
+
+def _sel_items(p):
+    items, seen = [], set()
+    for it in p.get("items") or []:
+        if not isinstance(it, dict):
+            continue
+        k = (it.get("category"), it.get("name"))
+        if k not in seen:
+            seen.add(k)
+            items.append(k)
+    if not items:
+        raise ValueError("select at least one mod")
+    return items
+
+
+def _mark_updated(data, cat, entry):
+    meta = entry.get("meta") if isinstance(entry.get("meta"), dict) else {}
+    meta["date"] = now_ts()
+    meta["commit-sha"] = ""
+    entry["meta"] = meta
+    touch_recent(data, cat, entry.get("name"))
+
+
+def _walk_rename_category(o, name, old_cat, new_cat):
+    """pack members / other references that carry a category next to the mod name"""
+    if isinstance(o, dict):
+        if o.get("name") == name and o.get("category") == old_cat:
+            o["category"] = new_cat
+        for v in o.values():
+            _walk_rename_category(v, name, old_cat, new_cat)
+    elif isinstance(o, list):
+        for v in o:
+            _walk_rename_category(v, name, old_cat, new_cat)
+
+
+def _bulk_move(data, items, p):
+    to_cat = p.get("toCategory")
+    mods_data = data.get("modsData") or {}
+    if to_cat not in mods_data:
+        raise ValueError("unknown category")
+    st = APP.get_state()
+    pend_rm = set(st.get("pending_remove") or [])
+    pend_rn = st.get("pending_rename") or []
+    locked = {fkey(z) for z in terrain_map().values()}
+    idx = APP.manifest_index()
+    moved_prev, recats, undone, moved, skipped = [], [], [], 0, 0
+    try:
+        for cat, name in items:
+            found = find_mod(data, cat, name)
+            if not found:
+                skipped += 1
+                continue
+            g, lst, i = found
+            entry = lst[i]
+            if cat == to_cat:
+                content = mods_data.get(cat)
+                if not (
+                    isinstance(content, dict)
+                    and isinstance(content.get("groups"), list)
+                ):
+                    skipped += 1
+                    continue
+                gid, gname = (
+                    str(p.get("groupId") or "").strip(),
+                    str(p.get("groupName") or "").strip(),
+                )
+                if g is not None and (
+                    (gid and g.get("id") == gid)
+                    or (
+                        not gid
+                        and gname
+                        and str(g.get("name", "")).strip().lower() == gname.lower()
+                    )
+                ):
+                    skipped += 1
+                    continue
+                del lst[i]
+                insert_entry(data, to_cat, p, entry)
+                moved += 1
+                continue
+            files = [v for _t, v in file_refs(entry)]
+            previews = [v for _t, v in preview_refs(entry)]
+            if name_taken(data, to_cat, name):
+                raise ValueError(
+                    f"'{name}': another mod in '{to_cat}' already has this name"
+                )
+            if any(fkey(v) in locked for v in files):
+                raise ValueError(
+                    f"'{name}' is built by 'Update terrains' and cannot be moved"
+                )
+            for v in files:
+                if f"{cat}/{v}" in pend_rm or any(
+                    r.get("category") == cat and v in (r.get("old"), r.get("new"))
+                    for r in pend_rn
+                ):
+                    raise ValueError(
+                        f"'{name}' has an unpublished rename/removal of its files: press Publish first"
+                    )
+            used_t = category_used_files(mods_data.get(to_cat))
+            back = []  # files whose unpublished move is simply being reverted
+            for v in files:
+                if not simple_name(v):
+                    continue
+                ek = idx.get(f"{to_cat}/{v}".lower()) or idx.get(
+                    f"{to_cat}/{asset_name(v)}".lower()
+                )
+                fk = idx.get(f"{cat}/{v}".lower()) or idx.get(
+                    f"{cat}/{asset_name(v)}".lower()
+                )
+                undo = ek is not None and ek is fk
+                if fkey(v) in used_t or (ek is not None and not undo):
+                    raise ValueError(
+                        f"'{name}': the file name '{v}' already exists in '{to_cat}'"
+                    )
+                if undo:
+                    back.append(ek["name"])
+            used_p = category_used_previews(mods_data.get(to_cat))
+            for v in previews:
+                if simple_name(v) and (
+                    Path(v).stem.lower() in used_p
+                    or (APP.previews / to_cat / v).exists()
+                ):
+                    raise ValueError(
+                        f"'{name}': the preview name '{v}' is already used in '{to_cat}'"
+                    )
+            for v in previews:
+                src = APP.previews / cat / v
+                if simple_name(v) and src.is_file():
+                    dst = APP.previews / to_cat / v
+                    dst.parent.mkdir(parents=True, exist_ok=True)
+                    os.replace(src, dst)
+                    moved_prev.append((dst, src))
+            for v in files:
+                if not simple_name(v):
+                    continue
+                e = idx.get(f"{cat}/{v}".lower()) or idx.get(
+                    f"{cat}/{asset_name(v)}".lower()
+                )
+                if e and e["name"] in back:
+                    undone.append(
+                        {"category": to_cat, "name": e["name"], "newCategory": cat}
+                    )
+                elif e:
+                    recats.append(
+                        {
+                            "category": e["category"],
+                            "name": e["name"],
+                            "newCategory": to_cat,
+                        }
+                    )
+            del lst[i]
+            insert_entry(data, to_cat, p, entry)
+            for r in data.get("recentlyAddedMods") or []:
+                if (
+                    isinstance(r, dict)
+                    and r.get("name") == name
+                    and r.get("category") == cat
+                ):
+                    r["category"] = to_cat
+            _walk_rename_category(data.get("modsData"), name, cat, to_cat)
+            moved += 1
+    except Exception:
+        for dst, src in reversed(moved_prev):
+            try:
+                os.replace(dst, src)
+            except OSError:
+                pass
+        raise
+    return {"changed": moved, "skipped": skipped, "recats": recats, "undone": undone}
+
+
+def api_bulk(p):
+    action = p.get("action")
+    items = _sel_items(p)
+    res = {"ok": True, "changed": 0, "skipped": 0}
+    new_authors = []
+    queued, packs, del_prev = [], [], []
+    with APP.lock:
+        data, _ = APP.load()
+        if action == "meta":
+            a, tg = p.get("authors") or {}, p.get("tags") or {}
+            amode, names = (
+                a.get("mode", "add"),
+                clean_authors({"authors": a.get("names") or []}),
+            )
+            tmode, keys = (
+                tg.get("mode", "add"),
+                [str(k) for k in (tg.get("keys") or [])],
+            )
+            for k in keys:
+                if not TAG_KEY_RE.match(k):
+                    raise ValueError(f"bad tag name: {k}")
+            if amode not in ("add", "remove", "set") or tmode not in ("add", "remove"):
+                raise ValueError("bad mode")
+            for cat, name in items:
+                found = find_mod(data, cat, name)
+                if not found:
+                    res["skipped"] += 1
+                    continue
+                _g, lst, i = found
+                e = lst[i]
+                before = json.dumps(e, sort_keys=True)
+                if names or amode == "set":
+                    cur = entry_authors(e)
+                    have = {c.lower() for c in cur}
+                    low = {n.lower() for n in names}
+                    if amode == "add":
+                        new = cur + [n for n in names if n.lower() not in have]
+                    elif amode == "remove":
+                        new = [c for c in cur if c.lower() not in low]
+                    else:
+                        new = list(names)
+                    if new != cur:
+                        e = set_entry_authors(e, new)
+                if keys:
+                    t = dict(e["tags"]) if isinstance(e.get("tags"), dict) else {}
+                    for k in keys:
+                        if tmode == "add":
+                            t[k] = True
+                        else:
+                            t.pop(k, None)
+                    e = _put_key(e, "tags", t or None)
+                lst[i] = e
+                if json.dumps(e, sort_keys=True) != before:
+                    res["changed"] += 1
+            if res["changed"]:
+                APP.save(data)
+            if names and amode != "remove":
+                new_authors, warn = register_authors(names, a.get("newAuthors"))
+                res["added"], res["warn"] = new_authors, warn
+        elif action == "recent":
+            for cat, name in reversed(items):
+                found = find_mod(data, cat, name)
+                if not found:
+                    res["skipped"] += 1
+                    continue
+                _mark_updated(data, cat, found[1][found[2]])
+                res["changed"] += 1
+            if res["changed"]:
+                APP.save(data)
+        elif action == "move":
+            r = _bulk_move(data, items, p)
+            res.update({"changed": r["changed"], "skipped": r["skipped"]})
+            if r["changed"]:
+                APP.save(data)
+                if r["recats"] or r["undone"]:
+                    st = APP.get_state()
+                    pend = [
+                        x
+                        for x in (st.get("pending_recat") or [])
+                        if x not in r["undone"]
+                    ]
+                    for x in r["recats"]:
+                        if x not in pend:
+                            pend.append(x)
+                    APP.set_state({**st, "pending_recat": pend})
+        elif action == "delete":
+            gone = set(items)
+            files_q = []
+            for cat, name in items:
+                found = find_mod(data, cat, name)
+                if not found:
+                    res["skipped"] += 1
+                    continue
+                _g, lst, i = found
+                entry = lst[i]
+                files_q += [(cat, v) for _t, v in file_refs(entry)]
+                del_prev += [(cat, v) for _t, v in preview_refs(entry)]
+                del lst[i]
+                res["changed"] += 1
+            for c2, content in (data.get("modsData") or {}).items():
+                for _g2, l2 in category_lists(content):
+                    for m in l2:
+                        if isinstance(m, dict) and m.get("type") == "pack":
+                            for mem in m.get("mods") or []:
+                                mname = (
+                                    mem
+                                    if isinstance(mem, str)
+                                    else (mem or {}).get("name")
+                                )
+                                if any(mname == n for _c, n in gone):
+                                    packs.append(f"{c2} / {m.get('name')}: {mname}")
+            data["recentlyAddedMods"] = [
+                r
+                for r in (data.get("recentlyAddedMods") or [])
+                if not (
+                    isinstance(r, dict) and (r.get("category"), r.get("name")) in gone
+                )
+            ]
+            if res["changed"]:
+                APP.save(data)
+            if p.get("removeFiles"):
+                st = APP.get_state()
+                pend = st.get("pending_remove") or []
+                for cat, f in files_q:
+                    if simple_name(f) and f"{cat}/{f}" not in pend:
+                        pend.append(f"{cat}/{f}")
+                        queued.append(f"{cat}/{f}")
+                APP.set_state({**st, "pending_remove": pend})
+        else:
+            raise ValueError("unknown action")
+    for cat, v in del_prev:
+        delete_preview(cat, v)
+    res.update({"queued": queued, "packWarnings": packs})
+    return res
+
+
+# ---- styles editor ----------------------------------------------------------
+
+
+def api_styles(p):
+    """reorder / relabel / recolour / delete the styles of one mod"""
+    cat, name, order = p["category"], p["name"], p.get("styles") or []
+    dropped = []
+    with APP.lock:
+        data, _ = APP.load()
+        found = find_mod(data, cat, name)
+        if not found:
+            raise ValueError("mod not found")
+        entry = found[1][found[2]]
+        cur = entry.get("styles")
+        if not isinstance(cur, list) or not cur:
+            raise ValueError("this mod has no styles")
+        if not order:
+            raise ValueError("a styled mod needs at least one style")
+        seen, new = set(), []
+        for o in order:
+            k = int(o["from"])
+            if k in seen or not (0 <= k < len(cur)) or not isinstance(cur[k], dict):
+                raise ValueError("bad style index")
+            seen.add(k)
+            st = cur[k]
+            label = " ".join(str(o.get("label") or "").split())
+            if not label:
+                raise ValueError("every style needs a label")
+            color = str(o.get("color") or "").strip()
+            if color and not re.fullmatch(r"#[0-9A-Fa-f]{6}", color):
+                raise ValueError("bad colour: " + color)
+            st["label"] = label
+            if color:
+                st["color"] = color
+            new.append(st)
+        if len({s["label"].lower() for s in new}) != len(new):
+            raise ValueError("two styles have the same label")
+        dropped = [cur[k] for k in range(len(cur)) if k not in seen]
+        entry["styles"] = new
+        if p.get("markUpdated"):
+            _mark_updated(data, cat, entry)
+        APP.save(data)
+    queued = []
+    for st in dropped:
+        pv = st.get("preview")
+        if simple_name(pv):
+            delete_preview(cat, pv)
+    if p.get("removeFiles") and dropped:
+        s = APP.get_state()
+        pend = s.get("pending_remove") or []
+        for st in dropped:
+            for k in ("file", "fileWin", "fileLinux"):
+                v = st.get(k)
+                if simple_name(v) and f"{cat}/{v}" not in pend:
+                    pend.append(f"{cat}/{v}")
+                    queued.append(f"{cat}/{v}")
+        APP.set_state({**s, "pending_remove": pend})
+    return {"ok": True, "dropped": len(dropped), "queued": queued}
+
+
+# ---- authors ------------------------------------------------------------------
+
+
+def _rewrite_authors(data, mapping):
+    """{lower-case old name: new name} -> number of mods changed (duplicates inside one mod are merged)"""
+    n = 0
+    for content in (data.get("modsData") or {}).values():
+        for _g, lst in category_lists(content):
+            for m in lst:
+                if not isinstance(m, dict) or not isinstance(m.get("links"), list):
+                    continue
+                out, seen, ch = [], set(), False
+                for l in m["links"]:
+                    if (
+                        isinstance(l, dict)
+                        and l.get("type") == "author"
+                        and isinstance(l.get("url"), str)
+                    ):
+                        u = mapping.get(l["url"].lower(), l["url"])
+                        if u != l["url"]:
+                            l, ch = dict(l, url=u), True
+                        if u.lower() in seen:
+                            ch = True
+                            continue
+                        seen.add(u.lower())
+                    out.append(l)
+                if ch:
+                    m["links"] = out
+                    n += 1
+    return n
+
+
+def _authors_use(data):
+    use = {}
+    for content in (data.get("modsData") or {}).values():
+        for _g, lst in category_lists(content):
+            for m in lst:
+                if isinstance(m, dict):
+                    for a in set(x.lower() for x in entry_authors(m)):
+                        use[a] = use.get(a, 0) + 1
+    return use
+
+
+def _clean_one_author(raw):
+    a = re.sub(r"\s+", " ", str(raw or "")).strip()
+    if not a:
+        raise ValueError("enter a name")
+    if len(a) > 80 or re.search(r"[\x00-\x1f]", a):
+        raise ValueError("bad author name")
+    return a
+
+
+def api_authors(p):
+    action = p.get("action")
+    with APP.lock:
+        consts, text = APP.load_consts()
+        if consts is None:
+            raise ValueError("constants.json not found")
+        if APP.dump_consts(consts) != text:
+            raise ValueError(
+                "constants.json has custom formatting, so it is not rewritten here. Edit it by hand."
+            )
+        ma = consts.setdefault("MOD_AUTHOR", {})
+        canon = {k.lower(): k for k in ma}
+        data, _ = APP.load()
+        use = _authors_use(data)
+        res = {"ok": True, "changed": 0}
+        if action == "add":
+            name = _clean_one_author(p.get("name"))
+            if name.lower() in canon:
+                raise ValueError(f"author '{canon[name.lower()]}' already exists")
+            ma[name] = str(p.get("url") or "").strip()
+            res["name"] = name
+        elif action == "url":
+            key = canon.get(
+                _clean_one_author(p.get("name")).lower()
+            ) or _clean_one_author(p.get("name"))
+            ma[key] = str(p.get("url") or "").strip()
+        elif action == "delete":
+            key = canon.get(_clean_one_author(p.get("name")).lower())
+            if not key:
+                raise ValueError("author not found in constants.json")
+            if use.get(key.lower()):
+                raise ValueError(
+                    f"'{key}' is used by {use[key.lower()]} mod(s): merge it into another author instead"
+                )
+            del ma[key]
+        elif action in ("rename", "merge"):
+            srcs = [p.get("name")] if action == "rename" else list(p.get("names") or [])
+            srcs = [_clean_one_author(s) for s in srcs]
+            into = _clean_one_author(
+                p.get("newName") if action == "rename" else p.get("into")
+            )
+            src_l = {s.lower() for s in srcs}
+            if not src_l:
+                raise ValueError("choose authors")
+            exists = into.lower() in canon and into.lower() not in src_l
+            if action == "rename" and exists and not p.get("merge"):
+                raise ValueError(f"author '{canon[into.lower()]}' already exists")
+            if action == "rename" and into == srcs[0]:
+                raise ValueError("this is already the name")
+            target = canon[into.lower()] if exists else into
+            res["changed"] = _rewrite_authors(data, {s: target for s in src_l})
+            url = next(
+                (ma[k] for k in ma if k.lower() == target.lower() and ma[k]), None
+            ) or next((ma[k] for k in ma if k.lower() in src_l and ma[k]), "")
+            new_ma, placed = {}, False
+            for k, v in ma.items():
+                if k.lower() in src_l or k.lower() == target.lower():
+                    if not placed:
+                        new_ma[target] = url
+                        placed = True
+                else:
+                    new_ma[k] = v
+            if not placed:
+                new_ma[target] = url
+            consts["MOD_AUTHOR"] = new_ma
+            res["name"] = target
+            if res["changed"]:
+                APP.save(data)
+        else:
+            raise ValueError("unknown action")
+        APP.save_consts(consts)
+    return res
+
+
+# ---- duplicates -----------------------------------------------------------------
+
+
+def _norm_name(s):
+    return re.sub(r"[^a-z0-9]+", "", translit(str(s)).lower())
+
+
+def api_duplicates(_q):
+    import difflib
+
+    data, _ = APP.load()
+    mods = []
+    for cat, content in (data.get("modsData") or {}).items():
+        for g, lst in category_lists(content):
+            for m in lst:
+                if isinstance(m, dict) and m.get("name"):
+                    mods.append(
+                        {
+                            "category": cat,
+                            "name": m["name"],
+                            "group": g.get("name") if g else None,
+                            "preview": next(
+                                (v for _t, v in preview_refs(m) if simple_name(v)), ""
+                            ),
+                            "files": [v for _t, v in file_refs(m)],
+                        }
+                    )
+    groups = []
+    by = {}
+    for m in mods:
+        by.setdefault(_norm_name(m["name"]), []).append(m)
+    exact = {k for k, v in by.items() if k and len(v) > 1}
+    for k in sorted(exact):
+        groups.append({"kind": "name", "items": by[k]})
+    keys = [k for k in by if k and k not in exact]
+    if len(keys) <= 2500:
+        parent = {k: k for k in keys}
+
+        def find(x):
+            while parent[x] != x:
+                parent[x] = parent[parent[x]]
+                x = parent[x]
+            return x
+
+        nodig = {k: re.sub(r"\d+", "", k) for k in keys}
+        for i, a in enumerate(keys):
+            for b in keys[i + 1 :]:
+                if abs(len(a) - len(b)) > 2 or len(a) < 4 or len(b) < 4:
+                    continue
+                if nodig[a] == nodig[b]:
+                    continue  # 'Pudge 1' / 'Pudge 2'
+                sm = difflib.SequenceMatcher(None, a, b)
+                if (
+                    sm.real_quick_ratio() >= 0.88
+                    and sm.quick_ratio() >= 0.88
+                    and sm.ratio() >= 0.88
+                ):
+                    parent[find(a)] = find(b)
+        clusters = {}
+        for k in keys:
+            clusters.setdefault(find(k), []).append(k)
+        for ks in clusters.values():
+            if len(ks) > 1:
+                groups.append(
+                    {"kind": "similar", "items": [m for k in sorted(ks) for m in by[k]]}
+                )
+    manifest_ok = False
+    try:
+        mf = json.loads((APP.releases / "manifest.json").read_text(encoding="utf-8"))
+        manifest_ok = True
+    except Exception:  # noqa: BLE001
+        mf = {}
+    lookup = {}
+    for m in mods:
+        for v in m["files"]:
+            lookup.setdefault((m["category"].lower(), fkey(v)), (m, v))
+    shas = {}
+    for f in mf.get("files", []):
+        if isinstance(f, dict) and f.get("sha256") and isinstance(f.get("name"), str):
+            shas.setdefault(f["sha256"], []).append(f)
+    for sha, fs in shas.items():
+        items, seen = [], set()
+        for f in fs:
+            hit = lookup.get((str(f.get("category", "")).lower(), fkey(f["name"])))
+            it = (
+                {
+                    **{k: hit[0][k] for k in ("category", "name", "group", "preview")},
+                    "file": hit[1],
+                }
+                if hit
+                else {
+                    "category": f.get("category"),
+                    "name": None,
+                    "group": None,
+                    "preview": "",
+                    "file": f["name"],
+                }
+            )
+            key = (it["category"], it["name"], it["file"])
+            if key not in seen:
+                seen.add(key)
+                items.append(it)
+        if len(items) > 1:
+            groups.append({"kind": "content", "items": items})
+    order = {"content": 0, "name": 1, "similar": 2}
+    groups.sort(key=lambda g: order[g["kind"]])
+    return {"groups": groups[:300], "total": len(groups), "manifestOk": manifest_ok}
+
+
+# ---- publish preview ----------------------------------------------------------
+
+
+def _index_mods(data):
+    out = {}
+    for cat, content in (data.get("modsData") or {}).items():
+        for g, lst in category_lists(content):
+            for m in lst:
+                if isinstance(m, dict) and m.get("name") is not None:
+                    out[(cat, m["name"])] = {
+                        "entry": m,
+                        "group": g.get("name") if g else None,
+                    }
+    return out
+
+
+def _sig(e):
+    d = json.loads(json.dumps(e))
+    for k in ("name", "file", "fileWin", "fileLinux", "preview"):
+        d.pop(k, None)
+    for st in d.get("styles") or []:
+        if isinstance(st, dict):
+            for k in ("file", "fileWin", "fileLinux", "preview"):
+                st.pop(k, None)
+    return json.dumps(d, sort_keys=True)
+
+
+def _entry_changes(b, a, bg, ag):
+    det = []
+    if bg != ag:
+        det.append(f"Group: {bg or '—'} → {ag or '—'}")
+    ba, aa = entry_authors(b), entry_authors(a)
+    if ba != aa:
+        plus, minus = [x for x in aa if x not in ba], [x for x in ba if x not in aa]
+        det.append(
+            "Authors: " + ", ".join([f"+{x}" for x in plus] + [f"−{x}" for x in minus])
+            if (plus or minus)
+            else "Authors: reordered"
+        )
+    bt, at = (
+        b.get("tags") if isinstance(b.get("tags"), dict) else {},
+        a.get("tags") if isinstance(a.get("tags"), dict) else {},
+    )
+    if bt != at:
+        parts = (
+            [f"+{k}" for k in at if k not in bt]
+            + [f"−{k}" for k in bt if k not in at]
+            + [f"{k}: {bt[k]} → {at[k]}" for k in at if k in bt and bt[k] != at[k]]
+        )
+        det.append("Tags: " + ", ".join(parts))
+    bs = [s for s in (b.get("styles") or []) if isinstance(s, dict)]
+    as_ = [s for s in (a.get("styles") or []) if isinstance(s, dict)]
+    if bs != as_:
+        bl, al = [s.get("label") for s in bs], [s.get("label") for s in as_]
+        if len(bs) != len(as_):
+            det.append(f"Styles: {len(bs)} → {len(as_)}")
+        elif bl != al and sorted(map(str, bl)) == sorted(map(str, al)):
+            det.append("Styles: reordered")
+        elif bl != al:
+            det.append(
+                "Styles renamed: "
+                + ", ".join(f"{x} → {y}" for x, y in zip(bl, al) if x != y)
+            )
+        else:
+            det.append("Styles: colours, files or previews changed")
+    bf, af = [v for _t, v in file_refs(b)], [v for _t, v in file_refs(a)]
+    if sorted(bf) != sorted(af):
+        det.append(
+            "Files: "
+            + ", ".join(
+                [f"+{x}" for x in af if x not in bf]
+                + [f"−{x}" for x in bf if x not in af]
+            )[:300]
+        )
+    bp, ap = [v for _t, v in preview_refs(b)], [v for _t, v in preview_refs(a)]
+    if sorted(bp) != sorted(ap):
+        det.append(
+            "Previews: "
+            + ", ".join(
+                [f"+{x}" for x in ap if x not in bp]
+                + [f"−{x}" for x in bp if x not in ap]
+            )[:300]
+        )
+    bm, am = (
+        b.get("meta") if isinstance(b.get("meta"), dict) else {},
+        a.get("meta") if isinstance(a.get("meta"), dict) else {},
+    )
+    if bm.get("date") != am.get("date"):
+        det.append("Marked as updated")
+    bl_, al_ = (
+        [
+            l
+            for l in (b.get("links") or [])
+            if not (isinstance(l, dict) and l.get("type") == "author")
+        ],
+        [
+            l
+            for l in (a.get("links") or [])
+            if not (isinstance(l, dict) and l.get("type") == "author")
+        ],
+    )
+    if bl_ != al_:
+        det.append("Links changed")
+    handled = {
+        "name",
+        "file",
+        "fileWin",
+        "fileLinux",
+        "preview",
+        "styles",
+        "tags",
+        "links",
+        "meta",
+    }
+    other = sorted(
+        k for k in set(b) | set(a) if k not in handled and b.get(k) != a.get(k)
+    )
+    if other:
+        det.append("Other fields: " + ", ".join(other))
+    return det
+
+
+def _pretty_diff(b, a, limit=70):
+    import difflib
+
+    bl = (
+        json.dumps(b, indent=2, ensure_ascii=False).splitlines()
+        if b is not None
+        else []
+    )
+    al = (
+        json.dumps(a, indent=2, ensure_ascii=False).splitlines()
+        if a is not None
+        else []
+    )
+    lines = [
+        l
+        for l in difflib.unified_diff(bl, al, lineterm="", n=1)
+        if not l.startswith(("---", "+++"))
+    ]
+    if b is None:
+        lines = ["+" + l for l in al]
+    elif a is None:
+        lines = ["-" + l for l in bl]
+    if len(lines) > limit:
+        lines = lines[:limit] + [f"… {len(lines) - limit} more line(s)"]
+    return "\n".join(lines)
+
+
+def api_publish_preview(_q):
+    cur, _ = APP.load()
+    rc, out, _e = git_out("show", f"HEAD:{MODS_REL}")
+    base = None
+    if rc == 0:
+        try:
+            base = json.loads(out)
+        except ValueError:
+            base = None
+    ci = _index_mods(cur)
+    bi = _index_mods(base) if base is not None else None
+    items = []
+
+    def first_prev(e):
+        return next((v for _t, v in preview_refs(e) if simple_name(v)), "")
+
+    if bi is not None:
+        added = [k for k in ci if k not in bi]
+        removed = [k for k in bi if k not in ci]
+        sig_a, sig_r = {}, {}
+        for k in added:
+            sig_a.setdefault(_sig(ci[k]["entry"]), []).append(k)
+        for k in removed:
+            sig_r.setdefault(_sig(bi[k]["entry"]), []).append(k)
+        paired = []
+        for s, ks in sig_a.items():
+            rs = sig_r.get(s)
+            if rs and len(ks) == 1 and len(rs) == 1 and len(s) > 40:
+                paired.append((rs[0], ks[0]))
+        pa, pr = {n for _o, n in paired}, {o for o, _n in paired}
+        for o, n in paired:
+            e, be = ci[n]["entry"], bi[o]["entry"]
+            kind = "moved" if o[1] == n[1] else ("renamed" if o[0] == n[0] else "moved")
+            det = []
+            if o[0] != n[0]:
+                det.append(f"Category: {o[0]} → {n[0]}")
+            if o[1] != n[1]:
+                det.append(f"Name: {o[1]} → {n[1]}")
+            fchg = [
+                d
+                for d in _entry_changes(be, e, bi[o]["group"], ci[n]["group"])
+                if d.startswith(
+                    ("Files", "Previews", "Group", "Authors", "Tags", "Styles")
+                )
+            ]
+            items.append(
+                {
+                    "kind": kind,
+                    "category": n[0],
+                    "name": n[1],
+                    "oldCategory": o[0],
+                    "oldName": o[1],
+                    "group": ci[n]["group"],
+                    "preview": first_prev(e),
+                    "details": det + fchg,
+                    "diff": _pretty_diff(be, e),
+                }
+            )
+        for k in added:
+            if k in pa:
+                continue
+            e = ci[k]["entry"]
+            items.append(
+                {
+                    "kind": "added",
+                    "category": k[0],
+                    "name": k[1],
+                    "group": ci[k]["group"],
+                    "preview": first_prev(e),
+                    "details": [
+                        f"{len([s for s in (e.get('styles') or [])])} style(s)"
+                        if e.get("styles")
+                        else "Single file"
+                    ],
+                    "diff": _pretty_diff(None, e),
+                }
+            )
+        for k in removed:
+            if k in pr:
+                continue
+            items.append(
+                {
+                    "kind": "removed",
+                    "category": k[0],
+                    "name": k[1],
+                    "group": bi[k]["group"],
+                    "preview": "",
+                    "details": [],
+                    "diff": _pretty_diff(bi[k]["entry"], None),
+                }
+            )
+        for k in ci:
+            if k in bi and (
+                json.dumps(ci[k]["entry"], sort_keys=True)
+                != json.dumps(bi[k]["entry"], sort_keys=True)
+                or ci[k]["group"] != bi[k]["group"]
+            ):
+                e = ci[k]["entry"]
+                items.append(
+                    {
+                        "kind": "changed",
+                        "category": k[0],
+                        "name": k[1],
+                        "group": ci[k]["group"],
+                        "preview": first_prev(e),
+                        "details": _entry_changes(
+                            bi[k]["entry"], e, bi[k]["group"], ci[k]["group"]
+                        ),
+                        "diff": _pretty_diff(bi[k]["entry"], e),
+                    }
+                )
+    rec = {"added": [], "removed": [], "removedAuthors": [], "changedAuthors": []}
+    crc, cout, _ce = git_out("show", "HEAD:" + CONSTS_REL)
+    consts, _t = APP.load_consts()
+    if crc == 0 and consts is not None:
+        try:
+            old = (json.loads(cout).get("MOD_AUTHOR")) or {}
+            new = consts.get("MOD_AUTHOR") or {}
+            rec = {
+                "added": [k for k in new if k not in old],
+                "removedAuthors": [k for k in old if k not in new],
+                "changedAuthors": [k for k in new if k in old and old[k] != new[k]],
+            }
+        except ValueError:
+            pass
+    counts = {}
+    for it in items:
+        counts[it["kind"]] = counts.get(it["kind"], 0) + 1
+    order = {"added": 0, "renamed": 1, "moved": 2, "changed": 3, "removed": 4}
+    items.sort(
+        key=lambda x: (order[x["kind"]], x["category"].lower(), str(x["name"]).lower())
+    )
+
+    def phrase(verb, kind):
+        ns = [i["name"] for i in items if i["kind"] == kind]
+        if not ns:
+            return None
+        return f"{verb} {', '.join(ns)}" if len(ns) <= 2 else f"{verb} {len(ns)} mods"
+
+    parts = [
+        x
+        for x in (
+            phrase("add", "added"),
+            phrase("update", "changed"),
+            phrase("rename", "renamed"),
+            phrase("move", "moved"),
+            phrase("remove", "removed"),
+        )
+        if x
+    ]
+    msg = (
+        ("chore: " + "; ".join(parts) + " via admin")
+        if parts
+        else "chore: update mods via admin"
+    )
+    st = APP.get_state()
+    return {
+        "baseline": bi is not None,
+        "items": items[:400],
+        "counts": counts,
+        "more": max(0, len(items) - 400),
+        "authors": rec,
+        "pendingRemove": st.get("pending_remove") or [],
+        "pendingRename": st.get("pending_rename") or [],
+        "pendingRecat": st.get("pending_recat") or [],
+        "suggest": msg[:140],
+    }
+
+
+# ---- manifest: move entries to another category (applied on Publish) ----------
+
+
+def recat_manifest_text(text, ops):
+    """change the 'category' of manifest entries inside the TEXT (file is not reformatted).
+    Verified by parsing: nothing else may change. -> (new_text, applied, failed)"""
+    expected = json.loads(text)
+    files = expected.get("files", [])
+    new_text, applied, failed = text, [], []
+    for r in ops:
+        ent = next(
+            (
+                e
+                for e in files
+                if e.get("category") == r["category"] and e.get("name") == r["name"]
+            ),
+            None,
+        )
+        if ent is None:
+            failed.append((r, "not in the manifest"))
+            continue
+        if any(
+            e is not ent
+            and e.get("category") == r["newCategory"]
+            and str(e.get("name", "")).lower() == str(r["name"]).lower()
+            for e in files
+        ):
+            failed.append((r, "the target category already has this file name"))
+            continue
+        done = False
+        for ea in (False, True):
+            nm = json.dumps(r["name"], ensure_ascii=ea)
+            cat_rx = re.compile(
+                r'("category"\s*:\s*)'
+                + re.escape(json.dumps(r["category"], ensure_ascii=ea))
+            )
+            for m in re.finditer(r'"name"\s*:\s*' + re.escape(nm), new_text):
+                s, e_ = new_text.rfind("{", 0, m.start()), new_text.find("}", m.end())
+                if s < 0 or e_ < 0:
+                    continue
+                span = new_text[s : e_ + 1]
+                if "{" in span[1:] or len(cat_rx.findall(span)) != 1:
+                    continue
+                new_span = cat_rx.sub(
+                    lambda mm, c=r["newCategory"], e=ea: (
+                        mm.group(1) + json.dumps(c, ensure_ascii=e)
+                    ),
+                    span,
+                    count=1,
+                )
+                new_text = new_text[:s] + new_span + new_text[e_ + 1 :]
+                done = True
+                break
+            if done:
+                break
+        if not done:
+            failed.append((r, "could not find the entry in the manifest text"))
+            continue
+        ent["category"] = r["newCategory"]
+        applied.append(r)
+    if json.loads(new_text) != expected:
+        raise RuntimeError(
+            "moving would change something else in manifest.json; nothing written"
+        )
+    return new_text, applied, failed
+
+
+def apply_manifest_recats(job, ops):
+    rel = APP.releases
+    mf = rel / "manifest.json"
+    run_cmd(job, ["git", "-C", rel, "pull", "--ff-only"])
+    with open(mf, encoding="utf-8", newline="") as fh:
+        text = fh.read()
+    new_text, applied, failed = recat_manifest_text(text, ops)
+    for r, why in failed:
+        job.log(
+            f"  could not move {r['category']}/{r['name']} -> {r['newCategory']}: {why}"
+        )
+    if not applied:
+        return applied
+    tmp = mf.with_name("manifest.json.tmp")
+    with open(tmp, "w", encoding="utf-8", newline="") as fh:
+        fh.write(new_text)
+    os.replace(tmp, mf)
+    for r in applied:
+        job.log(f"  {r['name']}: {r['category']}  ->  {r['newCategory']}")
+    run_cmd(job, ["git", "-C", rel, "add", "manifest.json"])
+    rc, _, _ = git_out("diff", "--cached", "--quiet", cwd=rel)
+    if rc != 0:
+        run_cmd(
+            job,
+            [
+                "git",
+                "-C",
+                rel,
+                "commit",
+                "-m",
+                f"chore: move {len(applied)} mod file(s) to another category via admin",
+            ],
+        )
+        run_cmd(job, ["git", "-C", rel, "push"])
+    return applied
+
+
+GET_ROUTES = {
+    "/api/state": api_state,
+    "/api/mod": api_mod,
+    "/api/job": api_job,
+    "/api/duplicates": api_duplicates,
+    "/api/publish/preview": api_publish_preview,
+}
 POST_ROUTES = {
     "/api/mod/save": api_save_json,
     "/api/mod/set-meta": api_set_meta,
@@ -2603,6 +3725,9 @@ POST_ROUTES = {
     "/api/mod/replace-preview": api_replace_preview,
     "/api/mod/delete": api_delete,
     "/api/mod/rename": api_rename,
+    "/api/mods/bulk": api_bulk,
+    "/api/mod/styles": api_styles,
+    "/api/authors/save": api_authors,
     "/api/unqueue": api_unqueue,
     "/api/undo": api_undo,
 }
@@ -3180,6 +4305,71 @@ dialog[open]::backdrop{animation:none}
 .rows .mcard:hover{transform:none}
 .group>button,.fchip,.pchip,#changes{transition:background .15s,transform .2s ease-out}
 .logo,.logo:hover{transition:none}
+
+/* v3: selection, duplicates, publish preview, styles editor, authors (solid colours only) */
+.mcard .cb{position:absolute;left:10px;top:10px;z-index:2;width:30px;height:30px;border-radius:10px;display:none;place-items:center;background:var(--sc-highest);color:var(--sc-highest);box-shadow:inset 0 0 0 2px var(--outline);cursor:pointer;transition:border-radius .3s var(--spring),background .15s}
+.mcard .cb .ms{font-size:20px}
+.mcard:hover .cb,body.selmode .cb,.mcard.picked .cb{display:grid}
+.mcard .cb:hover{border-radius:50%}
+.mcard.picked{background:var(--tertiary-container);box-shadow:inset 0 0 0 3px var(--tertiary)}
+.mcard.picked .t,.mcard.picked .s{color:var(--on-tertiary-container)}
+.mcard.picked .cb{background:var(--tertiary);color:var(--on-primary);box-shadow:none;border-radius:50%}
+html:not(.icons) .cb .ms{display:none}
+#selBar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:25;display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px 8px 8px 22px;border-radius:32px;background:var(--sc-highest);box-shadow:0 8px 24px rgba(0,0,0,.35),inset 0 0 0 1px var(--outline-variant);max-width:calc(100vw - 24px);animation:pop .45s var(--spring)}
+#selBar .cnt{font-weight:700;margin-right:6px;white-space:nowrap}
+#selBar button{height:40px}
+#selBar .sep{width:1px;height:24px;background:var(--outline-variant);margin:0 4px}
+body.selmode #list{padding-bottom:84px}
+dialog.wide{max-width:820px}
+dialog .sect.inl{margin:12px 0 0}
+dialog select{margin-bottom:6px}
+.dlist,.pvlist{max-height:52vh;overflow:auto;padding-right:4px}
+.pvlist{max-height:40vh}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.pvi{border-radius:18px;background:var(--sc);margin-top:8px;overflow:hidden}
+.pvi>summary{display:flex;gap:12px;align-items:center;padding:10px 14px;cursor:pointer;list-style:none}
+.pvi>summary::-webkit-details-marker{display:none}
+.pvi:hover{background:var(--sc-high)}
+.pvt{width:72px;height:45px;border-radius:10px;overflow:hidden;flex:none;background:var(--sc-high)}
+.pvt img{width:100%;height:100%;object-fit:cover;display:block}
+.pvn{display:grid;place-items:center;height:100%;color:var(--on-surface-variant)}
+.pvi .grow,.arow .grow,.srow .grow{flex:1;min-width:0}
+.pvi small,.arow small{display:block;color:var(--on-surface-variant);overflow:hidden;text-overflow:ellipsis}
+.pvi small.det{color:var(--on-surface)}
+.diff{margin:0;padding:12px 16px;overflow:auto;max-height:260px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre;background:var(--sc-high)}
+.df-a{color:var(--ok)}.df-d{color:var(--error)}.df-h{color:var(--on-surface-variant)}
+.kd-added{background:var(--primary-container);color:var(--on-primary-container)}
+.kd-changed{background:var(--secondary-container);color:var(--on-secondary-container)}
+.kd-removed{background:color-mix(in srgb,var(--error) 22%,var(--sc));color:var(--error)}
+.kd-renamed,.kd-moved{background:var(--tertiary-container);color:var(--on-tertiary-container)}
+.srow{display:flex;align-items:center;gap:8px;padding:8px;border-radius:16px;background:var(--sc-high);margin-top:8px}
+.srow.dragging,.srow.gone{opacity:.5}
+.srow.gone .sl{text-decoration:line-through}
+.grip{cursor:grab;color:var(--on-surface-variant);display:grid;place-items:center;width:28px;flex:none;touch-action:none}
+.sthumb{width:64px;height:40px;border-radius:10px;object-fit:cover;background:var(--sc);flex:none;display:block}
+.srow .sl{flex:1;min-width:0;height:44px;background:var(--sc)}
+.srow input[type=color]{width:48px;height:44px;background:var(--sc);flex:none}
+.srow .icon-btn{width:36px;height:36px;flex:none;padding:0}
+.arow{border-radius:20px;background:var(--sc);margin:8px 12px 0}
+.arow>summary{display:flex;align-items:center;gap:12px;padding:10px 14px;cursor:pointer;list-style:none}
+.arow>summary::-webkit-details-marker{display:none}
+.arow:hover{background:var(--sc-high)}
+.arow[open]{background:var(--sc-high)}
+.av{width:40px;height:40px;border-radius:14px;background:var(--primary-container);color:var(--on-primary-container);display:grid;place-items:center;font-weight:700;flex:none}
+.arow[open] .av{border-radius:50%}
+.abody{padding:0 16px 16px}
+.abody .row{margin-top:2px}
+.abody input[type=text]{background:var(--sc)}
+.amods{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:8px;max-height:240px;overflow:auto}
+.amod{cursor:pointer;border-radius:12px;overflow:hidden;background:var(--sc);font-size:12px}
+.amod:hover{background:var(--primary-container)}
+.amod img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block}
+.amn{padding:4px 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#authors .field{background:var(--sc-high)}
+dialog input[type=text],dialog input[type=search]{background:var(--sc-highest)}
+#shell.has-panel .field{flex-basis:160px}
+#shell.has-panel #count{display:none}
+@media(max-width:640px){#selBar .lbl{display:none}#selBar{padding-left:14px}}
 </style></head><body>
 <header>
   <div class="brand"><div class="logo" aria-hidden="true"><span class="ms">extension</span></div><h1>D2PFX<small>admin</small></h1></div>
@@ -3203,7 +4393,7 @@ dialog[open]::backdrop{animation:none}
         <button id="vGrid" aria-label="Grid view" aria-pressed="true"><span class="ms">grid_view</span></button>
         <button id="vRows" aria-label="List view" aria-pressed="false"><span class="ms">view_list</span></button>
       </div>
-      <span id="count"></span>
+      <button class="icon-btn tonal" id="tDup" title="Find duplicates" aria-label="Find duplicates"><span class="ms">content_copy</span></button><button class="icon-btn tonal" id="tAuthors" title="Authors" aria-label="Authors"><span class="ms">groups</span></button><span id="count"></span>
       <span class="spacer"></span>
       <button class="tonal" id="tBulk"><span class="ms">library_add</span>Bulk upload</button>
       <button class="filled" id="tAdd"><span class="ms">add</span>Add mod</button>
@@ -3216,10 +4406,12 @@ dialog[open]::backdrop{animation:none}
     <div id="edit"></div>
     <div id="add" hidden></div>
     <div id="bulk" hidden></div>
+    <div id="authors" hidden></div>
   </aside>
 </main>
 <div id="log"><div class="bar"><span id="logTitle">Log</span><button class="icon-btn" onclick="hideLog()" aria-label="Close log"><span class="ms">close</span></button></div><div class="wave"></div><pre id="logPre"></pre></div>
 <datalist id="dlAuthors"></datalist>
+<div id="selBar" hidden role="toolbar" aria-label="Selected mods"><span class="cnt" id="selCnt"></span><button class="tonal sm fit" id="sbAll" title="Select all visible"><span class="ms">select_all</span><span class="lbl">All visible</span></button><button class="tonal sm fit" id="sbMeta" title="Authors and tags"><span class="ms">sell</span><span class="lbl">Authors / tags</span></button><button class="tonal sm fit" id="sbMove" title="Move to another category or group"><span class="ms">drive_file_move</span><span class="lbl">Move</span></button><button class="tonal sm fit" id="sbUpd" title="Mark as updated"><span class="ms">update</span><span class="lbl">Updated</span></button><button class="danger sm fit" id="sbDel" title="Delete"><span class="ms">delete</span><span class="lbl">Delete</span></button><span class="sep"></span><button class="icon-btn" id="sbClr" title="Clear selection (Esc)" aria-label="Clear selection"><span class="ms">close</span></button></div>
 <dialog id="dlg"></dialog>
 <dialog id="dlgC"></dialog>
 <div id="drop"><div><span class="ms">upload_file</span>Drop zip files to add mods<small>PreMod packages and plain zips both work</small></div></div>
@@ -3250,28 +4442,28 @@ async function refresh(){S=await api('/api/state');
  for(const k in (S.tagOptions||{}))S.tagOptions[k]=S.tagOptions[k].slice().sort((a,b)=>cmpAZ(a.label||a.key,b.label||b.key));$('#dlAuthors').innerHTML=(S.authors||[]).map(a=>`<option value="${esc(a.name)}">`).join('');$('#branch').innerHTML=ic('call_split')+esc(S.branch);$('#dry').hidden=!S.dry;
  $('#changes').innerHTML=ic(S.changes.length?'edit_note':'check')+(S.changes.length?S.changes.length+' local change(s)':'no local changes');$('#changes').className='chip'+(S.changes.length?' warn':'');
  {const k=S.pendingRemove.length+(S.pendingRename||[]).length;$('#pending').hidden=!k;$('#pending').textContent=k+' release file change(s) on Publish'}
- $('#bUndo').disabled=!S.undo;{const n=S.changes.length;$('#pubN').hidden=!n;$('#pubN').textContent=n}const sel=$('#cat'),cur=sel.value;sel.innerHTML='<option value="">All categories</option>'+S.categories.map(c=>`<option>${esc(c.id)}</option>`).join('');sel.value=cur;LOADED=true;drawChips();renderList();
+ $('#bUndo').disabled=!S.undo;{const n=S.changes.length;$('#pubN').hidden=!n;$('#pubN').textContent=n}const sel=$('#cat'),cur=sel.value;sel.innerHTML='<option value="">All categories</option>'+S.categories.map(c=>`<option>${esc(c.id)}</option>`).join('');sel.value=cur;LOADED=true;pruneSel();drawChips();renderList();
  if(!S.releasesOk)toast('Releases repo clone not found: uploads will fail. Use --releases-dir.')}
 
 /* list with previews */
-function markSel(){document.querySelectorAll('.mcard').forEach(e=>e.classList.toggle('sel',!!SEL&&e.dataset.c===SEL.c&&e.dataset.n===SEL.n))}
+function markSel(){document.querySelectorAll('.mcard').forEach(e=>{e.classList.toggle('sel',!!SEL&&e.dataset.c===SEL.c&&e.dataset.n===SEL.n);const on=SELS.has(selKey(e.dataset.c,e.dataset.n));e.classList.toggle('picked',on);const cb=e.querySelector('.cb');if(cb)cb.setAttribute('aria-checked',on)})}
 function renderList(){if(!LOADED)return;const q=$('#q').value.toLowerCase(),c=$('#cat').value;
- const items=S.mods.filter(m=>(!c||m.category===c)&&(!q||(m.name||'').toLowerCase().includes(q)||(m.file||'').toLowerCase().includes(q)));
+ const items=S.mods.filter(m=>(!c||m.category===c)&&(!q||(m.name||'').toLowerCase().includes(q)||(m.file||'').toLowerCase().includes(q)||(q[0]==='@'?(m.authors||[]).some(a=>a.toLowerCase()===q.slice(1)):(m.authors||[]).some(a=>a.toLowerCase().includes(q)))));
  const L=$('#list');
  $('#count').textContent=items.length===S.mods.length?items.length+' mods':items.length+' of '+S.mods.length;
  const sig=VIEW+'|'+BUST+'|'+items.map(m=>[m.category,m.name,m.preview,m.styles,m.group].join('¦')).join('§');
  if(sig===LASTSIG&&!ANIM){markSel();return}LASTSIG=sig;L.className=(VIEW==='rows'?'rows':'grid')+(ANIM?' anim':'');ANIM=false;
  L.innerHTML=items.map((m,i)=>{const media=m.preview?`<img loading="lazy" decoding="async" alt="" src="${pvT(m.category,m.preview)}" onerror="this.parentNode.classList.add('nopv');this.remove()">`:'';
-  return `<article class="mcard" style="--i:${Math.min(i,14)}" tabindex="0" role="button" aria-label="${esc(m.name)}" data-c="${esc(m.category)}" data-n="${esc(m.name)}"><div class="media${m.preview?'':' nopv'}">${media}${m.styles>1?`<span class="badge">${m.styles} styles</span>`:''}</div><div class="body"><div class="t" title="${esc(m.name)}">${esc(m.name)}</div><div class="s">${esc(m.category)}${m.group?' / '+esc(m.group):''}</div></div></article>`}).join('')
+  return `<article class="mcard" style="--i:${Math.min(i,14)}" tabindex="0" role="button" aria-label="${esc(m.name)}" data-c="${esc(m.category)}" data-n="${esc(m.name)}"><div class="media${m.preview?'':' nopv'}">${media}<span class="cb" role="checkbox" aria-checked="false" aria-label="Select">${ic('check')}</span>${m.styles>1?`<span class="badge">${m.styles} styles</span>`:''}</div><div class="body"><div class="t" title="${esc(m.name)}">${esc(m.name)}</div><div class="s">${esc(m.category)}${m.group?' / '+esc(m.group):''}</div></div></article>`}).join('')
   ||`<div class="empty">${ic('search_off')}<div>Nothing found. Try another name or category.</div></div>`;
- L.querySelectorAll('.mcard').forEach(e=>{const go=()=>openMod(e.dataset.c,e.dataset.n);e.onclick=go;e.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go()}}});markSel()}
+ markSel()}
 function setView(v){VIEW=v;try{localStorage.setItem('d2pfx_admin_view',v)}catch(e){}$('#vGrid').setAttribute('aria-pressed',v==='grid');$('#vRows').setAttribute('aria-pressed',v==='rows');renderList()}
 $('#vGrid').onclick=()=>setView('grid');$('#vRows').onclick=()=>setView('rows');setView(VIEW);
 {let t;$('#q').oninput=()=>{clearTimeout(t);t=setTimeout(renderList,120)}}
 $('#catChips').addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.currentTarget.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});$('#cat').onchange=renderList;
 
 /* side panel */
-function showPanel(t){$('#panel').hidden=false;$('#shell').classList.add('has-panel');$('#edit').hidden=t!=='edit';$('#add').hidden=t!=='add';$('#bulk').hidden=t!=='bulk';$('#panel').scrollTop=0;if(innerWidth<=900)document.body.classList.add('noscroll')}
+function showPanel(t){$('#panel').hidden=false;$('#shell').classList.add('has-panel');$('#edit').hidden=t!=='edit';$('#add').hidden=t!=='add';$('#bulk').hidden=t!=='bulk';$('#authors').hidden=t!=='authors';$('#panel').scrollTop=0;if(innerWidth<=900)document.body.classList.add('noscroll')}
 function closePanel(){$('#panel').hidden=true;$('#shell').classList.remove('has-panel');document.body.classList.remove('noscroll');SEL=null;markSel()}
 $('#pClose').onclick=closePanel;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('dialog[open]')&&!$('#panel').hidden)closePanel()});
@@ -3284,8 +4476,9 @@ async function openMod(c,n){SEL={c,n};markSel();showPanel('edit');const box=$('#
  const files=d.files.map(f=>`<div class="ref"><div class="grow"><b>${esc(f.target)}</b><small>${esc(f.value)} ${f.inManifest?'<span class="ok">· in releases</span>':'<span class="bad">· not in manifest</span>'}</small></div>${f.editable?`<label class="btn tonal sm" style="margin:0">${ic('upload_file')}Replace<input type="file" accept=".zip" data-t="${esc(f.target)}" class="rf" hidden></label>`:'<span class="muted">URL / nested path</span>'}</div>`).join('')||'<p class="muted">No files.</p>';
  const prevs=d.previews.map(f=>`<div class="ref">${f.exists?`<img class="thumb" loading="lazy" src="${pvT(c,f.value)}" alt="">`:`<div class="thumb">${ic('hide_image')}</div>`}<div class="grow"><b>${esc(f.target)}</b><small>${esc(f.value)} ${f.exists?'':'<span class="bad">· file missing</span>'}</small></div><label class="btn tonal sm" style="margin:0">${ic('image')}Replace<input type="file" accept="image/*" data-t="${esc(f.target)}" class="rp" hidden></label></div>`).join('')||'<p class="muted">No previews.</p>';
  box.innerHTML=`<div class="hero">${hero?`<img src="${pv(c,hero.value)}" alt="">`:`<div class="ph">${ic('hide_image')}</div>`}</div>
- <div class="head"><div class="hrow"><h2>${esc(n)}</h2><button class="icon-btn tonal fit" id="bRename" aria-label="Rename mod" title="Rename mod (name, zip and preview)">${ic('edit')}</button></div><div class="chips"><span class="chip">${esc(c)}</span>${d.group?`<span class="chip">${esc(d.group)}</span>`:''}${ns>1?`<span class="chip">${ns} styles</span>`:''}</div></div>
+ <div class="head"><div class="hrow"><h2>${esc(n)}</h2><button class="icon-btn tonal fit" id="bRename" aria-label="Rename mod" title="Rename mod (name, zip and preview)">${ic('edit')}</button><button class="icon-btn tonal fit" id="bMove" aria-label="Move mod" title="Move to another category or group">${ic('drive_file_move')}</button></div><div class="chips"><span class="chip">${esc(c)}</span>${d.group?`<span class="chip">${esc(d.group)}</span>`:''}${ns>1?`<span class="chip">${ns} styles</span>`:''}</div></div>
  <section class="sect"><h3>${ic('image')}Previews</h3>${prevs}</section>
+ ${ns?stylesSect(d.entry,c):''}
  <section class="sect"><h3>${ic('folder_zip')}Files (zip)</h3>${files}<label class="chk"><input type="checkbox" id="mark" checked><span>After replacing a file, mark as updated (meta.date and “recently added”, so Discord says “Updated”)</span></label></section>
  <section class="sect"><h3>${ic('person')}Authors and tags</h3><label>Authors</label><div id="eAuth"></div><label>Tags</label><div id="eTags"></div>
   <div class="row" style="margin-top:10px"><button class="filled fit" id="eMetaSave">${ic('save')}Save authors and tags</button><span class="muted">Local only until you press Publish.</span></div></section>
@@ -3302,7 +4495,7 @@ async function openMod(c,n){SEL={c,n};markSel();showPanel('edit');const box=$('#
  document.querySelectorAll('.rf').forEach(i=>i.onchange=async()=>{const f=i.files[0];if(!f)return;if(!await ask('Replace file?',i.dataset.t+' will be replaced with '+f.name+'.','Replace'))return;
   await runJob((async()=>{const id=await upload(f);return api('/api/mod/replace-file',{category:c,name:n,target:i.dataset.t,uploadId:id,markUpdated:$('#mark').checked})})(),'Replace file');openMod(c,n)});
  document.querySelectorAll('.rp').forEach(i=>i.onchange=async()=>{const f=i.files[0];if(!f)return;try{const id=await upload(f);await api('/api/mod/replace-preview',{category:c,name:n,target:i.dataset.t,uploadId:id});BUST=Date.now();await refresh();openMod(c,n);toast('Preview replaced')}catch(e){toast(e.message)}});
- $('#bRename').onclick=()=>renameDialog(c,n);
+ $('#bRename').onclick=()=>renameDialog(c,n);$('#bMove').onclick=()=>moveDialog([{category:c,name:n}]);wireStyles(c,n);
  const EA=authorPicker($('#eAuth'),(d.entry.links||[]).filter(l=>l&&l.type==='author').map(l=>l.url)),ET=tagPicker($('#eTags'),c,d.entry.tags||{});
  $('#eMetaSave').onclick=async()=>{const au=EA.get();try{const r=await api('/api/mod/set-meta',{category:c,name:n,authors:au.authors,newAuthors:au.newAuthors,tags:ET.get()});await refresh();openMod(c,n);toast('Saved locally'+(r.added&&r.added.length?'\nAdded to constants.json: '+r.added.join(', '):'')+(r.warn?'\n'+r.warn:''))}catch(x){toast(x.message)}};
  const sRows=$('#sRows'),sCfg={styled:()=>true};styleRowEl(sRows,sCfg);$('#sMore').onclick=()=>styleRowEl(sRows,sCfg);
@@ -3554,14 +4747,159 @@ $('#bTerrains').onclick=()=>{const d=$('#dlg'),T=S.terrains||{items:[]};
   runJob(api('/api/terrains/update',{only,markUpdated:mark}),'Update terrains ('+only.length+')')}};
 $('#bValidate').onclick=()=>runJob(api('/api/validate',{}),'Validate');
 $('#bUndo').onclick=async()=>{if(!await ask('Undo last change?','Restores the previous version of mods.json. Previews and release files are not reverted.','Undo'))return;try{await api('/api/undo',{});await refresh();SEL&&openMod(SEL.c,SEL.n)}catch(e){toast(e.message)}};
-$('#bPublish').onclick=()=>{const d=$('#dlg');d.innerHTML=`<h2>Publish</h2><div class="note"><span><b>Local changes</b><br>${S.changes.map(esc).join('<br>')||'none'}</span></div>
- ${S.pendingRemove.length?`<div class="note"><span><b>Will be removed from releases after the push</b><br>${S.pendingRemove.map(k=>esc(k)+' <a href="#" data-k="'+esc(k)+'" class="uq">cancel</a>').join('<br>')}</span></div>`:''}
- ${(S.pendingRename||[]).length?`<div class="note"><span><b>Will be renamed in releases after the push</b><br>${S.pendingRename.map(r=>esc(r.old)+' → '+esc(r.new)).join('<br>')}</span></div>`:''}
- <label>Commit message</label><input type="text" id="pMsg" value="chore: update mods via admin">
- <label class="chk"><input type="checkbox" id="pPipe"><span>Also run the Pipeline manually (not needed when mods.json changed, the push starts it)</span></label>
- <div class="row" style="margin-top:20px;justify-content:flex-end"><button class="fit" onclick="dlg.close()">Cancel</button><button class="filled fit" id="pGo">${ic('cloud_upload')}Publish</button></div>`;d.showModal();
+
+/* ===================== v3: selection, move, duplicates, publish preview, styles, authors ===================== */
+const SELS=new Map();let LASTPICK=null;
+const selKey=(c,n)=>c+'\u0001'+n;
+const selItems=()=>[...SELS.values()];
+function selUI(){markSel();const n=SELS.size;$('#selBar').hidden=!n;$('#selCnt').textContent=n+' selected';document.body.classList.toggle('selmode',n>0)}
+function clearSel(){SELS.clear();LASTPICK=null;selUI()}
+function pruneSel(){if(!SELS.size)return;const have=new Set(S.mods.map(m=>selKey(m.category,m.name)));[...SELS.keys()].forEach(k=>{if(!have.has(k))SELS.delete(k)});selUI()}
+function toggleSel(c,n,range){const k=selKey(c,n);
+ if(range&&LASTPICK){const cards=[...document.querySelectorAll('#list .mcard[data-c]')],ks=cards.map(e=>selKey(e.dataset.c,e.dataset.n)),a=ks.indexOf(LASTPICK),b=ks.indexOf(k);
+  if(a>=0&&b>=0){const i=Math.min(a,b),j=Math.max(a,b);for(let x=i;x<=j;x++)SELS.set(ks[x],{category:cards[x].dataset.c,name:cards[x].dataset.n})}}
+ else if(SELS.has(k))SELS.delete(k);else SELS.set(k,{category:c,name:n});
+ LASTPICK=k;selUI()}
+$('#list').addEventListener('click',ev=>{const card=ev.target.closest('.mcard');if(!card||!card.dataset.c)return;const c=card.dataset.c,n=card.dataset.n;
+ if(ev.target.closest('.cb')||ev.ctrlKey||ev.metaKey||SELS.size){ev.preventDefault();toggleSel(c,n,ev.shiftKey);return}openMod(c,n)});
+$('#list').addEventListener('keydown',ev=>{const card=ev.target.closest&&ev.target.closest('.mcard');if(!card||ev.target!==card||!card.dataset.c)return;
+ if(ev.key==='Enter'){ev.preventDefault();openMod(card.dataset.c,card.dataset.n)}else if(ev.key===' '){ev.preventDefault();toggleSel(card.dataset.c,card.dataset.n,ev.shiftKey)}});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&SELS.size&&!document.querySelector('dialog[open]')&&$('#panel').hidden)clearSel()});
+$('#sbClr').onclick=clearSel;
+$('#sbAll').onclick=()=>{document.querySelectorAll('#list .mcard[data-c]').forEach(e=>SELS.set(selKey(e.dataset.c,e.dataset.n),{category:e.dataset.c,name:e.dataset.n}));selUI()};
+
+async function bulkApi(body,items){try{const r=await api('/api/mods/bulk',{...body,items:items||selItems()});BUST=Date.now();await refresh();return r}catch(e){toast(e.message);return null}}
+function afterBulk(){if(!SEL)return;if(S.mods.some(m=>m.category===SEL.c&&m.name===SEL.n))openMod(SEL.c,SEL.n);else closePanel()}
+
+/* authors + tags for the selection */
+$('#sbMeta').onclick=()=>{const d=$('#dlg'),items=selItems(),map=new Map();
+ [...new Set(items.map(x=>x.category))].forEach(c=>((S.tagOptions||{})[c]||[]).forEach(o=>{if(!map.has(o.key))map.set(o.key,{key:o.key,label:o.label,off:false})}));
+ S.tagOptions['__sel']=[...map.values()].sort((a,b)=>cmpAZ(a.label,b.label));
+ d.innerHTML=`<h2>Authors and tags</h2><p>${items.length} mod${items.length>1?'s':''} selected.</p>
+  <section class="sect inl"><h3>${ic('person')}Authors</h3><select id="mA" aria-label="Authors mode"><option value="add">Add these authors</option><option value="remove">Remove these authors</option><option value="set">Replace all authors with these</option></select><div id="mAuth"></div></section>
+  <section class="sect inl"><h3>${ic('sell')}Tags</h3><select id="mT" aria-label="Tags mode"><option value="add">Turn these tags on</option><option value="remove">Remove these tags</option></select><div id="mTags"></div></section>
+  <div class="dactions"><button class="fit" onclick="dlg.close()">Cancel</button><button class="filled fit" id="mGo">${ic('check')}Apply</button></div>`;
+ d.className='wide';d.showModal();const AP=authorPicker($('#mAuth'),[]),TP=tagPicker($('#mTags'),'__sel',{});
+ $('#mGo').onclick=async()=>{const au=AP.get(),mode=$('#mA').value,tags=TP.get(),keys=Object.keys(tags).filter(k=>tags[k]===true);
+  if(!au.authors.length&&!keys.length&&mode!=='set')return toast('Pick authors or tags first');
+  if(mode==='set'&&!au.authors.length&&!await ask('Remove all authors?','The selected mods will have no author.','Remove',true))return;
+  $('#mGo').disabled=true;const r=await bulkApi({action:'meta',authors:{mode,names:au.authors,newAuthors:au.newAuthors},tags:{mode:$('#mT').value,keys}});$('#mGo').disabled=false;
+  if(r){d.close();toast(r.changed+' mod(s) changed'+(r.skipped?', '+r.skipped+' skipped':'')+(r.added&&r.added.length?'\nAdded to constants.json: '+r.added.join(', '):'')+(r.warn?'\n'+r.warn:'')+'\nLocal until you press Publish.');afterBulk()}}};
+
+/* move: another category and/or group (also used from the edit panel for one mod) */
+function moveDialog(items){const d=$('#dlg'),cats=S.categories,cur=items[0].category;
+ d.innerHTML=`<h2>Move ${items.length>1?items.length+' mods':'mod'}</h2><label style="margin-top:0">Category</label><select id="mvCat">${cats.map(c=>`<option${c.id===cur?' selected':''}>${esc(c.id)}</option>`).join('')}</select><div id="mvGroup"></div>
+  <div class="note" id="mvNote">${ic('info')}<span></span></div>
+  <div class="dactions"><button class="fit" onclick="dlg.close()">Cancel</button><button class="filled fit" id="mvGo">${ic('drive_file_move')}Move</button></div>`;
+ const grp=()=>{const c=cats.find(x=>x.id===$('#mvCat').value);$('#mvGroup').innerHTML=c&&c.grouped?`<label>Group</label><select id="mvG">${c.groups.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}<option value="">(new group…)</option></select><input type="text" id="mvGN" placeholder="New group name" hidden style="margin-top:8px">`:'';
+  const s=$('#mvG');if(s)s.onchange=()=>{$('#mvGN').hidden=s.value!==''};
+  $('#mvNote span').textContent=$('#mvCat').value!==cur?'Previews move now. In the releases repo the zip entries get the new category when you press Publish.':(c&&c.grouped?'The mod goes to the end of the chosen group.':'This category has no groups: choose another category.')};
+ $('#mvCat').onchange=grp;grp();d.showModal();
+ $('#mvGo').onclick=async()=>{const gs=$('#mvG'),to=$('#mvCat').value;$('#mvGo').disabled=true;
+  const r=await bulkApi({action:'move',toCategory:to,groupId:gs?gs.value:'',groupName:gs&&gs.value===''?$('#mvGN').value:''},items);$('#mvGo').disabled=false;if(!r)return;d.close();
+  if(items.length===1&&r.changed){SEL={c:to,n:items[0].name};markSel();openMod(to,items[0].name)}else{clearSel();afterBulk()}
+  toast(r.changed+' moved'+(r.skipped?', '+r.skipped+' unchanged':'')+'\nLocal until you press Publish.')}}
+$('#sbMove').onclick=()=>moveDialog(selItems());
+
+$('#sbUpd').onclick=async()=>{const n=SELS.size;if(!await ask('Mark '+n+' mod(s) as updated?','Sets meta.date and puts them into “recently added”, so Discord says “Updated”.','Mark updated'))return;
+ const r=await bulkApi({action:'recent'});if(r)toast(r.changed+' mod(s) marked as updated\nLocal until you press Publish.')};
+
+$('#sbDel').onclick=()=>{const d=$('#dlg'),items=selItems();
+ d.innerHTML=`<h2>Delete ${items.length} mod${items.length>1?'s':''}?</h2><p>They are removed from mods.json and their preview images are deleted. You can undo the mods.json change before you publish (previews are not restored).</p><p><b>${items.slice(0,8).map(x=>esc(x.name)).join(', ')}${items.length>8?' …':''}</b></p>
+  <label class="chk"><input type="checkbox" id="dlF" checked><span>Also remove the zip files from the releases repo (done on Publish)</span></label>
+  <div class="dactions"><button class="fit" onclick="dlg.close()">Cancel</button><button class="filled fit dng" id="dlGo">${ic('delete')}Delete</button></div>`;d.showModal();
+ $('#dlGo').onclick=async()=>{$('#dlGo').disabled=true;const r=await bulkApi({action:'delete',removeFiles:$('#dlF').checked});if(!r){$('#dlGo').disabled=false;return}d.close();clearSel();afterBulk();
+  toast(r.changed+' deleted'+(r.queued.length?'\n'+r.queued.length+' file(s) queued for removal on Publish':'')+(r.packWarnings.length?'\n\nWARNING: still listed in packs:\n'+r.packWarnings.join('\n'):''),r.packWarnings.length?15000:6000)}};
+
+/* duplicates */
+$('#tDup').onclick=async()=>{const d=$('#dlg');d.className='wide';d.innerHTML='<h2>Duplicates</h2><div class="loading">Looking for duplicates…</div>';d.showModal();
+ let r;try{r=await api('/api/duplicates')}catch(e){d.innerHTML=`<h2>Duplicates</h2><p class="bad">${esc(e.message)}</p><div class="dactions"><button class="fit" onclick="dlg.close()">Close</button></div>`;return}
+ const K={content:['Identical zip content','content_copy'],name:['Same name','badge'],similar:['Similar names','compare_arrows']};
+ const rows=r.groups.map((g,gi)=>`<section class="sect inl"><h3>${ic(K[g.kind][1])}${K[g.kind][0]} <span class="chip">${g.items.length}</span><button class="tonal sm fit dEx" data-g="${gi}" style="margin-left:auto">Check all but first</button></h3>${g.items.map((m,mi)=>`<div class="ref">${m.name?`<input type="checkbox" class="tz dchk" data-g="${gi}" data-m="${mi}" aria-label="Select">`:'<span style="width:24px"></span>'}${m.preview?`<img class="thumb" loading="lazy" src="${pvT(m.category,m.preview)}" alt="">`:`<div class="thumb">${ic('hide_image')}</div>`}<div class="grow"><b>${esc(m.name||m.file)}</b><small>${esc(m.category)}${m.group?' / '+esc(m.group):''}${m.name?(m.file?' · '+esc(m.file):''):' · not in the catalog'}</small></div>${m.name?`<button class="tonal sm fit dOpen" data-g="${gi}" data-m="${mi}">Open</button>`:''}</div>`).join('')}</section>`).join('');
+ d.innerHTML=`<h2>Duplicates</h2><p>${r.total?r.total+' group'+(r.total>1?'s':'')+' found'+(r.total>r.groups.length?' (showing '+r.groups.length+')':'')+'. Check the extras, then select them to delete in one go.':'No duplicates found.'}${r.manifestOk?'':' The releases manifest was not found, so identical zip content could not be checked.'}</p>
+  <div class="dlist">${rows}</div><div class="dactions"><button class="fit" onclick="dlg.close()">Close</button>${r.total?`<button class="filled fit" id="dSel">${ic('checklist')}Select checked</button>`:''}</div>`;
+ const chk=(g,m)=>d.querySelector(`.dchk[data-g="${g}"][data-m="${m}"]`);
+ d.querySelectorAll('.dEx').forEach(b=>b.onclick=()=>{const g=+b.dataset.g;r.groups[g].items.forEach((m,mi)=>{const c=chk(g,mi);if(c)c.checked=mi>0})});
+ d.querySelectorAll('.dOpen').forEach(b=>b.onclick=()=>{const m=r.groups[+b.dataset.g].items[+b.dataset.m];d.close();openMod(m.category,m.name)});
+ const sb=$('#dSel');if(sb)sb.onclick=()=>{let n=0;d.querySelectorAll('.dchk:checked').forEach(c=>{const m=r.groups[+c.dataset.g].items[+c.dataset.m];SELS.set(selKey(m.category,m.name),{category:m.category,name:m.name});n++});
+  if(!n)return toast('Check at least one mod');d.close();selUI();toast(n+' mod(s) selected. Use the bar at the bottom to delete or move them.')}};
+
+/* publish preview */
+const diffHtml=t=>String(t||'').split('\n').map(l=>{const c=l[0]==='+'?'df-a':l[0]==='-'?'df-d':l[0]==='@'||l[0]==='…'?'df-h':'';return c?`<span class="${c}">${esc(l)}</span>`:esc(l)}).join('\n');
+$('#bPublish').onclick=async()=>{const d=$('#dlg');d.className='wide';d.innerHTML='<h2>Publish</h2><div class="loading">Comparing with the last commit…</div>';d.showModal();
+ let P=null;try{P=await api('/api/publish/preview')}catch(e){}
+ const K={added:['Added','add_circle'],changed:['Changed','edit'],removed:['Removed','remove_circle'],renamed:['Renamed','drive_file_rename_outline'],moved:['Moved','drive_file_move']};
+ const item=x=>`<details class="pvi"><summary><span class="pvt">${x.preview?`<img src="${pvT(x.category,x.preview)}" loading="lazy" alt="" onerror="this.remove()">`:`<span class="pvn">${ic(K[x.kind][1])}</span>`}</span><span class="grow"><b>${esc(x.name)}</b><small>${x.oldName&&x.oldName!==x.name?esc(x.oldName)+' → ':''}${x.oldCategory&&x.oldCategory!==x.category?esc(x.oldCategory)+' → ':''}${esc(x.category)}${x.group?' / '+esc(x.group):''}</small>${x.details.length?`<small class="det">${x.details.map(esc).join(' · ')}</small>`:''}</span><span class="chip kd-${x.kind}">${K[x.kind][0]}</span></summary><pre class="diff">${diffHtml(x.diff)}</pre></details>`;
+ let body;
+ if(P&&P.baseline){const au=P.authors||{};const aparts=[...(au.added||[]).map(x=>'+'+x),...(au.removedAuthors||[]).map(x=>'−'+x),...(au.changedAuthors||[]).map(x=>x+' (link)')];
+  body=`<div class="chips" style="margin-bottom:8px">${Object.entries(P.counts).map(([k,v])=>`<span class="chip kd-${k}">${ic(K[k][1])}${v} ${K[k][0].toLowerCase()}</span>`).join('')||'<span class="chip">No changes in mods.json</span>'}${S.changes.length?`<span class="chip">${S.changes.length} changed file(s)</span>`:''}</div>
+   <div class="pvlist">${P.items.map(item).join('')}${P.more?`<p class="muted">… and ${P.more} more</p>`:''}</div>${aparts.length?`<div class="note" style="margin-top:10px">${ic('person')}<span><b>Authors (constants.json)</b><br>${aparts.map(esc).join(', ')}</span></div>`:''}`}
+ else body=`<div class="note"><span><b>Local changes</b><br>${S.changes.map(esc).join('<br>')||'none'}</span></div>`;
+ const rm=(P?P.pendingRemove:S.pendingRemove)||[],rn=(P?P.pendingRename:S.pendingRename)||[],rc=(P&&P.pendingRecat)||[];
+ d.innerHTML=`<h2>Publish</h2>${body}
+  ${rm.length?`<div class="note"><span><b>Will be removed from releases after the push</b><br>${rm.map(k=>esc(k)+' <a href="#" data-k="'+esc(k)+'" class="uq">cancel</a>').join('<br>')}</span></div>`:''}
+  ${rn.length?`<div class="note"><span><b>Will be renamed in releases after the push</b><br>${rn.map(r=>esc(r.old)+' → '+esc(r.new)).join('<br>')}</span></div>`:''}
+  ${rc.length?`<div class="note"><span><b>Will move to another category in releases</b><br>${rc.map(r=>esc(r.name)+': '+esc(r.category)+' → '+esc(r.newCategory)).join('<br>')}</span></div>`:''}
+  <label>Commit message</label><input type="text" id="pMsg" value="${esc(P?P.suggest:'chore: update mods via admin')}">
+  <label class="chk"><input type="checkbox" id="pPipe"><span>Also run the Pipeline manually (not needed when mods.json changed, the push starts it)</span></label>
+  <div class="dactions"><button class="fit" onclick="dlg.close()">Cancel</button><button class="filled fit" id="pGo">${ic('cloud_upload')}Publish</button></div>`;
  d.querySelectorAll('.uq').forEach(a=>a.onclick=async e=>{e.preventDefault();await api('/api/unqueue',{key:a.dataset.k});d.close();await refresh()});
  $('#pGo').onclick=()=>{const m=$('#pMsg').value,rp=$('#pPipe').checked;d.close();runJob(api('/api/publish',{message:m,runPipeline:rp}),'Publish')}};
+$('#dlg').addEventListener('close',()=>{$('#dlg').className=''});
+
+/* styles editor (edit panel) */
+function stylesSect(entry,c){const rows=entry.styles.map((s,i)=>`<div class="srow" data-i="${i}"><span class="grip" title="Drag to reorder">${ic('drag_indicator')}</span>${s.preview?`<img class="sthumb" loading="lazy" src="${pvT(c,s.preview)}" alt="">`:'<div class="sthumb"></div>'}<input type="text" class="sl" value="${esc(s.label||'')}" aria-label="Style label"><input type="color" class="sc" value="${/^#[0-9a-fA-F]{6}$/.test(s.color||'')?s.color:'#888888'}" aria-label="Style colour"><button type="button" class="icon-btn sUp" aria-label="Move up">${ic('keyboard_arrow_up')}</button><button type="button" class="icon-btn sDn" aria-label="Move down">${ic('keyboard_arrow_down')}</button><button type="button" class="icon-btn danger sRm" aria-label="Delete style">${ic('delete')}</button></div>`).join('');
+ return `<section class="sect"><h3>${ic('style')}Styles <span class="chip">${entry.styles.length}</span></h3><div id="stRows">${rows}</div>
+  <label class="chk"><input type="checkbox" id="stRmF" checked><span>Deleted styles: also remove their zip files from the releases repo (done on Publish)</span></label>
+  <div class="row" style="margin-top:10px"><button class="filled fit" id="stSave">${ic('save')}Save styles</button><span class="muted">Labels and colours only: file names stay as they are.</span></div></section>`}
+function wireStyles(c,n){const box=$('#stRows');if(!box)return;let drag=null;const rows=()=>[...box.children];
+ box.onclick=e=>{const r=e.target.closest('.srow');if(!r)return;
+  if(e.target.closest('.sUp')){if(r.previousElementSibling)box.insertBefore(r,r.previousElementSibling)}
+  else if(e.target.closest('.sDn')){if(r.nextElementSibling)box.insertBefore(r.nextElementSibling,r)}
+  else if(e.target.closest('.sRm')){if(!r.classList.contains('gone')&&rows().filter(x=>!x.classList.contains('gone')).length<2)return toast('A styled mod needs at least one style');r.classList.toggle('gone')}};
+ box.addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(g)g.closest('.srow').draggable=true});
+ box.addEventListener('dragstart',e=>{const r=e.target.closest('.srow');if(!r||!r.draggable){e.preventDefault();return}drag=r;r.classList.add('dragging');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain','style')}catch(x){}});
+ box.addEventListener('dragover',e=>{if(!drag)return;e.preventDefault();const t=e.target.closest('.srow');if(t&&t!==drag){const b=t.getBoundingClientRect();box.insertBefore(drag,e.clientY>b.top+b.height/2?t.nextSibling:t)}});
+ box.addEventListener('dragend',()=>{if(drag){drag.classList.remove('dragging');drag.draggable=false;drag=null}});
+ $('#stSave').onclick=async()=>{const live=rows().filter(r=>!r.classList.contains('gone')),gone=rows().length-live.length;
+  const order=live.map(r=>({from:+r.dataset.i,label:r.querySelector('.sl').value.trim(),color:r.querySelector('.sc').value}));
+  if(gone&&!await ask('Delete '+gone+' style'+(gone>1?'s':'')+'?','Their preview images are deleted'+($('#stRmF').checked?' and their zip files are removed from releases on Publish':'')+'.','Delete',true))return;
+  try{const r=await api('/api/mod/styles',{category:c,name:n,styles:order,removeFiles:$('#stRmF').checked});await refresh();openMod(c,n);toast('Styles saved'+(r.dropped?'\n'+r.dropped+' deleted':'')+'\nLocal until you press Publish.')}catch(e){toast(e.message)}}}
+
+/* authors screen */
+const nk=t=>translit(String(t)).toLowerCase().replace(/[^a-z0-9]+/g,'');
+function authorData(){const m=new Map();(S.authors||[]).forEach(a=>m.set(a.name.toLowerCase(),{name:a.name,url:a.url||'',mods:[],known:true}));
+ S.mods.forEach(x=>(x.authors||[]).forEach(a=>{const k=a.toLowerCase();if(!m.has(k))m.set(k,{name:a,url:'',mods:[],known:false});m.get(k).mods.push(x)}));
+ return [...m.values()].sort((a,b)=>cmpAZ(a.name,b.name))}
+function renderAuthors(openName){const box=$('#authors'),A=authorData(),dup=new Map(),st=$('#panel').scrollTop;
+ A.forEach(a=>{const k=nk(a.name);if(k){if(!dup.has(k))dup.set(k,0);dup.set(k,dup.get(k)+1)}});
+ box.innerHTML=`<div class="addhead"><h2>Authors</h2></div>
+  <section class="sect"><h3>${ic('person_add')}New author</h3><div class="row"><input type="text" id="auNew" placeholder="Name" autocomplete="off"><input type="text" id="auNewUrl" placeholder="https://t.me/…" autocomplete="off"><button class="filled fit" id="auAdd">${ic('add')}Add</button></div></section>
+  <div style="margin:12px 12px 0"><label class="field" style="display:flex;margin:0"><span class="ms">search</span><input type="search" id="auQ" placeholder="Filter ${A.length} authors…" autocomplete="off"></label></div>
+  <div id="auList">${A.map(a=>`<details class="arow" data-n="${esc(a.name)}"><summary><span class="av">${esc([...a.name][0]||'?').toUpperCase()}</span><span class="grow"><b>${esc(a.name)}</b><small>${a.url?esc(a.url):'no link'}</small></span>${dup.get(nk(a.name))>1?`<span class="chip kd-renamed" title="Looks like another author">${ic('content_copy')}duplicate?</span>`:''}${a.known?'':'<span class="chip warn">not in constants</span>'}<span class="chip">${a.mods.length}</span></summary><div class="abody"></div></details>`).join('')||'<p class="muted" style="padding:20px">No authors yet.</p>'}</div>`;
+ const act=async(body,msg)=>{try{const x=await api('/api/authors/save',body);await refresh();renderAuthors(x.name||body.name);toast(msg+(x.changed?'\n'+x.changed+' mod(s) updated':'')+'\nLocal until you press Publish.')}catch(e){toast(e.message)}};
+ $('#auAdd').onclick=()=>act({action:'add',name:$('#auNew').value,url:$('#auNewUrl').value},'Author added');
+ $('#auQ').oninput=e=>{const q=e.target.value.trim().toLowerCase();box.querySelectorAll('.arow').forEach(r=>r.hidden=!!q&&!r.dataset.n.toLowerCase().includes(q))};
+ const fill=(r,a)=>{const others=A.filter(x=>x!==a);
+  r.querySelector('.abody').innerHTML=`<label>Link</label><div class="row"><input type="text" class="auUrl" value="${esc(a.url)}" placeholder="https://…"><button class="tonal sm fit auSaveUrl">${ic('save')}Save</button></div>
+   <label>Name</label><div class="row"><input type="text" class="auName" value="${esc(a.name)}"><button class="tonal sm fit auRen">${ic('edit')}Rename</button></div>
+   ${others.length?`<label>Merge into another author</label><div class="row"><select class="auInto">${others.map(x=>`<option>${esc(x.name)}</option>`).join('')}</select><button class="tonal sm fit auMerge">${ic('merge')}Merge</button></div>`:''}
+   <div class="row" style="margin-top:12px"><button class="tonal sm fit auShow">${ic('filter_alt')}Show in catalog</button><button class="danger sm fit auDel"${a.mods.length?' disabled title="Used by mods: merge it into another author instead"':''}>${ic('delete')}Delete</button></div>
+   ${a.mods.length?`<label>Mods (${a.mods.length})</label><div class="amods">${a.mods.map(m=>`<div class="amod" data-c="${esc(m.category)}" data-n="${esc(m.name)}">${m.preview?`<img loading="lazy" src="${pvT(m.category,m.preview)}" alt="">`:''}<div class="amn">${esc(m.name)}</div></div>`).join('')}</div>`:''}`;
+  const q=s=>r.querySelector(s);
+  q('.auSaveUrl').onclick=()=>act({action:'url',name:a.name,url:q('.auUrl').value},'Link saved');
+  q('.auRen').onclick=async()=>{const v=q('.auName').value.trim();if(!v||v===a.name)return toast('Type a new name');const clash=A.some(x=>x!==a&&x.name.toLowerCase()===v.toLowerCase());
+   if(clash&&!await ask('Merge authors?','“'+v+'” already exists. All mods of “'+a.name+'” will use “'+v+'” and “'+a.name+'” is removed.','Merge'))return;
+   act({action:'rename',name:a.name,newName:v,merge:clash},clash?'Authors merged':'Author renamed')};
+  const mg=q('.auMerge');if(mg)mg.onclick=async()=>{const into=q('.auInto').value;if(!await ask('Merge into “'+into+'”?','All mods of “'+a.name+'” will use “'+into+'” and “'+a.name+'” is removed.','Merge'))return;act({action:'merge',names:[a.name],into},'Authors merged')};
+  q('.auShow').onclick=()=>{$('#q').value='@'+a.name.toLowerCase();renderList();if(innerWidth<=900)closePanel()};
+  q('.auDel').onclick=async()=>{if(!await ask('Delete “'+a.name+'”?','Removes the author from constants.json.','Delete',true))return;act({action:'delete',name:a.name},'Author deleted')};
+  r.querySelectorAll('.amod').forEach(e=>e.onclick=()=>openMod(e.dataset.c,e.dataset.n))};
+ box.querySelectorAll('.arow').forEach(r=>r.addEventListener('toggle',()=>{if(r.open&&!r.dataset.f){r.dataset.f=1;fill(r,A.find(a=>a.name===r.dataset.n))}}));
+ if(openName){const r=[...box.querySelectorAll('.arow')].find(x=>x.dataset.n.toLowerCase()===String(openName).toLowerCase());if(r)r.open=true}
+ $('#panel').scrollTop=st}
+$('#tAuthors').onclick=()=>{SEL=null;markSel();renderAuthors();showPanel('authors')};
+
 const dlg=$('#dlg');refresh().then(()=>{if(!S.mods.length){renderAdd();showPanel('add')}});
 </script></body></html>"""
 
