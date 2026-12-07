@@ -1,6 +1,42 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Bloodseeker Ult Ttfd Twice",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Naga Siren Anime Remodel",
+      "category": "heroes"
+    },
+    {
+      "name": "Asian",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Arc Warden Onda Ult Sound",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Tinker Miku X Teto Slippers",
+      "category": "hero-items"
+    },
+    {
+      "name": "Tcoaal Heart",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Lion 4200",
+      "category": "heroes"
+    },
+    {
+      "name": "Mamulechka",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Axe Ult I Wont Wake Up",
+      "category": "hero-sounds"
+    },
+    {
       "name": "Winter Medals",
       "category": "ranks"
     },
@@ -29769,6 +29805,39 @@
         "meta": {
           "date": 1796577929
         }
+      },
+      {
+        "name": "Lion 4200",
+        "preview": "Lion 4200.webp",
+        "file": "Lion 4200.zip",
+        "tags": {
+          "effects": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "qizlik"
+          }
+        ],
+        "meta": {
+          "date": 1796676396,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Naga Siren Anime Remodel",
+        "preview": "Naga Siren Anime Remodel.webp",
+        "file": "Naga Siren Anime Remodel.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Flutter"
+          }
+        ],
+        "meta": {
+          "date": 1796676396,
+          "commit-sha": ""
+        }
       }
     ],
     "shaders": [
@@ -35128,6 +35197,24 @@
               "meta": {
                 "date": 1776304745,
                 "commit-sha": "74bf07b4732590b27133c6494eb48edd982e75a8"
+              }
+            },
+            {
+              "name": "Tinker Miku X Teto Slippers",
+              "preview": "Tinker Miku X Teto Slippers.webp",
+              "file": "Tinker Miku X Teto Slippers.zip",
+              "tags": {
+                "legs": true
+              },
+              "links": [
+                {
+                  "type": "author",
+                  "url": "4d4mf"
+                }
+              ],
+              "meta": {
+                "date": 1796676396,
+                "commit-sha": ""
               }
             }
           ]
@@ -42345,6 +42432,60 @@
         "meta": {
           "date": 1796580237
         }
+      },
+      {
+        "name": "Mamulechka",
+        "preview": "Mamulechka.webp",
+        "file": "Mamulechka.zip",
+        "tags": {
+          "image": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "mtrv"
+          }
+        ],
+        "meta": {
+          "date": 1796676396,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Tcoaal Heart",
+        "preview": "Tcoaal Heart.webp",
+        "file": "Tcoaal Heart.zip",
+        "tags": {
+          "image": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "NoName"
+          }
+        ],
+        "meta": {
+          "date": 1796676396,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Asian",
+        "preview": "Asian.webp",
+        "file": "Asian.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "dispxrsion"
+          }
+        ],
+        "meta": {
+          "date": 1796676396,
+          "commit-sha": ""
+        }
       }
     ],
     "tools": [
@@ -47431,6 +47572,51 @@
         ],
         "meta": {
           "date": 1796580237
+        }
+      },
+      {
+        "name": "Axe Ult I Wont Wake Up",
+        "preview": "Axe Ult I Wont Wake Up.webp",
+        "file": "Axe Ult I Wont Wake Up.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "exolure"
+          }
+        ],
+        "meta": {
+          "date": 1796676396,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Arc Warden Onda Ult Sound",
+        "preview": "Arc Warden Onda Ult Sound.webp",
+        "file": "Arc Warden Onda Ult Sound.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "exolure"
+          }
+        ],
+        "meta": {
+          "date": 1796676396,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Bloodseeker Ult Ttfd Twice",
+        "preview": "Bloodseeker Ult Ttfd Twice.webp",
+        "file": "Bloodseeker Ult Ttfd Twice.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "exolure"
+          }
+        ],
+        "meta": {
+          "date": 1796676396,
+          "commit-sha": ""
         }
       }
     ],
