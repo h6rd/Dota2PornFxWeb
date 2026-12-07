@@ -1,6 +1,10 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Hero Auto Pick",
+      "category": "parts"
+    },
+    {
       "name": "Origami Tobiichi World End",
       "category": "backgrounds"
     },
@@ -38321,8 +38325,8 @@
                 }
               ],
               "meta": {
-                "date": 1793169329,
-                "commit-sha": "858c5c019998b6fff8724c3f7f91be4080ac845e"
+                "date": 1796677228,
+                "commit-sha": ""
               }
             },
             {
