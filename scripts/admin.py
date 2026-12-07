@@ -14,6 +14,7 @@ import traceback
 import uuid
 import webbrowser
 import zipfile
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -374,17 +375,33 @@ class App:
 
     # manifest
     def manifest_index(self):
-        """lower-case 'category/name' -> manifest entry"""
+        """lower-case 'category/name' -> manifest entry (cached until manifest.json / state.json change).
+        Files renamed locally but not yet published are visible under their new name too."""
         p = self.releases / "manifest.json"
-        if not p.exists():
+        try:
+            ms = p.stat()
+            try:
+                ss = self.state_path.stat().st_mtime_ns
+            except OSError:
+                ss = 0
+            sig = (ms.st_mtime_ns, ms.st_size, ss)
+        except OSError:
             return {}
+        c = getattr(self, "_mi", None)
+        if c and c[0] == sig:
+            return c[1]
         try:
             data = json.loads(p.read_text(encoding="utf-8"))
         except Exception:
             return {}
-        return {
-            f"{f['category']}/{f['name']}".lower(): f for f in data.get("files", [])
-        }
+        idx = {f"{f['category']}/{f['name']}".lower(): f for f in data.get("files", [])}
+        for r in self.get_state().get("pending_rename") or []:
+            o = f"{r.get('category')}/{r.get('old')}".lower()
+            n = f"{r.get('category')}/{r.get('new')}".lower()
+            if o in idx and n not in idx:
+                idx[n] = idx[o]
+        self._mi = (sig, idx)
+        return idx
 
     def manifest_keys(self):
         return set(self.manifest_index())
@@ -1689,17 +1706,24 @@ def venv_python():
     return d / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 
 
+_VPK_OK = False
+
+
 def venv_has_vpk():
+    global _VPK_OK
+    if _VPK_OK:
+        return True
     py = venv_python()
     if not py.exists():
         return False
     try:
-        return (
+        _VPK_OK = (
             subprocess.run(
                 [str(py), "-c", "import vpk"], capture_output=True
             ).returncode
             == 0
         )
+        return _VPK_OK
     except OSError:
         return False
 
@@ -1975,6 +1999,21 @@ def job_publish(job, p):
             run_pipeline = True  # hashes / Hugging Face must see the new manifest
         job.log("Releases repo updated.")
 
+    renames = list(APP.get_state().get("pending_rename") or [])
+    if renames:
+        job.log("")
+        job.log(f"Renaming {len(renames)} file(s) in the releases repo...")
+        if APP.dry:
+            for r in renames:
+                job.log(
+                    f"[dry-run] would rename {r['category']}/{r['old']} -> {r['new']}"
+                )
+        else:
+            apply_manifest_renames(job, renames)
+            APP.set_state({**APP.get_state(), "pending_rename": []})
+            run_pipeline = True  # the manifest changed
+        job.log("Releases repo updated.")
+
     if run_pipeline:
         job.log("")
         job_pipeline(job, {})
@@ -2062,10 +2101,13 @@ def api_state(_q):
                     }
                 )
         tag_opts[cid] = opts
-    _, branch, _ = git_out("rev-parse", "--abbrev-ref", "HEAD")
-    _, status, _ = git_out(
-        "status", "--porcelain=v1", "--", "assets/data", "assets/previews"
-    )
+    with ThreadPoolExecutor(2) as ex:
+        fb = ex.submit(git_out, "rev-parse", "--abbrev-ref", "HEAD")
+        fs = ex.submit(
+            git_out, "status", "--porcelain=v1", "--", "assets/data", "assets/previews"
+        )
+        _, branch, _ = fb.result()
+        _, status, _ = fs.result()
     return {
         "categories": cats,
         "authors": authors,
@@ -2074,6 +2116,7 @@ def api_state(_q):
         "branch": branch,
         "changes": [l for l in status.splitlines() if l.strip()],
         "pendingRemove": APP.get_state().get("pending_remove") or [],
+        "pendingRename": APP.get_state().get("pending_rename") or [],
         "dry": APP.dry,
         "roundtrip": APP.dump(json.loads(text)) == text,
         "releasesOk": (APP.releases / "manifest.json").exists(),
@@ -2152,6 +2195,309 @@ def api_save_json(p):
                     r["name"] = new_name
         APP.save(data)
     return {"ok": True}
+
+
+def rename_stem(stem, old_base, new_base):
+    """'Naga Siren Red' + (Naga Siren -> Nagas) = 'Nagas Red'; None when the stem is not built from the mod name"""
+    low, ob = stem.lower(), old_base.lower()
+    if low == ob:
+        return new_base
+    if low.startswith(ob + " "):
+        return new_base + stem[len(ob) :]
+    return None
+
+
+def plan_rename(data, cat, name, new_name, rename_files=True):
+    found = find_mod(data, cat, name)
+    if not found:
+        raise ValueError("mod not found")
+    entry = found[1][found[2]]
+    new_name = " ".join(str(new_name or "").split())
+    if not new_name:
+        raise ValueError("enter a name")
+    if new_name == name:
+        raise ValueError("this is already the name")
+    content = (data.get("modsData") or {}).get(cat)
+    for _g, lst in category_lists(content):
+        for m in lst:
+            if (
+                m is not entry
+                and isinstance(m, dict)
+                and str(m.get("name", "")).strip().lower() == new_name.lower()
+            ):
+                raise ValueError("another mod already has this name")
+    changes = [{"kind": "name", "from": name, "to": new_name}]
+    kept, fmap, pmap = [], {}, {}
+    old_base, new_base = mods_base(name), mods_base(new_name)
+    if rename_files and old_base != new_base:
+        locked = (
+            {fkey(z) for z in terrain_map().values()} if cat == "terrains" else set()
+        )
+        for _t, v in file_refs(entry):
+            if v in fmap:
+                continue
+            if not simple_name(v):
+                kept.append(f"{v} (URL or nested path)")
+            elif fkey(v) in locked:
+                kept.append(f"{v} (used by 'Update terrains')")
+            else:
+                p = Path(v)
+                ns = rename_stem(p.stem, old_base, new_base)
+                if ns is None:
+                    kept.append(f"{v} (custom name)")
+                else:
+                    fmap[v] = ns + p.suffix
+        for _t, v in preview_refs(entry):
+            if v in pmap or not simple_name(v):
+                continue
+            p = Path(v)
+            ns = rename_stem(p.stem, old_base, new_base)
+            if ns is None:
+                kept.append(f"{v} (custom name)")
+            else:
+                pmap[v] = ns + p.suffix
+        used, own = category_used_files(content), {fkey(v) for v in fmap}
+        if len({fkey(x) for x in fmap.values()}) != len(fmap):
+            raise ValueError("two files would get the same name")
+        idx = APP.manifest_index()
+        for new in fmap.values():
+            k = fkey(new)
+            if k in own:
+                continue
+            if k in used:
+                raise ValueError(f"file name is already taken: {new}")
+            if idx.get(f"{cat}/{new}".lower()) or idx.get(
+                f"{cat}/{asset_name(new)}".lower()
+            ):
+                raise ValueError(f"'{new}' already exists in the releases repo")
+        used_p = category_used_previews(content)
+        own_p = {Path(v).stem.lower() for v in pmap}
+        for old, new in pmap.items():
+            st = Path(new).stem.lower()
+            if st in own_p:
+                continue
+            if st in used_p or (APP.previews / cat / new).exists():
+                raise ValueError(
+                    f"the preview name '{Path(new).stem}' is already used by another mod"
+                )
+        changes += [{"kind": "zip", "from": o, "to": n} for o, n in fmap.items()]
+        changes += [{"kind": "preview", "from": o, "to": n} for o, n in pmap.items()]
+    elif rename_files and old_base == new_base:
+        kept.append("file names (they do not change: same base name)")
+    packs = 0
+    for _c2, content2 in (data.get("modsData") or {}).items():
+        for _g2, l2 in category_lists(content2):
+            for m in l2:
+                if isinstance(m, dict) and m.get("type") == "pack":
+                    for mem in m.get("mods") or []:
+                        if (
+                            mem if isinstance(mem, str) else (mem or {}).get("name")
+                        ) == name:
+                            packs += 1
+    return {
+        "entry": entry,
+        "new": new_name,
+        "fmap": fmap,
+        "pmap": pmap,
+        "changes": changes,
+        "kept": kept,
+        "packs": packs,
+    }
+
+
+def api_rename(p):
+    """rename a mod: name in mods.json, the zip names, the preview names (files on disk are renamed too).
+    Renaming the zips inside the releases repo is queued and done on Publish."""
+    cat, name = p["category"], p["name"]
+    with APP.lock:
+        data, _ = APP.load()
+        pl = plan_rename(
+            data, cat, name, p.get("newName", ""), p.get("renameFiles", True)
+        )
+        out = {
+            "ok": True,
+            "name": pl["new"],
+            "changes": pl["changes"],
+            "kept": pl["kept"],
+            "packs": pl["packs"],
+            "queued": 0,
+        }
+        if p.get("dryRun"):
+            return out
+        entry, fmap, pmap, new = pl["entry"], pl["fmap"], pl["pmap"], pl["new"]
+        moved = []
+        try:
+            for old, nw in pmap.items():
+                src = APP.previews / cat / old
+                if src.is_file():
+                    dst = APP.previews / cat / nw
+                    os.replace(src, dst)
+                    moved.append((dst, src))
+            for target, v in file_refs(entry):
+                if v in fmap:
+                    path_set(entry, target, fmap[v])
+            for target, v in preview_refs(entry):
+                if v in pmap:
+                    path_set(entry, target, pmap[v])
+            entry["name"] = new
+
+            def walk(o):
+                if isinstance(o, dict):
+                    if (
+                        o is not entry
+                        and o.get("name") == name
+                        and o.get("category") == cat
+                    ):
+                        o["name"] = new
+                    if o.get("type") == "pack":
+                        mods = o.get("mods")
+                        if isinstance(mods, list):
+                            for i, mem in enumerate(mods):
+                                if mem == name:
+                                    mods[i] = new
+                                elif isinstance(mem, dict) and mem.get("name") == name:
+                                    mem["name"] = new
+                    for v in o.values():
+                        walk(v)
+                elif isinstance(o, list):
+                    for v in o:
+                        walk(v)
+
+            walk(data)
+            APP.save(data)
+        except Exception:
+            for dst, src in reversed(moved):
+                try:
+                    os.replace(dst, src)
+                except OSError:
+                    pass
+            raise
+        if fmap:
+            idx = APP.manifest_index()
+            st = APP.get_state()
+            pend = [dict(r) for r in (st.get("pending_rename") or [])]
+            for old, nw in fmap.items():
+                e = idx.get(f"{cat}/{old}".lower()) or idx.get(
+                    f"{cat}/{asset_name(old)}".lower()
+                )
+                if not e:
+                    continue  # never uploaded: nothing to rename in releases
+                prev = next(
+                    (
+                        r
+                        for r in pend
+                        if r["category"] == e["category"]
+                        and r["new"].lower() == old.lower()
+                    ),
+                    None,
+                )
+                if prev:
+                    prev["new"] = nw
+                    if prev["new"] == prev["old"]:
+                        pend.remove(prev)
+                elif e["name"] != nw:
+                    pend.append(
+                        {"category": e["category"], "old": e["name"], "new": nw}
+                    )
+                out["queued"] += 1
+            APP.set_state({**st, "pending_rename": pend})
+    return out
+
+
+def rename_manifest_entries(text, ops):
+    """rename manifest 'name' values inside the TEXT (file is not reformatted). An entry without an 'asset' gets one,
+    so the GitHub asset keeps its name. Verified by parsing: nothing else may change. -> (new_text, applied, failed)"""
+    expected = json.loads(text)
+    files = expected.get("files", [])
+    new_text, applied, failed = text, [], []
+    for r in ops:
+        ent = next(
+            (
+                e
+                for e in files
+                if e.get("category") == r["category"] and e.get("name") == r["old"]
+            ),
+            None,
+        )
+        if ent is None:
+            failed.append((r, "not in the manifest"))
+            continue
+        if any(
+            e is not ent
+            and e.get("category") == r["category"]
+            and str(e.get("name", "")).lower() == r["new"].lower()
+            for e in files
+        ):
+            failed.append((r, "the new name already exists in the manifest"))
+            continue
+        add_asset = not ent.get("asset")
+        done = False
+        for ea in (False, True):
+            rx = re.compile(
+                r'("name"\s*:\s*)' + re.escape(json.dumps(r["old"], ensure_ascii=ea))
+            )
+            if len(rx.findall(new_text)) == 1:
+                new_text = rx.sub(
+                    lambda m, n=r["new"], e=ea, a=asset_name(r["old"]): (
+                        m.group(1)
+                        + json.dumps(n, ensure_ascii=e)
+                        + (
+                            ', "asset": ' + json.dumps(a, ensure_ascii=e)
+                            if add_asset
+                            else ""
+                        )
+                    ),
+                    new_text,
+                    count=1,
+                )
+                done = True
+                break
+        if not done:
+            failed.append((r, "the name occurs more than once in the manifest text"))
+            continue
+        ent["name"] = r["new"]
+        if add_asset:
+            ent["asset"] = asset_name(r["old"])
+        applied.append(r)
+    if json.loads(new_text) != expected:
+        raise RuntimeError(
+            "renaming would change something else in manifest.json; nothing written"
+        )
+    return new_text, applied, failed
+
+
+def apply_manifest_renames(job, ops):
+    rel = APP.releases
+    mf = rel / "manifest.json"
+    run_cmd(job, ["git", "-C", rel, "pull", "--ff-only"])
+    with open(mf, encoding="utf-8", newline="") as fh:
+        text = fh.read()
+    new_text, applied, failed = rename_manifest_entries(text, ops)
+    for r, why in failed:
+        job.log(f"  could not rename {r['category']}/{r['old']}: {why}")
+    if not applied:
+        return
+    tmp = mf.with_name("manifest.json.tmp")
+    with open(tmp, "w", encoding="utf-8", newline="") as fh:
+        fh.write(new_text)
+    os.replace(tmp, mf)
+    for r in applied:
+        job.log(f"  {r['category']}: {r['old']}  ->  {r['new']}")
+    run_cmd(job, ["git", "-C", rel, "add", "manifest.json"])
+    rc, _, _ = git_out("diff", "--cached", "--quiet", cwd=rel)
+    if rc != 0:
+        run_cmd(
+            job,
+            [
+                "git",
+                "-C",
+                rel,
+                "commit",
+                "-m",
+                f"chore: rename {len(applied)} mod file(s) via admin",
+            ],
+        )
+        run_cmd(job, ["git", "-C", rel, "push"])
 
 
 def api_replace_preview(p):
@@ -2256,6 +2602,7 @@ POST_ROUTES = {
     "/api/bundle/inspect": api_bundle_inspect,
     "/api/mod/replace-preview": api_replace_preview,
     "/api/mod/delete": api_delete,
+    "/api/mod/rename": api_rename,
     "/api/unqueue": api_unqueue,
     "/api/undo": api_undo,
 }
@@ -2270,6 +2617,36 @@ JOB_ROUTES = {
     "/api/pipeline": job_pipeline,
     "/api/publish": job_publish,
 }
+
+
+def thumb_or_original(f, w):
+    """-> (bytes, content-type); a cached webp of at most w px wide when Pillow is there, else the file itself"""
+    ctype = IMG_TYPES[f.suffix.lower()]
+    if 64 <= w <= 1600 and f.suffix.lower() != ".gif" and _has_pillow():
+        try:
+            import hashlib
+
+            st = f.stat()
+            key = hashlib.sha1(
+                f"{f}|{st.st_mtime_ns}|{st.st_size}|{w}".encode()
+            ).hexdigest()
+            tp = APP.work / "thumbs" / (key + ".webp")
+            if not tp.exists():
+                from PIL import Image
+
+                tp.parent.mkdir(parents=True, exist_ok=True)
+                with Image.open(f) as im:
+                    if getattr(im, "n_frames", 1) > 1 or im.width <= w:
+                        return f.read_bytes(), ctype
+                    im.thumbnail((w, 100000))
+                    im = im.convert("RGBA" if "A" in im.getbands() else "RGB")
+                    tmp = tp.with_name(f"{key}.{threading.get_ident()}.tmp")
+                    im.save(tmp, "WEBP", quality=80)
+                os.replace(tmp, tp)
+            return tp.read_bytes(), "image/webp"
+        except Exception:  # noqa: BLE001
+            pass
+    return f.read_bytes(), ctype
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -2324,11 +2701,9 @@ class Handler(BaseHTTPRequestHandler):
                     or not f.is_file()
                 ):
                     raise FileNotFoundError
+                body, ctype = thumb_or_original(f, int((q.get("w") or ["0"])[0] or 0))
                 return self._send(
-                    200,
-                    f.read_bytes(),
-                    IMG_TYPES[f.suffix.lower()],
-                    {"Cache-Control": "private, max-age=3600"},
+                    200, body, ctype, {"Cache-Control": "private, max-age=3600"}
                 )
             except Exception:  # noqa: BLE001
                 return self._send(404, {"error": "not found"})
@@ -2550,6 +2925,11 @@ dialog a{color:var(--primary)}
  .rows{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ====================================================================
+   Material 3 Expressive layer: more colour, bigger and bouncier shapes,
+   spring motion, shape morphing, bolder type. Overrides the base above.
+   ==================================================================== */
 :root{
 --tertiary:#efb8c8;--tertiary-container:#633b48;--on-tertiary-container:#ffd8e4;
 --spring:cubic-bezier(.34,1.45,.64,1);--fade:cubic-bezier(.2,0,0,1);
@@ -2755,6 +3135,51 @@ dialog::backdrop{backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 /* no icon font -> never show ligature names as text */
 html:not(.icons) .sect h3 .ms,html:not(.icons) .sect>summary>.ms,html:not(.icons) #drop .ms,html:not(.icons) .logo .ms{display:none}
+
+/* perf: no blur over the scrolling grid, no radius animation on clipped images, no retained animation layers */
+header{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--surface) 95%,transparent)}
+dialog::backdrop,#drop{-webkit-backdrop-filter:none;backdrop-filter:none}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.mcard .media,.mcard:hover .media,.mcard.sel .media{transition:none;border-radius:calc(var(--r-lg) - 8px)}
+.mcard:hover .media img{transform:none}
+.mcard:hover{box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.anim .mcard{animation-fill-mode:backwards}
+.hrow{display:flex;align-items:flex-start;gap:10px}.hrow h2{flex:1;min-width:0;margin:0 0 8px;overflow-wrap:anywhere}
+
+/* v2: solid surfaces only (no blur, no translucency), cheaper hover, layout fix */
+:root{--scrim:#0b090e}
+@media(prefers-color-scheme:light){:root{--scrim:#cfc8d6}}
+header{background:var(--surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+.toolbar{background:var(--surface)}
+button:hover,.btn:hover{background:var(--sc-high)}
+.danger{box-shadow:inset 0 0 0 1px var(--error)}
+.danger:hover{background:var(--sc-high)}
+.badge{background:var(--tertiary-container);color:var(--on-tertiary-container);-webkit-backdrop-filter:none;backdrop-filter:none}
+#panelBar button{background:var(--sc-highest);color:var(--on-surface);-webkit-backdrop-filter:none;backdrop-filter:none}
+#panelBar button:hover{background:var(--primary-container);color:var(--on-primary-container)}
+.fchip .n{background:var(--sc-highest)}
+.fchip.on .n{background:var(--primary-container);color:var(--on-primary-container)}
+input[type=file]:hover{background:var(--sc-high)}
+dialog::backdrop{background:var(--scrim);-webkit-backdrop-filter:none;backdrop-filter:none}
+dialog[open]::backdrop{animation:none}
+#drop{background:var(--scrim);-webkit-backdrop-filter:none;backdrop-filter:none}
+.skel .media,.skel .t,.skel .s{background:var(--sc-high);animation:none}
+/* layout: a long chip row must never widen the page (it pushed Add mod / Bulk upload off screen) */
+#shell{grid-template-columns:minmax(0,1fr)}
+#shell.has-panel{grid-template-columns:minmax(0,1fr) minmax(400px,540px)}
+#browse{min-width:0}
+.toolbar{min-width:0}.toolbar>*{min-width:0}
+.chipbar{width:100%;max-width:100%;min-width:0;overscroll-behavior-x:contain}
+#tAdd,#tBulk{flex:none}
+/* perf: cards only move, nothing repaints a clipped radius on hover; no entrance animation past the first screen */
+.mcard{transition:transform .2s ease-out,background .15s,box-shadow .15s}
+.mcard:hover{border-radius:var(--r-lg);transform:translateY(-3px);background:var(--sc);box-shadow:0 4px 10px rgba(0,0,0,.22)}
+.mcard:active{border-radius:var(--r-lg);transform:none}
+.mcard.sel{border-radius:var(--r-lg)}
+.anim .mcard:nth-child(n+19){animation:none}
+.rows .mcard:hover{transform:none}
+.group>button,.fchip,.pchip,#changes{transition:background .15s,transform .2s ease-out}
+.logo,.logo:hover{transition:none}
 </style></head><body>
 <header>
   <div class="brand"><div class="logo" aria-hidden="true"><span class="ms">extension</span></div><h1>D2PFX<small>admin</small></h1></div>
@@ -2800,7 +3225,7 @@ html:not(.icons) .sect h3 .ms,html:not(.icons) .sect>summary>.ms,html:not(.icons
 <div id="drop"><div><span class="ms">upload_file</span>Drop zip files to add mods<small>PreMod packages and plain zips both work</small></div></div>
 <div id="snacks" role="status" aria-live="polite"></div>
 <script>
-const TOKEN="__TOKEN__";let S={mods:[],categories:[]},SEL=null,BUST=Date.now(),VIEW='grid',ANIM=true,LOADED=false;
+const TOKEN="__TOKEN__";let S={mods:[],categories:[]},SEL=null,BUST=Date.now(),VIEW='grid',ANIM=true,LOADED=false,LASTSIG='';
 try{VIEW=localStorage.getItem('d2pfx_admin_view')==='rows'?'rows':'grid'}catch(e){}
 const $=s=>document.querySelector(s);
 document.fonts.load('20px "Material Symbols Rounded"').then(f=>{if(f.length)document.documentElement.classList.add('icons')},()=>{});
@@ -2808,6 +3233,7 @@ document.fonts.load('20px "Material Symbols Rounded"').then(f=>{if(f.length)docu
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ic=n=>`<span class="ms">${n}</span>`;
 const pv=(c,n)=>`/preview?cat=${encodeURIComponent(c)}&name=${encodeURIComponent(n)}&t=${TOKEN}&v=${BUST}`;
+const pvT=(c,n)=>pv(c,n)+'&w=480';
 async function api(path,body){const o={headers:{'X-Admin-Token':TOKEN}};if(body!==undefined){o.method='POST';o.headers['Content-Type']='application/json';o.body=JSON.stringify(body)}
  const r=await fetch(path,o);const j=await r.json().catch(()=>({error:'bad response'}));if(!r.ok)throw new Error(j.error||r.statusText);return j}
 async function upload(file){if(file._uid)return file._uid;const r=await fetch('/api/upload?name='+encodeURIComponent(file.name),{method:'POST',headers:{'X-Admin-Token':TOKEN},body:file});const j=await r.json();if(!r.ok)throw new Error(j.error);file._uid=j.id;return j.id}
@@ -2815,11 +3241,15 @@ function toast(m,ms=5000){const t=document.createElement('div');t.className='sna
 function hideLog(){$('#log').style.display='none'}
 async function runJob(p,title){$('#log').style.display='block';$('#log').className='busy';$('#logTitle').textContent=title;const pre=$('#logPre');pre.textContent='';
  let id;try{id=(await p).job}catch(e){pre.textContent='ERROR: '+e.message;$('#log').className='fail';return false}
- let from=0;for(;;){const j=await api('/api/job?id='+id+'&from='+from);if(j.lines.length){pre.textContent+=j.lines.join('\n')+'\n';pre.scrollTop=pre.scrollHeight}from=j.next;
+ let from=0;for(;;){const j=await api('/api/job?id='+id+'&from='+from);if(j.lines.length){pre.append(j.lines.join('\n')+'\n');pre.scrollTop=pre.scrollHeight}from=j.next;
   if(j.status!=='running'){$('#logTitle').textContent=title+(j.status==='ok'?' — done':' — FAILED');$('#log').className=j.status==='ok'?'ok':'fail';BUST=Date.now();await refresh();return j.status==='ok'}await new Promise(r=>setTimeout(r,700))}}
-async function refresh(){S=await api('/api/state');$('#dlAuthors').innerHTML=(S.authors||[]).map(a=>`<option value="${esc(a.name)}">`).join('');$('#branch').innerHTML=ic('call_split')+esc(S.branch);$('#dry').hidden=!S.dry;
+const cmpAZ=(a,b)=>String(a).localeCompare(String(b),undefined,{numeric:true,sensitivity:'base'});
+async function refresh(){S=await api('/api/state');
+ S.authors=(S.authors||[]).slice().sort((a,b)=>cmpAZ(a.name,b.name));S.categories=(S.categories||[]).slice().sort((a,b)=>cmpAZ(a.id,b.id));
+ S.categories.forEach(c=>{if(c.groups)c.groups=c.groups.slice().sort((a,b)=>cmpAZ(a.name,b.name))});
+ for(const k in (S.tagOptions||{}))S.tagOptions[k]=S.tagOptions[k].slice().sort((a,b)=>cmpAZ(a.label||a.key,b.label||b.key));$('#dlAuthors').innerHTML=(S.authors||[]).map(a=>`<option value="${esc(a.name)}">`).join('');$('#branch').innerHTML=ic('call_split')+esc(S.branch);$('#dry').hidden=!S.dry;
  $('#changes').innerHTML=ic(S.changes.length?'edit_note':'check')+(S.changes.length?S.changes.length+' local change(s)':'no local changes');$('#changes').className='chip'+(S.changes.length?' warn':'');
- $('#pending').hidden=!S.pendingRemove.length;$('#pending').textContent=S.pendingRemove.length+' file(s) to remove from releases on Publish';
+ {const k=S.pendingRemove.length+(S.pendingRename||[]).length;$('#pending').hidden=!k;$('#pending').textContent=k+' release file change(s) on Publish'}
  $('#bUndo').disabled=!S.undo;{const n=S.changes.length;$('#pubN').hidden=!n;$('#pubN').textContent=n}const sel=$('#cat'),cur=sel.value;sel.innerHTML='<option value="">All categories</option>'+S.categories.map(c=>`<option>${esc(c.id)}</option>`).join('');sel.value=cur;LOADED=true;drawChips();renderList();
  if(!S.releasesOk)toast('Releases repo clone not found: uploads will fail. Use --releases-dir.')}
 
@@ -2827,15 +3257,18 @@ async function refresh(){S=await api('/api/state');$('#dlAuthors').innerHTML=(S.
 function markSel(){document.querySelectorAll('.mcard').forEach(e=>e.classList.toggle('sel',!!SEL&&e.dataset.c===SEL.c&&e.dataset.n===SEL.n))}
 function renderList(){if(!LOADED)return;const q=$('#q').value.toLowerCase(),c=$('#cat').value;
  const items=S.mods.filter(m=>(!c||m.category===c)&&(!q||(m.name||'').toLowerCase().includes(q)||(m.file||'').toLowerCase().includes(q)));
- const L=$('#list');L.className=(VIEW==='rows'?'rows':'grid')+(ANIM?' anim':'');ANIM=false;
+ const L=$('#list');
  $('#count').textContent=items.length===S.mods.length?items.length+' mods':items.length+' of '+S.mods.length;
- L.innerHTML=items.map((m,i)=>{const media=m.preview?`<img loading="lazy" decoding="async" alt="" src="${pv(m.category,m.preview)}" onerror="this.parentNode.classList.add('nopv');this.remove()">`:'';
+ const sig=VIEW+'|'+BUST+'|'+items.map(m=>[m.category,m.name,m.preview,m.styles,m.group].join('¦')).join('§');
+ if(sig===LASTSIG&&!ANIM){markSel();return}LASTSIG=sig;L.className=(VIEW==='rows'?'rows':'grid')+(ANIM?' anim':'');ANIM=false;
+ L.innerHTML=items.map((m,i)=>{const media=m.preview?`<img loading="lazy" decoding="async" alt="" src="${pvT(m.category,m.preview)}" onerror="this.parentNode.classList.add('nopv');this.remove()">`:'';
   return `<article class="mcard" style="--i:${Math.min(i,14)}" tabindex="0" role="button" aria-label="${esc(m.name)}" data-c="${esc(m.category)}" data-n="${esc(m.name)}"><div class="media${m.preview?'':' nopv'}">${media}${m.styles>1?`<span class="badge">${m.styles} styles</span>`:''}</div><div class="body"><div class="t" title="${esc(m.name)}">${esc(m.name)}</div><div class="s">${esc(m.category)}${m.group?' / '+esc(m.group):''}</div></div></article>`}).join('')
   ||`<div class="empty">${ic('search_off')}<div>Nothing found. Try another name or category.</div></div>`;
  L.querySelectorAll('.mcard').forEach(e=>{const go=()=>openMod(e.dataset.c,e.dataset.n);e.onclick=go;e.onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go()}}});markSel()}
 function setView(v){VIEW=v;try{localStorage.setItem('d2pfx_admin_view',v)}catch(e){}$('#vGrid').setAttribute('aria-pressed',v==='grid');$('#vRows').setAttribute('aria-pressed',v==='rows');renderList()}
 $('#vGrid').onclick=()=>setView('grid');$('#vRows').onclick=()=>setView('rows');setView(VIEW);
-$('#q').oninput=renderList;$('#cat').onchange=renderList;
+{let t;$('#q').oninput=()=>{clearTimeout(t);t=setTimeout(renderList,120)}}
+$('#catChips').addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){e.currentTarget.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});$('#cat').onchange=renderList;
 
 /* side panel */
 function showPanel(t){$('#panel').hidden=false;$('#shell').classList.add('has-panel');$('#edit').hidden=t!=='edit';$('#add').hidden=t!=='add';$('#bulk').hidden=t!=='bulk';$('#panel').scrollTop=0;if(innerWidth<=900)document.body.classList.add('noscroll')}
@@ -2849,9 +3282,9 @@ async function openMod(c,n){SEL={c,n};markSel();showPanel('edit');const box=$('#
  let d;try{d=await api('/api/mod?category='+encodeURIComponent(c)+'&name='+encodeURIComponent(n))}catch(e){box.innerHTML='<p class="bad" style="padding:20px">'+esc(e.message)+'</p>';return}
  const hero=d.previews.find(f=>f.exists);const ns=(d.entry.styles||[]).length;
  const files=d.files.map(f=>`<div class="ref"><div class="grow"><b>${esc(f.target)}</b><small>${esc(f.value)} ${f.inManifest?'<span class="ok">· in releases</span>':'<span class="bad">· not in manifest</span>'}</small></div>${f.editable?`<label class="btn tonal sm" style="margin:0">${ic('upload_file')}Replace<input type="file" accept=".zip" data-t="${esc(f.target)}" class="rf" hidden></label>`:'<span class="muted">URL / nested path</span>'}</div>`).join('')||'<p class="muted">No files.</p>';
- const prevs=d.previews.map(f=>`<div class="ref">${f.exists?`<img class="thumb" loading="lazy" src="${pv(c,f.value)}" alt="">`:`<div class="thumb">${ic('hide_image')}</div>`}<div class="grow"><b>${esc(f.target)}</b><small>${esc(f.value)} ${f.exists?'':'<span class="bad">· file missing</span>'}</small></div><label class="btn tonal sm" style="margin:0">${ic('image')}Replace<input type="file" accept="image/*" data-t="${esc(f.target)}" class="rp" hidden></label></div>`).join('')||'<p class="muted">No previews.</p>';
+ const prevs=d.previews.map(f=>`<div class="ref">${f.exists?`<img class="thumb" loading="lazy" src="${pvT(c,f.value)}" alt="">`:`<div class="thumb">${ic('hide_image')}</div>`}<div class="grow"><b>${esc(f.target)}</b><small>${esc(f.value)} ${f.exists?'':'<span class="bad">· file missing</span>'}</small></div><label class="btn tonal sm" style="margin:0">${ic('image')}Replace<input type="file" accept="image/*" data-t="${esc(f.target)}" class="rp" hidden></label></div>`).join('')||'<p class="muted">No previews.</p>';
  box.innerHTML=`<div class="hero">${hero?`<img src="${pv(c,hero.value)}" alt="">`:`<div class="ph">${ic('hide_image')}</div>`}</div>
- <div class="head"><h2>${esc(n)}</h2><div class="chips"><span class="chip">${esc(c)}</span>${d.group?`<span class="chip">${esc(d.group)}</span>`:''}${ns>1?`<span class="chip">${ns} styles</span>`:''}</div></div>
+ <div class="head"><div class="hrow"><h2>${esc(n)}</h2><button class="icon-btn tonal fit" id="bRename" aria-label="Rename mod" title="Rename mod (name, zip and preview)">${ic('edit')}</button></div><div class="chips"><span class="chip">${esc(c)}</span>${d.group?`<span class="chip">${esc(d.group)}</span>`:''}${ns>1?`<span class="chip">${ns} styles</span>`:''}</div></div>
  <section class="sect"><h3>${ic('image')}Previews</h3>${prevs}</section>
  <section class="sect"><h3>${ic('folder_zip')}Files (zip)</h3>${files}<label class="chk"><input type="checkbox" id="mark" checked><span>After replacing a file, mark as updated (meta.date and “recently added”, so Discord says “Updated”)</span></label></section>
  <section class="sect"><h3>${ic('person')}Authors and tags</h3><label>Authors</label><div id="eAuth"></div><label>Tags</label><div id="eTags"></div>
@@ -2869,6 +3302,7 @@ async function openMod(c,n){SEL={c,n};markSel();showPanel('edit');const box=$('#
  document.querySelectorAll('.rf').forEach(i=>i.onchange=async()=>{const f=i.files[0];if(!f)return;if(!await ask('Replace file?',i.dataset.t+' will be replaced with '+f.name+'.','Replace'))return;
   await runJob((async()=>{const id=await upload(f);return api('/api/mod/replace-file',{category:c,name:n,target:i.dataset.t,uploadId:id,markUpdated:$('#mark').checked})})(),'Replace file');openMod(c,n)});
  document.querySelectorAll('.rp').forEach(i=>i.onchange=async()=>{const f=i.files[0];if(!f)return;try{const id=await upload(f);await api('/api/mod/replace-preview',{category:c,name:n,target:i.dataset.t,uploadId:id});BUST=Date.now();await refresh();openMod(c,n);toast('Preview replaced')}catch(e){toast(e.message)}});
+ $('#bRename').onclick=()=>renameDialog(c,n);
  const EA=authorPicker($('#eAuth'),(d.entry.links||[]).filter(l=>l&&l.type==='author').map(l=>l.url)),ET=tagPicker($('#eTags'),c,d.entry.tags||{});
  $('#eMetaSave').onclick=async()=>{const au=EA.get();try{const r=await api('/api/mod/set-meta',{category:c,name:n,authors:au.authors,newAuthors:au.newAuthors,tags:ET.get()});await refresh();openMod(c,n);toast('Saved locally'+(r.added&&r.added.length?'\nAdded to constants.json: '+r.added.join(', '):'')+(r.warn?'\n'+r.warn:''))}catch(x){toast(x.message)}};
  const sRows=$('#sRows'),sCfg={styled:()=>true};styleRowEl(sRows,sCfg);$('#sMore').onclick=()=>styleRowEl(sRows,sCfg);
@@ -3065,6 +3499,24 @@ function renderAdd(){const cats=S.categories;$('#add').innerHTML=`<div class="ad
    return api('/api/mod/add',body)})(),'Add mod "'+name+'"');
   $('#aGo').disabled=false;if(ok)renderAdd()}}
 
+
+/* rename: name + zip + preview in one go (the plan comes from the server, nothing is changed until Rename) */
+function renameDialog(c,n){const d=$('#dlg');
+ d.innerHTML=`<h2>Rename mod</h2><label style="margin-top:0">New name</label><input type="text" id="rnName" value="${esc(n)}" autocomplete="off" spellcheck="false">
+ <div class="note" id="rnPlan" style="margin-top:14px"><span class="muted">Type a new name…</span></div>
+ <label class="chk"><input type="checkbox" id="rnFiles" checked><span>Rename the zip and preview files too</span></label>
+ <div class="dactions"><button class="fit" onclick="dlg.close()">Cancel</button><button class="filled fit" id="rnGo" disabled>${ic('edit')}Rename</button></div>`;
+ d.showModal();const inp=$('#rnName'),go=$('#rnGo'),box=$('#rnPlan');inp.select();let seq=0,tm;
+ const plan=async()=>{const my=++seq,v=inp.value.trim();if(!v||v===n){go.disabled=true;box.innerHTML='<span class="muted">Type a new name…</span>';return}
+  let r;try{r=await api('/api/mod/rename',{category:c,name:n,newName:v,renameFiles:$('#rnFiles').checked,dryRun:true})}catch(e){if(my===seq){go.disabled=true;box.innerHTML=`<span class="bad">${esc(e.message)}</span>`}return}
+  if(my!==seq)return;go.disabled=false;const lab={name:'Name',zip:'Zip',preview:'Preview'};
+  box.innerHTML='<span>'+r.changes.map(x=>`<b>${lab[x.kind]}</b> ${esc(x.from)} → ${esc(x.to)}`).join('<br>')+(r.kept.length?`<br><span class="muted">Kept as is: ${r.kept.map(esc).join(', ')}</span>`:'')+(r.packs?`<br><span class="muted">Also updated in ${r.packs} pack(s)</span>`:'')+'</span>'};
+ inp.oninput=()=>{clearTimeout(tm);tm=setTimeout(plan,200)};$('#rnFiles').onchange=plan;
+ inp.onkeydown=e=>{if(e.key==='Enter'&&!go.disabled){e.preventDefault();go.click()}};
+ go.onclick=async()=>{const v=inp.value.trim();go.disabled=true;try{const r=await api('/api/mod/rename',{category:c,name:n,newName:v,renameFiles:$('#rnFiles').checked});
+   d.close();BUST=Date.now();await refresh();SEL={c,n:r.name};markSel();openMod(c,r.name);
+   toast('Renamed to “'+r.name+'”'+(r.queued?'\n'+r.queued+' file(s) will be renamed in releases on Publish':'')+'\nLocal until you press Publish.')}catch(e){go.disabled=false;toast(e.message)}}}
+/* Material dialogs instead of confirm() */
 function ask(title,text,ok,danger){return new Promise(res=>{const d=$('#dlgC');
  d.innerHTML=`<h2>${esc(title)}</h2><p>${esc(text)}</p><div class="dactions"><button class="fit" data-v="">Cancel</button><button class="filled fit${danger?' dng':''}" data-v="1" autofocus>${esc(ok||'OK')}</button></div>`;
  d.returnValue='';d.onclose=()=>res(d.returnValue==='1');d.querySelectorAll('button').forEach(b=>b.onclick=()=>d.close(b.dataset.v));d.showModal()})}
@@ -3104,6 +3556,7 @@ $('#bValidate').onclick=()=>runJob(api('/api/validate',{}),'Validate');
 $('#bUndo').onclick=async()=>{if(!await ask('Undo last change?','Restores the previous version of mods.json. Previews and release files are not reverted.','Undo'))return;try{await api('/api/undo',{});await refresh();SEL&&openMod(SEL.c,SEL.n)}catch(e){toast(e.message)}};
 $('#bPublish').onclick=()=>{const d=$('#dlg');d.innerHTML=`<h2>Publish</h2><div class="note"><span><b>Local changes</b><br>${S.changes.map(esc).join('<br>')||'none'}</span></div>
  ${S.pendingRemove.length?`<div class="note"><span><b>Will be removed from releases after the push</b><br>${S.pendingRemove.map(k=>esc(k)+' <a href="#" data-k="'+esc(k)+'" class="uq">cancel</a>').join('<br>')}</span></div>`:''}
+ ${(S.pendingRename||[]).length?`<div class="note"><span><b>Will be renamed in releases after the push</b><br>${S.pendingRename.map(r=>esc(r.old)+' → '+esc(r.new)).join('<br>')}</span></div>`:''}
  <label>Commit message</label><input type="text" id="pMsg" value="chore: update mods via admin">
  <label class="chk"><input type="checkbox" id="pPipe"><span>Also run the Pipeline manually (not needed when mods.json changed, the push starts it)</span></label>
  <div class="row" style="margin-top:20px;justify-content:flex-end"><button class="fit" onclick="dlg.close()">Cancel</button><button class="filled fit" id="pGo">${ic('cloud_upload')}Publish</button></div>`;d.showModal();
