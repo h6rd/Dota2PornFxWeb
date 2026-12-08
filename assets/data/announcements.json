@@ -65,5 +65,13 @@
     "time": 1795044692,
     "type": "update",
     "text": "Update Dota Terrains."
+  },
+  {
+    "time": "",
+    "type": "info",
+    "text": "New Banner Editor: make your own team banners.",
+    "urls": [
+      "tool:banners"
+    ]
   }
 ]

@@ -81,7 +81,7 @@ const DATA_SOURCES = (() => {
     const { github, hf, local } = SOURCE_URLS;
 
     if (matches(['d2pfx.onrender.com', 'd2pfx.netlify.app', 'd2pfx.vercel.app'])) return [hf, github, local];
-    if (matches(['127.0.0.1'])) return [local, hf, github];
+    if (matches(['127.0.0.1', 'localhost'])) return [local, hf, github];
     if (matches(['gitlab.io'])) return [github, hf];
     return [github, hf];
 })();
@@ -92,7 +92,7 @@ const FILE_SOURCES = (() => {
     const { github, hf, local } = SOURCE_URLS;
 
     if (matches(['d2pfx.onrender.com', 'd2pfx.netlify.app', 'd2pfx.vercel.app'])) return [RELEASES, hf, local, github];
-    if (matches(['127.0.0.1'])) return [local, RELEASES, hf, github];
+    if (matches(['127.0.0.1', 'localhost'])) return [local, RELEASES, hf, github];
     return [RELEASES, hf, github];
 })();
 
@@ -1443,9 +1443,39 @@ function formatAnnouncementDate(value) {
     }
 }
 
+const ANNOUNCEMENT_TOOLS = {
+    'tool:banners': { label: 'Open Banner Editor', icon: 'flag', module: 'banners', open: 'openBannerModal' }
+};
+
+document.addEventListener('click', async (e) => {
+    const button = e.target.closest('[data-open-tool]');
+    if (!button) return;
+    const tool = ANNOUNCEMENT_TOOLS[button.dataset.openTool];
+    e.preventDefault();
+    if (!tool) return;
+    try {
+        if (typeof window[tool.open] !== 'function') await window.ToolsLoader?.load(tool.module);
+    } catch (err) {
+        console.error('Failed to load the tool:', err);
+    }
+    if (typeof window[tool.open] !== 'function') {
+        console.error(`Tool is not available: ${tool.module}`);
+        return;
+    }
+    if (document.getElementById('notesModal')?.classList.contains('active')) {
+        document.getElementById('closeNotesModal')?.click();
+    }
+    button.closest('.announcement-toast')?.remove();
+    window[tool.open]();
+});
+
 function renderAnnouncementLinks(urls) {
     if (!Array.isArray(urls) || urls.length === 0) return '';
     const chips = urls.map(url => {
+        const tool = ANNOUNCEMENT_TOOLS[url];
+        if (tool) {
+            return `<a href="#" class="note-link-chip" data-open-tool="${url}"><span class="material-symbols-rounded">${tool.icon}</span><span>${tool.label}</span></a>`;
+        }
         const platform = typeof getPlatformInfo === 'function' ? getPlatformInfo(url) : null;
         const iconHtml = platform
             ? (platform.svg ? platform.svg : `<i class="bi ${platform.icon}"></i>`)

@@ -33,7 +33,8 @@
     wallpaper: () => window.openWallpaperModal && window.openWallpaperModal(),
     cursors: () => window.openCursorModal && window.openCursorModal(),
     localization: () => window.openLocalizationModal && window.openLocalizationModal(),
-    fonts: () => window.openFontModal && window.openFontModal()
+    fonts: () => window.openFontModal && window.openFontModal(),
+    banners: () => window.openBannerModal && window.openBannerModal()
   };
 
   const BASE = 'assets/tools/';
@@ -66,6 +67,12 @@
       css: [BASE_CSS, BASE + 'fonts/fonts.css'],
       libs: [CDN_FFLATE, CDN_OPENTYPE],
       js: BASE + 'fonts/fonts.js'
+    },
+    banners: {
+      html: BASE + 'banners/banners.html',
+      css: [BASE_CSS, BASE + 'banners/banners.css'],
+      libs: [VPK, BASE + 'banners/vtex.js'],
+      js: BASE + 'banners/banners.js'
     }
   };
 
