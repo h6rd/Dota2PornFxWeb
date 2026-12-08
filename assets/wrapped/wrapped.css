@@ -44,7 +44,7 @@
     flex: 1;
     height: 5px;
     border-radius: 5px;
-    background: color-mix(in srgb, var(--fg) 22%, transparent);
+    background: color-mix(in srgb, var(--fg) 22%, var(--bg));
     overflow: hidden
 }
 
@@ -85,7 +85,7 @@
     place-items: center;
     color: var(--fg);
     border-radius: 50%;
-    background: color-mix(in srgb, var(--fg) 10%, transparent);
+    background: color-mix(in srgb, var(--fg) 10%, var(--bg));
     transition: border-radius .3s var(--spring), transform .3s var(--spring)
 }
 
@@ -138,7 +138,7 @@
     top: 50%;
     translate: 0 -50%;
     --m3e-shape-size: min(115vh, 70vw);
-    --m3e-shape-container-color: color-mix(in srgb, var(--ac) 16%, transparent);
+    --m3e-shape-container-color: color-mix(in srgb, var(--ac) 16%, var(--bg));
     width: min(115vh, 70vw);
     height: min(115vh, 70vw);
     rotate: 0deg;
@@ -194,7 +194,7 @@
     gap: 8px;
     padding: 8px 18px 8px 12px;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--ac) 18%, transparent);
+    background: color-mix(in srgb, var(--ac) 18%, var(--bg));
     color: var(--ac);
     font-size: clamp(14px, 1.5vw, 18px);
     font-weight: 600
@@ -278,7 +278,7 @@
     width: 100%;
     height: var(--h);
     border-radius: 999px;
-    background: color-mix(in srgb, var(--fg) 16%, transparent)
+    background: color-mix(in srgb, var(--fg) 16%, var(--bg))
 }
 
 .wr-chart .top span {
@@ -312,7 +312,7 @@
     gap: 14px;
     padding: 12px 22px 12px 12px;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--fg) 7%, transparent);
+    background: color-mix(in srgb, var(--fg) 7%, var(--bg));
     font-size: clamp(17px, 2.2vw, 28px);
     font-weight: 700
 }
@@ -341,7 +341,7 @@
 }
 
 .wr-list.after li::before {
-    background: color-mix(in srgb, var(--fg) 16%, transparent);
+    background: color-mix(in srgb, var(--fg) 16%, var(--bg));
     color: var(--fg)
 }
 
@@ -350,7 +350,7 @@
 }
 
 .wr-list.bars li {
-    background: linear-gradient(90deg, color-mix(in srgb, var(--ac) 32%, transparent) var(--p), color-mix(in srgb, var(--fg) 7%, transparent) var(--p))
+    background: linear-gradient(90deg, color-mix(in srgb, var(--ac) 32%, var(--bg)) var(--p), color-mix(in srgb, var(--fg) 7%, var(--bg)) var(--p))
 }
 
 .wr-slide.on .wr-list li {
@@ -411,7 +411,7 @@
 }
 
 .wr-btn.alt {
-    background: color-mix(in srgb, var(--fg) 10%, transparent);
+    background: color-mix(in srgb, var(--fg) 10%, var(--bg));
     color: var(--fg)
 }
 
@@ -429,7 +429,7 @@
     height: 56px;
     border: 0;
     border-radius: 50%;
-    background: color-mix(in srgb, var(--fg) 10%, transparent);
+    background: color-mix(in srgb, var(--fg) 10%, var(--bg));
     color: var(--fg);
     cursor: pointer;
     display: grid;
@@ -476,7 +476,7 @@
 .wr-chip {
     padding: .35em .9em;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--ac) 18%, transparent);
+    background: color-mix(in srgb, var(--ac) 18%, var(--bg));
     color: var(--fg);
     font-weight: 700;
     font-size: calc(var(--z)*clamp(15px, 2vw, 26px));
@@ -500,7 +500,7 @@
     flex-direction: column;
     min-width: 0;
     padding: clamp(14px, 2vh, 22px) clamp(16px, 2vw, 24px);
-    background: color-mix(in srgb, var(--ac) 15%, transparent);
+    background: color-mix(in srgb, var(--ac) 15%, var(--bg));
     border-radius: 40px 40px 40px 14px
 }
 
@@ -674,7 +674,7 @@
 }
 
 .wr-donut .trk {
-    stroke: color-mix(in srgb, var(--fg) 8%, transparent)
+    stroke: color-mix(in srgb, var(--fg) 8%, var(--bg))
 }
 
 .wr-donut .seg:nth-of-type(2) {
@@ -738,6 +738,78 @@
     white-space: nowrap
 }
 
+/* globe slide */
+.wr-globe {
+    position: absolute;
+    right: clamp(8px, 5vw, 90px);
+    top: 50%;
+    translate: 0 -50%;
+    width: min(86vh, 50vw);
+    aspect-ratio: 1;
+    pointer-events: none
+}
+
+.wr-globe canvas {
+    display: block;
+    width: 100%;
+    height: 100%
+}
+
+.wr-slide.on .wr-globe {
+    animation: globeIn 1.1s var(--spring) .2s backwards
+}
+
+@keyframes globeIn {
+    from {
+        opacity: 0;
+        scale: .55;
+        rotate: -35deg
+    }
+}
+
+.has-globe .wr-shape {
+    display: none
+}
+
+.has-globe .wr-in {
+    max-width: min(560px, 46vw)
+}
+
+.has-globe .wr-list {
+    width: min(460px, 42vw)
+}
+
+.wr-list.globe-list li {
+    transition: background .35s, color .35s, transform .45s var(--spring)
+}
+
+.wr-list li.hl,
+.wr-list.bars li.hl {
+    background: var(--ac);
+    color: var(--on-ac);
+    transform: translateX(10px)
+}
+
+.wr-list li.hl::before {
+    background: var(--on-ac);
+    color: var(--ac)
+}
+
+.wr-list li.hl em {
+    opacity: 1
+}
+
+/* heroes still waiting */
+.wr-waiting .wr-chip {
+    rotate: calc((var(--z) - 1)*-14deg)
+}
+
+.wr-waiting .wr-chip b {
+    margin-left: .5em;
+    opacity: .7;
+    font-weight: 800
+}
+
 @media (max-height:780px) {
     .wr-title {
         font-size: clamp(30px, min(6vw, 8.5vh), 72px)
@@ -759,6 +831,22 @@
 }
 
 @media (max-width:700px) {
+    .wr-globe {
+        width: 96vw;
+        top: auto;
+        bottom: -18vw;
+        right: -20vw;
+        translate: 0 0
+    }
+
+    .has-globe .wr-in {
+        max-width: 88vw
+    }
+
+    .has-globe .wr-list {
+        width: 86vw
+    }
+
     .wr-shape {
         --m3e-shape-size: 130vw;
         width: 130vw;

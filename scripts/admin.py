@@ -1944,6 +1944,13 @@ def job_publish(job, p):
             run_cmd(
                 job, ["git", "add", "-A", "--", path], check=False
             )  # a folder without files is not an error
+    if p.get("includeOther", True) and other_changes():
+        job.log("Including other changed files of the repo:")
+        for l in other_changes()[:12]:
+            job.log("  " + l)
+        run_cmd(
+            job, ["git", "add", "-u"], check=False
+        )  # tracked files only: edits and deletions
     rc, _, _ = git_out("diff", "--cached", "--quiet")
     changed = rc != 0
     if changed:
@@ -1953,12 +1960,31 @@ def job_publish(job, p):
             run_cmd(job, ["git", "reset", "-q"], check=False)
         else:
             run_cmd(job, ["git", "commit", "-m", msg])
-            rc = run_cmd(job, ["git", "pull", "--rebase"], check=False)
+            # Other tracked files (outside assets/data and assets/previews) may have local edits; plain
+            # "git pull --rebase" refuses to run then. --autostash parks them and puts them back afterwards.
+            _rc, dirty, _e = git_out("status", "--porcelain", "--untracked-files=no")
+            if dirty.strip():
+                lines = dirty.splitlines()
+                job.log(
+                    f"Note: {len(lines)} other file(s) have uncommitted changes. They are stashed during the pull and restored after:"
+                )
+                for l in lines[:8]:
+                    job.log("  " + l)
+                if len(lines) > 8:
+                    job.log(f"  ... and {len(lines) - 8} more")
+            rc = run_cmd(job, ["git", "pull", "--rebase", "--autostash"], check=False)
             if rc != 0:
-                run_cmd(job, ["git", "rebase", "--abort"], check=False)
+                _r, gp, _e2 = git_out("rev-parse", "--git-path", "rebase-merge")
+                _r, ga, _e3 = git_out("rev-parse", "--git-path", "rebase-apply")
+                if any(x and (APP.root / x).exists() for x in (gp, ga)):
+                    run_cmd(job, ["git", "rebase", "--abort"], check=False)
+                    raise RuntimeError(
+                        "git pull --rebase hit a conflict and was aborted. Your commit is kept locally and nothing "
+                        "was pushed: resolve it manually (git pull --rebase), then press Publish again."
+                    )
                 raise RuntimeError(
-                    "git pull --rebase failed (conflict?). Nothing was pushed; resolve it manually "
-                    "or press 'Sync' after undoing local changes."
+                    "git pull --rebase failed (see the log above). Your commit is kept locally and nothing was "
+                    "pushed: fix the problem, then press Publish again."
                 )
             run_cmd(job, ["git", "push"])
             job.log("Website repo pushed.")
@@ -2158,13 +2184,15 @@ def api_state(_q):
         )
         _, branch, _ = fb.result()
         _, status, _ = fs.result()
+    others = other_changes()
     return {
         "categories": cats,
         "authors": authors,
         "tagOptions": tag_opts,
         "mods": mods,
         "branch": branch,
-        "changes": [l for l in status.splitlines() if l.strip()],
+        "changes": [l for l in status.splitlines() if l.strip()] + others,
+        "otherChanges": others,
         "pendingRemove": APP.get_state().get("pending_remove") or [],
         "pendingRename": APP.get_state().get("pending_rename") or [],
         "dry": APP.dry,
@@ -2643,6 +2671,26 @@ def api_job(q):
         lines = job.lines[start:]
         nxt = len(job.lines)
     return {"lines": lines, "next": nxt, "status": job.status, "error": job.error}
+
+
+# ---------------------------------------------------------------------------
+# v3: selection actions, move between categories/groups, styles editor,
+#     authors screen, duplicates finder, publish preview
+# ---------------------------------------------------------------------------
+
+
+def other_changes():
+    """changed TRACKED files outside assets/data and assets/previews (git status lines)"""
+    _rc, out, _e = git_out("status", "--porcelain=v1", "--untracked-files=no")
+    res = []
+    for l in out.splitlines():
+        if not l.strip():
+            continue
+        path = l[3:].split(" -> ")[-1].strip().strip('"')
+        if not (path.startswith("assets/data/") or path.startswith("assets/previews/")):
+            res.append(l)
+    return res
+
 
 def entry_authors(entry):
     return [
@@ -3604,6 +3652,7 @@ def api_publish_preview(_q):
         "pendingRename": st.get("pending_rename") or [],
         "pendingRecat": st.get("pending_recat") or [],
         "suggest": msg[:140],
+        "other": other_changes(),
     }
 
 
@@ -4840,11 +4889,12 @@ $('#bPublish').onclick=async()=>{const d=$('#dlg');d.className='wide';d.innerHTM
   ${rm.length?`<div class="note"><span><b>Will be removed from releases after the push</b><br>${rm.map(k=>esc(k)+' <a href="#" data-k="'+esc(k)+'" class="uq">cancel</a>').join('<br>')}</span></div>`:''}
   ${rn.length?`<div class="note"><span><b>Will be renamed in releases after the push</b><br>${rn.map(r=>esc(r.old)+' → '+esc(r.new)).join('<br>')}</span></div>`:''}
   ${rc.length?`<div class="note"><span><b>Will move to another category in releases</b><br>${rc.map(r=>esc(r.name)+': '+esc(r.category)+' → '+esc(r.newCategory)).join('<br>')}</span></div>`:''}
+  ${P&&P.other&&P.other.length?`<div class="note">${ic('folder_open')}<span><b>Other changed files in the repo (${P.other.length})</b><br>${P.other.slice(0,12).map(l=>esc(l.trim())).join('<br>')}${P.other.length>12?'<br>…':''}<br><label class="chk" style="margin:8px 0 0"><input type="checkbox" id="pOther" checked><span>Commit and push these too</span></label></span></div>`:''}
   <label>Commit message</label><input type="text" id="pMsg" value="${esc(P?P.suggest:'chore: update mods via admin')}">
   <label class="chk"><input type="checkbox" id="pPipe"><span>Also run the Pipeline manually (not needed when mods.json changed, the push starts it)</span></label>
   <div class="dactions"><button class="fit" onclick="dlg.close()">Cancel</button><button class="filled fit" id="pGo">${ic('cloud_upload')}Publish</button></div>`;
  d.querySelectorAll('.uq').forEach(a=>a.onclick=async e=>{e.preventDefault();await api('/api/unqueue',{key:a.dataset.k});d.close();await refresh()});
- $('#pGo').onclick=()=>{const m=$('#pMsg').value,rp=$('#pPipe').checked;d.close();runJob(api('/api/publish',{message:m,runPipeline:rp}),'Publish')}};
+ $('#pGo').onclick=()=>{const m=$('#pMsg').value,rp=$('#pPipe').checked,io=$('#pOther')?$('#pOther').checked:true;d.close();runJob(api('/api/publish',{message:m,runPipeline:rp,includeOther:io}),'Publish')}};
 $('#dlg').addEventListener('close',()=>{$('#dlg').className=''});
 
 /* styles editor (edit panel) */

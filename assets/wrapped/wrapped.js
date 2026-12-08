@@ -15,6 +15,178 @@
   })();
 
   const DATA_BASE = BASE ? `${BASE}/assets/data` : 'assets/data';
+  const TOPOJSON_URL = 'https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js';
+  const LAND_URL = 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json';
+  const CENTROIDS = (() => {
+    const raw = 'RU,61,99;UA,49,32;BY,53.7,27.9;PL,52,19.4;DE,51.2,10.4;FR,46.6,2.5;GB,54,-2.5;IE,53.2,-8;ES,40,-3.7;PT,39.6,-8;IT,42.8,12.5;NL,52.2,5.5;BE,50.6,4.7;LU,49.8,6.1;CH,46.8,8.2;AT,47.6,14.1;CZ,49.8,15.5;SK,48.7,19.5;HU,47.2,19.5;RO,45.9,25;BG,42.7,25.5;GR,39,22;RS,44,21;HR,45.1,15.2;SI,46.1,14.8;BA,44,17.7;ME,42.7,19.3;MK,41.6,21.7;AL,41.1,20;XK,42.6,20.9;MD,47.2,28.4;LT,55.3,23.9;LV,56.9,24.9;EE,58.7,25.5;FI,64,26;SE,62,15;NO,61,9;DK,56,10;IS,64.9,-18.6;MT,35.9,14.4;CY,35,33;TR,39,35;GE,42.2,43.5;AM,40.2,45;AZ,40.3,47.7;KZ,48,67;UZ,41.4,64.5;KG,41.5,74.6;TJ,38.9,71;TM,39,59;MN,46.9,103.8;CN,35,103;JP,36.2,138.3;KR,36.5,127.9;KP,40,127;TW,23.7,121;HK,22.3,114.2;IN,22,79;PK,30,70;BD,23.7,90.3;LK,7.9,80.7;NP,28.4,84;MM,21.9,96;TH,15.5,101;VN,16,107.8;LA,18.2,103.9;KH,12.6,104.9;MY,4.2,102;SG,1.35,103.8;ID,-2.5,118;PH,12.9,122.8;BN,4.5,114.7;IL,31.4,35;PS,31.9,35.2;LB,33.9,35.9;JO,31,36.5;SY,35,38.5;IQ,33,43.7;IR,32.4,53.7;SA,24,45;AE,24,54;QA,25.3,51.2;KW,29.3,47.5;BH,26,50.5;OM,21.5,55.9;YE,15.6,48;AF,33.9,67.7;EG,26.8,30.8;LY,27,17;TN,34,9;DZ,28,2.6;MA,31.8,-7;SD,15,30;ET,9,40;KE,0.2,37.9;TZ,-6.4,34.9;UG,1.4,32.3;NG,9.1,8.7;GH,7.9,-1;CI,7.5,-5.5;SN,14.5,-14.5;CM,5.7,12.7;AO,-11.2,17.9;ZA,-29,24;ZW,-19,29.9;ZM,-13.1,27.8;MZ,-18.7,35.5;MG,-19,46.9;NA,-22,17;BW,-22.3,24.7;CD,-2.9,23.6;ML,17.6,-4;NE,17.6,8;TD,15.5,18.7;MR,20,-10.9;SO,5,46;RW,-1.9,29.9;MU,-20.3,57.6;US,39.8,-98.6;CA,56,-96;MX,23.6,-102.5;GT,15.7,-90.2;HN,14.8,-86.6;SV,13.8,-88.9;NI,12.9,-85;CR,9.9,-84;PA,8.5,-80;CU,21.5,-79.5;DO,18.9,-70.5;HT,19,-72.7;JM,18.1,-77.3;PR,18.2,-66.5;TT,10.5,-61.3;CO,4.6,-74.3;VE,7,-66;EC,-1.4,-78.4;PE,-9.2,-75;BO,-16.7,-64.7;BR,-10,-52;PY,-23.4,-58.4;UY,-32.8,-56;AR,-34,-64;CL,-30,-71;AU,-25.7,134;NZ,-41,172;PG,-6.3,143.9;FJ,-17.7,178';
+    const map = {};
+    raw.split(';').forEach((s) => { const [cc, la, lo] = s.split(','); if (cc) map[cc.trim()] = [Number(la), Number(lo)]; });
+    return map;
+  })();
+  const ZOOM_BIG = new Set(['RU', 'CA', 'US', 'CN', 'BR', 'AU', 'KZ', 'IN', 'AR', 'DZ', 'SA', 'MX', 'ID', 'SD', 'LY', 'CD']);
+  const ZOOM_TINY = new Set(['SG', 'HK', 'MT', 'LU', 'CY', 'BH', 'QA', 'KW', 'PR', 'MU', 'BN', 'SI', 'ME', 'XK', 'LB', 'IL', 'PS', 'TT', 'JM', 'SV', 'FJ', 'TW']);
+  const zoomFor = (c) => Math.min(2.6, ZOOM_BIG.has(c) ? 1.9 : ZOOM_TINY.has(c) ? 3.8 : 2.8);
+  let LAND = null, GLOBE_C = [];
+
+  function loadScriptOnce(url, globalName) {
+    return new Promise((resolve, reject) => {
+      if (globalName && window[globalName]) return resolve();
+      const s = document.createElement('script');
+      s.src = url; s.onload = () => resolve(); s.onerror = () => reject(new Error('Failed to load ' + url));
+      document.head.appendChild(s);
+    });
+  }
+  function buildLandDots(landGeo, total = 16000) {
+    const W = 720, H = 360, c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#fff'; g.beginPath();
+    const geoms = [];
+    const collect = (o) => {
+      if (!o) return;
+      if (o.type === 'FeatureCollection') o.features.forEach(collect);
+      else if (o.type === 'Feature') collect(o.geometry);
+      else if (o.type === 'GeometryCollection') o.geometries.forEach(collect);
+      else geoms.push(o);
+    };
+    collect(landGeo);
+    geoms.forEach((gm) => {
+      const polys = gm.type === 'Polygon' ? [gm.coordinates] : gm.type === 'MultiPolygon' ? gm.coordinates : [];
+      polys.forEach((rings) => rings.forEach((ring) => {
+        ring.forEach(([lon, lat], i) => {
+          const x = ((lon + 180) / 360) * W, y = ((90 - lat) / 180) * H;
+          if (i) g.lineTo(x, y); else g.moveTo(x, y);
+        });
+        g.closePath();
+      }));
+    });
+    g.fill('evenodd');
+    const px = g.getImageData(0, 0, W, H).data, out = [], golden = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < total; i++) {
+      const lat = Math.asin(1 - 2 * ((i + 0.5) / total)) * 180 / Math.PI;
+      let lon = (i * golden * 180 / Math.PI) % 360;
+      if (lon > 180) lon -= 360;
+      const x = Math.min(W - 1, Math.floor(((lon + 180) / 360) * W)), y = Math.min(H - 1, Math.floor(((90 - lat) / 180) * H));
+      if (px[(y * W + x) * 4] > 128) out.push(lat, lon);
+    }
+    return out;
+  }
+  async function loadLand() {
+    const job = (async () => {
+      await loadScriptOnce(TOPOJSON_URL, 'topojson');
+      const res = await fetch(LAND_URL);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const topo = await res.json();
+      return buildLandDots(window.topojson.feature(topo, topo.objects.land));
+    })();
+    try { return await Promise.race([job, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 9000))]); }
+    catch (e) { console.warn('Globe unavailable:', e); return null; }
+  }
+
+  function createGlobe(slide, countries, onFocus) {
+    const stage = slide.querySelector('.wr-globe'), canvas = stage.querySelector('canvas'), ctx = canvas.getContext('2d');
+    const DEG = Math.PI / 180, reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const pre = (lat, lon) => [Math.sin(lon * DEG), Math.cos(lon * DEG), Math.cos(lat * DEG), Math.sin(lat * DEG)];
+    const dots = new Float32Array((LAND.length / 2) * 4);
+    for (let i = 0, j = 0; i < LAND.length; i += 2, j += 4) dots.set(pre(LAND[i], LAND[i + 1]), j);
+    const hot = countries.map((c) => ({ ...c, p: pre(c.lat, c.lon), sx: 0, sy: 0, r: 0, z: -1 }));
+    const tour = hot.slice(0, 5), maxCount = hot[0].count || 1;
+    let w = 0, h = 0, cx = 0, cy = 0, baseR = 0, rotLon = 40, tilt = 22, zoom = 1, zoomT = 1;
+    let focus = null, sel = null, cur = -1, raf = 0, t0 = 0, lastT = 0, col = {}, font = 'sans-serif';
+    const wrap = (d) => ((d + 540) % 360) - 180, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+    function measure() {
+      w = stage.offsetWidth; h = stage.offsetHeight;
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+      cx = w / 2; cy = h / 2; baseR = Math.max(40, Math.min(w, h) / 2 - 8);
+      const cs = getComputedStyle(slide), v = (n) => cs.getPropertyValue(n).trim();
+      col = { ac: v('--ac') || '#d0bcff', fg: v('--fg') || '#fff', on: v('--on-ac') || '#222' };
+      font = cs.fontFamily;
+    }
+    function select(i) {
+      const c = tour[i]; if (!c) return;
+      cur = i; sel = c.code;
+      focus = { lon: c.lon, tilt: clamp(c.lat, -60, 60) };
+      zoomT = zoomFor(c.code);
+      if (onFocus) onFocus(i);
+    }
+    function update(dt, now) {
+      zoom += (zoomT - zoom) * (1 - Math.exp(-dt / 160));
+      if (focus) {
+        const k = 1 - Math.exp(-dt / 170), dc = wrap(focus.lon - rotLon);
+        rotLon += dc * k; tilt += (focus.tilt - tilt) * k;
+        if (Math.abs(dc) < .1 && Math.abs(focus.tilt - tilt) < .1) focus = null;
+      } else if (sel === null && !reduce) rotLon += dt * 0.014;
+      rotLon = wrap(rotLon);
+      const idx = Math.floor((now - t0 - 700) / 1250);
+      if (idx !== cur && idx >= 0 && idx < tour.length) select(idx);
+    }
+    function draw(now) {
+      ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const R = baseR * zoom, sc = Math.sin(rotLon * DEG), cc = Math.cos(rotLon * DEG), st = Math.sin(tilt * DEG), ct = Math.cos(tilt * DEG);
+      ctx.fillStyle = col.fg; ctx.globalAlpha = .07;
+      ctx.beginPath(); ctx.arc(cx, cy, baseR, 0, Math.PI * 2); ctx.fill();
+      ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, baseR, 0, Math.PI * 2); ctx.clip();
+      const s = Math.max(1.3, R / 150);
+      for (let i = 0; i < dots.length; i += 4) {
+        const sl = dots[i], cl = dots[i + 1], cp = dots[i + 2], sp = dots[i + 3];
+        const z0 = cp * (cl * cc + sl * sc), z = sp * st + z0 * ct;
+        if (z <= 0) continue;
+        ctx.globalAlpha = .12 + .55 * z;
+        ctx.fillRect(cx + R * cp * (sl * cc - cl * sc) - s / 2, cy - R * (sp * ct - z0 * st) - s / 2, s, s);
+      }
+      const sizeScale = Math.max(.55, 1 - Math.max(0, hot.length - 15) / 130), k = (baseR / 190) * Math.sqrt(zoom);
+      for (const o of hot) {
+        const [sl, cl, cp, sp] = o.p, z0 = cp * (cl * cc + sl * sc);
+        o.z = sp * st + z0 * ct; o.sx = cx + R * cp * (sl * cc - cl * sc); o.sy = cy - R * (sp * ct - z0 * st);
+        o.r = (1.8 + 6.5 * Math.sqrt(o.count / maxCount)) * sizeScale * k;
+      }
+      ctx.fillStyle = col.ac; ctx.strokeStyle = col.ac;
+      for (let pass = 0; pass < 2; pass++) {
+        hot.forEach((o, i) => {
+          const isSel = sel !== null && o.code === sel;
+          if ((pass === 1) !== isSel || o.z <= .02) return;
+          const a = (.35 + .65 * o.z) * (sel !== null && !isSel ? .3 : 1);
+          ctx.globalAlpha = .1 * a; ctx.beginPath(); ctx.arc(o.sx, o.sy, o.r * 1.8, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = .9 * a; ctx.beginPath(); ctx.arc(o.sx, o.sy, o.r * (isSel ? 1.25 : 1), 0, Math.PI * 2); ctx.fill();
+          if ((isSel || (i < 3 && sel === null)) && !reduce) {
+            const ph = ((now / 1800) + i * .33) % 1;
+            ctx.globalAlpha = (1 - ph) * .45 * a; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.arc(o.sx, o.sy, o.r + ph * o.r * 1.8, 0, Math.PI * 2); ctx.stroke();
+          }
+        });
+      }
+      ctx.restore();
+      ctx.strokeStyle = col.ac;
+      ctx.globalAlpha = .1; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(cx, cy, baseR + 5, 0, Math.PI * 2); ctx.stroke();
+      ctx.globalAlpha = .4; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, baseR + 1, 0, Math.PI * 2); ctx.stroke();
+      const o = sel !== null && hot.find((x) => x.code === sel);
+      if (o && o.z > .05) {
+        const fs = clamp(baseR / 13, 13, 24);
+        ctx.font = `700 ${fs}px ${font}`;
+        const tw = ctx.measureText(o.name).width, ph = fs * 1.9, pw = tw + fs * 1.6;
+        const x = clamp(o.sx - pw / 2, 4, w - pw - 4), y = clamp(o.sy - o.r - ph - 10, 4, h - ph - 4);
+        ctx.globalAlpha = 1; ctx.fillStyle = col.ac; ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(x, y, pw, ph, ph / 2); else ctx.rect(x, y, pw, ph);
+        ctx.fill();
+        ctx.fillStyle = col.on; ctx.textBaseline = 'middle'; ctx.fillText(o.name, x + fs * .8, y + ph / 2 + 1);
+      }
+      ctx.globalAlpha = 1;
+    }
+    function loop(now) {
+      raf = 0;
+      const dt = Math.min(50, now - (lastT || now)); lastT = now;
+      update(dt, now); draw(now);
+      raf = requestAnimationFrame(loop);
+    }
+    return {
+      start() { cancelAnimationFrame(raf); measure(); rotLon = 40; tilt = 22; zoom = zoomT = 1; focus = null; sel = null; cur = -1; lastT = 0; t0 = performance.now(); raf = requestAnimationFrame(loop); },
+      stop() { cancelAnimationFrame(raf); raf = 0; },
+    };
+  }
 
   function flatten(modsData, labels) {
     const out = [];
@@ -63,9 +235,12 @@
       if (!r.ok) return [];
       let d = await r.json(); if (d && d.countries && typeof d.countries === 'object') d = d.countries;
       const dn = new Intl.DisplayNames(['en'], { type: 'region' });
+      const nameOf = (c) => { try { return dn.of(c) || c; } catch (_) { return c; } };
       const flag = (c) => c.replace(/./g, (ch) => String.fromCodePoint(127397 + ch.charCodeAt(0)));
-      return Object.entries(d).map(([c, n]) => ({ name: dn.of(c.toUpperCase()), flag: flag(c.toUpperCase()), n: Number(n) || 0 }))
-        .filter((x) => x.n > 0).sort((a, b) => b.n - a.n);
+      return Object.entries(d).map(([c, n]) => {
+        const code = c.toUpperCase(), ll = CENTROIDS[code];
+        return { code, name: nameOf(code), flag: flag(code), n: Number(n) || 0, lat: ll ? ll[0] : null, lon: ll ? ll[1] : null };
+      }).filter((x) => x.n > 0).sort((a, b) => b.n - a.n);
     } catch (_) { return []; }
   }
   function top(map, k = 1) { return [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, k); }
@@ -97,7 +272,20 @@
     const topCats = [...byCat.values()].sort((a, b) => b.dl - a.dl).slice(0, 4).map((c) => ({ label: c.label, dl: c.dl, mod: c.best.mod.name, modDl: c.best.dl }));
     const byDl = heroDl.size > 0;
     const heroTop = [...heroes.keys()].map((name) => ({ name, n: heroes.get(name), dl: heroDl.get(name) || 0 })).sort((a, b) => (byDl ? b.dl - a.dl : b.n - a.n)).slice(0, 3);
-    return { heroTop, words: top(words, 9), topCats };
+    const waiting = heroNames.map((name) => ({ name, n: heroes.get(name) || 0 })).sort((a, b) => a.n - b.n || a.name.localeCompare(b.name));
+    return { heroTop, words: top(words, 9), topCats, waiting: waiting.slice(0, 10), waitingZero: waiting.filter((x) => x.n === 0).length };
+  }
+
+  function readPicks(all) {
+    const read = (k) => { try { const v = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(v) ? v : []; } catch (_) { return []; } };
+    const cart = read('modCart'), packs = read('savedAssemblies');
+    const byId = new Map(all.map((x) => [x.group ? `${x.cat}-${x.group}-${x.mod.name}` : `${x.cat}-${x.mod.name}`, x]));
+    const seen = new Map(), add = (it) => { const x = it && byId.get(it.id); if (x && !seen.has(it.id)) seen.set(it.id, x); };
+    cart.forEach(add); packs.forEach((p) => ((p && p.items) || []).forEach(add));
+    if (!seen.size) return null;
+    const items = [...seen.values()], cats = new Map();
+    items.forEach((x) => bump(cats, x.label));
+    return { n: items.length, inCart: cart.filter((it) => it && byId.has(it.id)).length, packs: packs.length, cats: top(cats, 1), items };
   }
 
   function compute(all, hasCounts, countries, heroNames) {
@@ -147,6 +335,11 @@
       const next = s.heroTop.slice(1).filter((x) => v(x) > 0);
       L.push(`${K('military_tech', 'Hero of the year')}<div class="wr-title">${W(h.name)}</div><div class="wr-big" data-count="${v(h)}">0</div><div class="wr-sub">${byDl ? `downloads across ${h.n} new mods` : 'new mods'}</div>${next.length ? LIST(next.map((x) => [esc(x.name), fmt(v(x)), Math.round(v(x) / v(h) * 100)]), 'bars after') : ''}`);
     }
+    if (s.waiting && s.waiting.length >= 5) {
+      const zero = s.waitingZero, more = zero > s.waiting.length ? zero - s.waiting.length : 0;
+      L.push(`${K('hourglass_top', 'Heroes still waiting')}<div class="wr-title">${W(zero ? `${zero} ${zero === 1 ? 'hero' : 'heroes'} got nothing new` : 'The least-served heroes')}</div><div class="wr-sub">${zero ? `No new mods in ${YEAR}.` : `Every hero got a new mod in ${YEAR}. These got the fewest.`}</div>
+      <div class="wr-cloud wr-waiting">${s.waiting.map((h, i) => `<span class="wr-chip" style="--z:${(.9 + (i % 5) * .06).toFixed(2)}">${esc(h.name)}${zero ? '' : `<b>${h.n}</b>`}</span>`).join('')}${more ? `<span class="wr-chip" style="--z:1">+${more} more</span>` : ''}</div>`);
+    }
     if (s.cats.length) L.push(`${K('category', 'Favorite category')}<div class="wr-title">${W(s.cats[0][0])}</div><div class="wr-sub">${fmt(s.cats[0][1])} new mods.${s.cats[1] ? ` Next up: ${esc(s.cats[1][0])}${s.cats[2] ? ' and ' + esc(s.cats[2][0]) : ''}.` : ''}</div>`);
     if (s.words.length > 2) {
       const mx = s.words[1][1];
@@ -165,7 +358,17 @@
       L.push(`${K('groups', 'Who built the year')}<div class="wr-title">${W('A team effort')}</div><div class="wr-split"><div class="wr-donut"><svg viewBox="0 0 200 200"><g><circle class="trk" r="${R0}" cx="100" cy="100"/>${segs.join('')}</g></svg><div class="wr-donut-c"><b>${Math.round(A[0][1] / s.authorSum * 100)}%</b><span>${esc(A[0][0])}</span></div></div>${LIST(parts.map((p) => [esc(p[0]), fmt(p[1]) + ' mods']))}</div>`);
     }
     if (s.rookie) L.push(`${K('rocket_launch', 'Newcomer of the year')}<div class="wr-title">${W(s.rookie[0])}</div><div class="wr-sub">Joined in ${YEAR} and already shipped ${s.rookie[1]} mods.</div>`);
-    if (s.countries.length) L.push(`${K('public', 'Where downloads came from')}${LIST(s.countries.map((c) => [`${c.flag} ${esc(c.name)}`, fmt(c.n)]))}`);
+    if (LAND && GLOBE_C.length >= 3) {
+      const g5 = GLOBE_C.slice(0, 5), mx = g5[0].count;
+      L.push(`${K('public', 'Where downloads came from')}<div class="wr-title">${W('Around the world')}</div><div class="wr-sub">${fmt(s.geoTotal)} downloads with a known location.</div>${LIST(g5.map((c) => [`${c.flag} ${esc(c.name)}`, fmt(c.count), Math.round(c.count / mx * 100)]), 'bars globe-list')}<i data-globe hidden></i>`);
+    } else if (s.countries.length) {
+      L.push(`${K('public', 'Where downloads came from')}${LIST(s.countries.map((c) => [`${c.flag} ${esc(c.name)}`, fmt(c.n)]))}`);
+    }
+    if (s.picks) {
+      const p = s.picks, tp = p.items.filter((x) => x.dl > 0).sort((a, b) => b.dl - a.dl).slice(0, 3);
+      const bits = [p.inCart ? `${p.inCart} in your cart` : '', p.packs ? `${p.packs} saved ${p.packs === 1 ? 'pack' : 'packs'}` : ''].filter(Boolean).join(' · ');
+      L.push(`${K('shopping_cart', 'Your picks')}<div class="wr-big" data-count="${p.n}">0</div><div class="wr-title">${W(p.n === 1 ? 'mod on your radar' : 'mods on your radar')}</div><div class="wr-sub">${bits ? bits + '. ' : ''}Mostly ${esc(p.cats[0][0])}. Stays on this device.</div>${tp.length ? LIST(tp.map((x) => [esc(x.mod.name), fmt(x.dl), Math.round(x.dl / tp[0].dl * 100)]), 'bars') : ''}`);
+    }
     if (s.total) L.push(`${K('download', 'All time')}<div class="wr-big" data-count="${s.total}">0</div><div class="wr-title">${W('downloads')}</div><div class="wr-sub">Thank you for being here.</div>`);
     L.push(`${K('celebration', "That's a wrap")}<div class="wr-title">${W(YEAR + ', in one card')}</div><div class="wr-sub">Save it and send it to a friend.</div>
     <div class="wr-btns"><button class="wr-btn" id="wrShare"><span class="material-symbols-rounded">ios_share</span>Share card</button><button class="wr-btn alt" id="wrAgain"><span class="material-symbols-rounded">replay</span>Watch again</button></div>`);
@@ -260,11 +463,15 @@
   function play(slidesHtml, s) {
     const stage = document.getElementById('wrStage'), bars = document.getElementById('wrBars'), wr = document.getElementById('wr');
     const hues = themeHues(), pals = slidesHtml.map((_, n) => palette(hues[n % hues.length]));
-    stage.innerHTML = slidesHtml.map((h, n) => `<section class="wr-slide" style="${palStyle(pals[n])}"><m3e-shape class="wr-shape" name="${SHAPES[n % SHAPES.length]}"></m3e-shape><div class="wr-in">${h}</div></section>`).join('');
+    stage.innerHTML = slidesHtml.map((h, n) => { const gl = h.includes('data-globe'); return `<section class="wr-slide${gl ? ' has-globe' : ''}" style="${palStyle(pals[n])}"><m3e-shape class="wr-shape" name="${SHAPES[n % SHAPES.length]}"></m3e-shape><div class="wr-in">${h}</div>${gl ? '<div class="wr-globe"><canvas></canvas></div>' : ''}</section>`; }).join('');
     bars.innerHTML = slidesHtml.map(() => '<i><b></b></i>').join('');
     bars.style.setProperty('--dur', SLIDE_MS + 'ms');
     const sl = [...stage.children], bs = [...bars.children];
     let i = -1;
+    const gi = sl.findIndex((e) => e.classList.contains('has-globe'));
+    const globe = gi >= 0 && LAND && GLOBE_C.length >= 3
+      ? createGlobe(sl[gi], GLOBE_C, (k) => sl[gi].querySelectorAll('.globe-list li').forEach((li, q) => li.classList.toggle('hl', q === k)))
+      : null;
     const countUp = (el) => {
       const to = Number(el.dataset.count), t0 = performance.now();
       const step = (t) => { const p = Math.min(1, (t - t0) / 1300); el.textContent = fmt(Math.round(to * (1 - Math.pow(1 - p, 4)))) + (el.dataset.suffix || ''); if (p < 1) requestAnimationFrame(step); };
@@ -282,6 +489,7 @@
       randomize(sl[i]);
       PAL = pals[i]; wr.setAttribute('style', palStyle(PAL));
       sl[i].classList.remove('on'); void sl[i].offsetWidth; sl[i].classList.add('on');
+      if (globe) { globe.stop(); if (i === gi) { sl[gi].querySelectorAll('.globe-list li.hl').forEach((li) => li.classList.remove('hl')); globe.start(); } }
       bs.forEach((b, k) => { b.classList.remove('on', 'done'); void b.offsetWidth; if (k < i) b.classList.add('done'); if (k === i && i < sl.length - 1) b.classList.add('on'); });
       sl[i].querySelectorAll('[data-count]').forEach(countUp);
       if (i === sl.length - 1) bs[i].classList.add('done');
@@ -315,9 +523,13 @@
       const tr = cf.translations || {}, labels = {};
       (cf.categories || []).forEach((c) => { labels[c.id] = tr[c.key] || c.id; });
       const all = flatten(mf.modsData, labels);
-      const [counts, countries] = await Promise.all([loadCounts(), geo()]);
+      const [counts, countries, land] = await Promise.all([loadCounts(), geo(), loadLand()]);
       COUNTS = counts;
+      LAND = land;
+      GLOBE_C = countries.filter((c) => c.lat != null).map((c) => ({ code: c.code, name: c.name, flag: c.flag, count: c.n, lat: c.lat, lon: c.lon }));
       const s = compute(all, !!counts, countries, ((mf.modsData['hero-items'] || {}).groups || []).map((g) => g.name));
+      s.geoTotal = countries.reduce((a, c) => a + c.n, 0);
+      s.picks = readPicks(all);
       document.getElementById('wrLoad').remove();
       play(buildSlides(s), s);
     } catch (e) {
