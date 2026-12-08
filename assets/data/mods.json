@@ -1,6 +1,26 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Naga Siren Bloody Nun",
+      "category": "heroes"
+    },
+    {
+      "name": "Crona",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Doll Doll Doll",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Pitou",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Touka Kirishima",
+      "category": "backgrounds"
+    },
+    {
       "name": "Carnival",
       "category": "terrains"
     },
@@ -29840,6 +29860,21 @@
         "meta": {
           "date": 1796676396
         }
+      },
+      {
+        "name": "Naga Siren Bloody Nun",
+        "preview": "Naga Siren Bloody Nun.webp",
+        "file": "Naga Siren Bloody Nun.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "саня чекушка"
+          }
+        ],
+        "meta": {
+          "date": 1796762486,
+          "commit-sha": ""
+        }
       }
     ],
     "shaders": [
@@ -42482,6 +42517,78 @@
         ],
         "meta": {
           "date": 1796676396
+        }
+      },
+      {
+        "name": "Touka Kirishima",
+        "preview": "Touka Kirishima.webp",
+        "file": "Touka Kirishima.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "dispxrsion"
+          }
+        ],
+        "meta": {
+          "date": 1796762486,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Pitou",
+        "preview": "Pitou.webp",
+        "file": "Pitou.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "dispxrsion"
+          }
+        ],
+        "meta": {
+          "date": 1796762486,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Doll Doll Doll",
+        "preview": "Doll Doll Doll.webp",
+        "file": "Doll Doll Doll.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "dispxrsion"
+          }
+        ],
+        "meta": {
+          "date": 1796762486,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Crona",
+        "preview": "Crona.webp",
+        "file": "Crona.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "dispxrsion"
+          }
+        ],
+        "meta": {
+          "date": 1796762486,
+          "commit-sha": ""
         }
       }
     ],
