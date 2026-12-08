@@ -1,6 +1,58 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Carnival",
+      "category": "terrains"
+    },
+    {
+      "name": "Dota+ Winter",
+      "category": "terrains"
+    },
+    {
+      "name": "TI10 Sanctum of the Divine",
+      "category": "terrains"
+    },
+    {
+      "name": "Dota+ Summer",
+      "category": "terrains"
+    },
+    {
+      "name": "Dota+ Spring",
+      "category": "terrains"
+    },
+    {
+      "name": "TI7 Reefs Edge",
+      "category": "terrains"
+    },
+    {
+      "name": "TI9 Overgrown Empire",
+      "category": "terrains"
+    },
+    {
+      "name": "The Kings New Journey",
+      "category": "terrains"
+    },
+    {
+      "name": "TI5 Desert Terrain",
+      "category": "terrains"
+    },
+    {
+      "name": "Crownfall",
+      "category": "terrains"
+    },
+    {
+      "name": "TI6 Immortal Gardens",
+      "category": "terrains"
+    },
+    {
+      "name": "TI8 Emerald Abyss",
+      "category": "terrains"
+    },
+    {
+      "name": "Dota+ Autumn",
+      "category": "terrains"
+    },
+    {
       "name": "Hero Auto Pick",
       "category": "parts"
     },
@@ -2407,58 +2459,6 @@
     {
       "name": "Material You Interface",
       "category": "parts"
-    },
-    {
-      "name": "Carnival",
-      "category": "terrains"
-    },
-    {
-      "name": "Dota+ Winter",
-      "category": "terrains"
-    },
-    {
-      "name": "TI10 Sanctum of the Divine",
-      "category": "terrains"
-    },
-    {
-      "name": "Dota+ Summer",
-      "category": "terrains"
-    },
-    {
-      "name": "Dota+ Spring",
-      "category": "terrains"
-    },
-    {
-      "name": "TI7 Reefs Edge",
-      "category": "terrains"
-    },
-    {
-      "name": "TI9 Overgrown Empire",
-      "category": "terrains"
-    },
-    {
-      "name": "The Kings New Journey",
-      "category": "terrains"
-    },
-    {
-      "name": "TI5 Desert Terrain",
-      "category": "terrains"
-    },
-    {
-      "name": "Crownfall",
-      "category": "terrains"
-    },
-    {
-      "name": "TI6 Immortal Gardens",
-      "category": "terrains"
-    },
-    {
-      "name": "TI8 Emerald Abyss",
-      "category": "terrains"
-    },
-    {
-      "name": "Dota+ Autumn",
-      "category": "terrains"
     },
     {
       "name": "Better Source2Viewer",
@@ -31412,7 +31412,8 @@
           }
         ],
         "meta": {
-          "date": 1796399738
+          "date": 1796688042,
+          "commit-sha": ""
         }
       },
       {
@@ -31426,7 +31427,8 @@
           }
         ],
         "meta": {
-          "date": 1796399738
+          "date": 1796688042,
+          "commit-sha": ""
         }
       },
       {
@@ -31440,7 +31442,8 @@
           }
         ],
         "meta": {
-          "date": 1796399738
+          "date": 1796688042,
+          "commit-sha": ""
         }
       },
       {
@@ -31454,7 +31457,8 @@
           }
         ],
         "meta": {
-          "date": 1796399738
+          "date": 1796688042,
+          "commit-sha": ""
         }
       },
       {
@@ -31468,7 +31472,8 @@
           }
         ],
         "meta": {
-          "date": 1796399738
+          "date": 1796688042,
+          "commit-sha": ""
         }
       },
       {
@@ -31482,7 +31487,8 @@
           }
         ],
         "meta": {
-          "date": 1796399738
+          "date": 1796688042,
+          "commit-sha": ""
         }
       },
       {
@@ -31496,7 +31502,8 @@
           }
         ],
         "meta": {
-          "date": 1796399738
+          "date": 1796688042,
+          "commit-sha": ""
         }
       },
       {
@@ -31510,7 +31517,8 @@
           }
         ],
         "meta": {
-          "date": 1796399738
+          "date": 1796688042,
+          "commit-sha": ""
         }
       },
       {
@@ -31524,7 +31532,8 @@
           }
         ],
         "meta": {
-          "date": 1796399738
+          "date": 1796688042,
+          "commit-sha": ""
         }
       },
       {
@@ -31538,7 +31547,8 @@
           }
         ],
         "meta": {
-          "date": 1796399738
+          "date": 1796688042,
+          "commit-sha": ""
         }
       },
       {
@@ -31552,7 +31562,8 @@
           }
         ],
         "meta": {
-          "date": 1796399738
+          "date": 1796688042,
+          "commit-sha": ""
         }
       },
       {
@@ -31566,7 +31577,8 @@
           }
         ],
         "meta": {
-          "date": 1796399738
+          "date": 1796688042,
+          "commit-sha": ""
         }
       },
       {
@@ -31595,7 +31607,8 @@
           }
         ],
         "meta": {
-          "date": 1796399738
+          "date": 1796688042,
+          "commit-sha": ""
         }
       }
     ],
