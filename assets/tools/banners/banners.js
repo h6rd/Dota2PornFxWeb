@@ -113,13 +113,44 @@
     }
   }
 
+  const VMDL_SOURCE = {
+    radiant: BASE + 'template/banner_radiant.vmdl_c',
+    dire: BASE + 'template/banner_dire_small.vmdl_c'
+  };
+
+  const VMDL_PATHS = {
+    radiant: ['models/props_teams/banner_radiant.vmdl_c'],
+    dire: ['models/props_teams/banner_dire.vmdl_c']
+  };
+
+  async function loadOriginalVmdl(side) {
+    const path = VMDL_SOURCE[side];
+    const url = new URL('/' + path, location.origin).href;
+    const response = await fetch(url, { cache: 'no-cache' });
+    if (!response.ok) {
+      throw new Error(`Missing original ${LABEL[side]} model: ${path} (HTTP ${response.status}). Put the original model file in the banners/template folder.`);
+    }
+    return new Uint8Array(await response.arrayBuffer());
+  }
+
+  async function appendVmdlFiles(files, sides) {
+    if (!S.includeModels) return;
+    for (const side of sides) {
+      checkCancel();
+      logLine(`${LABEL[side]}: loading original standard model…`, 'info');
+      const data = await loadOriginalVmdl(side);
+      for (const path of VMDL_PATHS[side]) files.push({ path, data });
+      logLine(`${LABEL[side]}: added standard model`, 'success');
+    }
+  }
+
   const LABEL = { radiant: 'Radiant', dire: 'Dire' };
 
   const texPaths = (side, all) => all ? TEX[side] : TEX[side].slice(0, 1);
 
   const newSide = () => ({ img: null, name: '', tpl: null, tplName: '', mode: 'fit', zoom: 1, cx: 0.5, cy: 0.5, atlas: document.createElement('canvas') });
   const S = {
-    side: 'radiant', view: 'banner', format: 'dxt5', pak: DEFAULT_PAK, seasonal: true,
+    side: 'radiant', view: 'banner', format: 'dxt5', pak: DEFAULT_PAK, seasonal: true, includeModels: false,
     busy: false, cancel: false, resultBlob: null,
     sides: { radiant: newSide(), dire: newSide() },
     layout: null
@@ -352,7 +383,7 @@
     if (!blob) return;
     el.download.dataset.name = name;
     el.resultText.textContent = `${name} · ${fmtBytes(blob.size)}`;
-    el.installHint.textContent = `${count} VPK files (textures and materials). Put ${name} into your game language folder, like any other VPK mod.`;
+    el.installHint.textContent = `${count} VPK files (textures, materials and models). Put ${name} into your game language folder, like any other VPK mod.`;
   }
 
   async function decodeImage(file) {
@@ -587,6 +618,7 @@
       }
       checkCancel();
       await appendVmatFiles(files, list);
+      await appendVmdlFiles(files, list);
       checkCancel();
       setStatus('Building VPK…');
       setProgress(92);
@@ -649,7 +681,7 @@
       modeBtns: [...document.querySelectorAll('#bnMode [data-mode]')], modeHint: $('bnModeHint'),
       fitOnly: [...document.querySelectorAll('.bn-fit-only')],
       zoom: $('bnZoom'), zoomVal: $('bnZoomVal'), reset: $('bnReset'), clear: $('bnClear'), clearTpl: $('bnClearTpl'),
-      format: $('bnFormat'), pak: $('bnPak'), seasonal: $('bnSeasonal'),
+      format: $('bnFormat'), pak: $('bnPak'), seasonal: $('bnSeasonal'), includeModels: $('bnIncludeModels'),
       generate: $('bnGenerate'), genIcon: $('bnGenIcon'), genText: $('bnGenText'),
       progressWrap: $('bnProgressWrap'), progressBar: $('bnProgressBar'), progressPct: $('bnProgressPct'),
       status: $('bnStatus'), stage: $('bnStage'), canvas: $('bnCanvas'), info: $('bnInfo'),
@@ -688,6 +720,7 @@
     el.pak.addEventListener('change', () => { S.pak = clamp(parseInt(el.pak.value, 10) || DEFAULT_PAK, 2, 99); setResult(null); });
     el.format.addEventListener('change', () => { S.format = el.format.value; setResult(null); });
     el.seasonal.addEventListener('change', () => { S.seasonal = el.seasonal.checked; setResult(null); });
+    el.includeModels.addEventListener('change', () => { S.includeModels = el.includeModels.checked; setResult(null); });
 
     const canScroll = (node, dy) => {
       for (; node && node !== el.modal.parentNode; node = node.parentElement) {
