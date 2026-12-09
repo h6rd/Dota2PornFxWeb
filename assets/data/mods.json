@@ -1,6 +1,22 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Kimimaro Kaguya",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Troll Warlord Seregapirat Ult",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Crystal Hud",
+      "category": "huds"
+    },
+    {
+      "name": "Lich Automaton Ru",
+      "category": "hero-sounds"
+    },
+    {
       "name": "White Match Finding",
       "category": "parts"
     },
@@ -39041,6 +39057,21 @@
         "meta": {
           "date": 1796126084
         }
+      },
+      {
+        "name": "Crystal Hud",
+        "preview": "Crystal Hud.webp",
+        "file": "Crystal Hud.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "YZT"
+          }
+        ],
+        "meta": {
+          "date": 1796826058,
+          "commit-sha": ""
+        }
       }
     ],
     "high-five": [
@@ -42587,6 +42618,24 @@
         ],
         "meta": {
           "date": 1796762486
+        }
+      },
+      {
+        "name": "Kimimaro Kaguya",
+        "preview": "Kimimaro Kaguya.webp",
+        "file": "Kimimaro Kaguya.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "dispxrsion"
+          }
+        ],
+        "meta": {
+          "date": 1796826058,
+          "commit-sha": ""
         }
       }
     ],
@@ -47716,6 +47765,44 @@
         ],
         "meta": {
           "date": 1796676396
+        }
+      },
+      {
+        "name": "Lich Automaton Ru",
+        "preview": "Lich Automaton Ru.webp",
+        "file": "Lich Automaton Ru.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Swin-РукаBlood"
+          },
+          {
+            "type": "preview",
+            "url": "https://youtu.be/S7P4UP5nzb8"
+          }
+        ],
+        "meta": {
+          "date": 1796826058,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Troll Warlord Seregapirat Ult",
+        "preview": "Troll Warlord Seregapirat Ult.webp",
+        "file": "Troll Warlord Seregapirat Ult.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "krinj"
+          },
+          {
+            "type": "preview",
+            "url": "https://youtube.com/shorts/9ZqMTsRGkiI?feature=share"
+          }
+        ],
+        "meta": {
+          "date": 1796826058,
+          "commit-sha": ""
         }
       }
     ],
