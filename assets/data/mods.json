@@ -1,6 +1,10 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Avice Aura Invoker",
+      "category": "heroes"
+    },
+    {
       "name": "Naga Siren Bloody Nun",
       "category": "heroes"
     },
@@ -12058,17 +12062,17 @@
         },
         "links": [
           {
-            "type": "modded",
-            "url": "Arthas"
+            "type": "author",
+            "url": "depex"
           },
           {
             "type": "author",
-            "url": "depex"
+            "url": "Harlord"
           }
         ],
         "meta": {
-          "date": 1787471686,
-          "commit-sha": "99f0c37022fc562d598ab15e2785d81a1bda2ff2"
+          "date": 1796794702,
+          "commit-sha": ""
         }
       },
       {
