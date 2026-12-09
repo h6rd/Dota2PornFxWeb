@@ -43,6 +43,76 @@
       'materials/models/props_teams/team_diretide_banner_dire_color_psd_718241c1.vtex_c',
     ]
   };
+
+  const VMAT_SOURCE = {
+    radiant: BASE + 'template/team_banner_radiant.vmat_c',
+    dire: BASE + 'template/team_banner_dire.vmat_c'
+  };
+
+  const VMAT_PATHS = {
+    radiant: [
+      'materials/models/props_teams/bannerbase_radiant.vmat_c',
+      'materials/models/props_teams/team_banner_radiant.vmat_c',
+      'materials/models/props_teams/team_banner_radiant_autumn.vmat_c',
+      'materials/models/props_teams/team_banner_radiant_carnival.vmat_c',
+      'materials/models/props_teams/team_banner_radiant_coloseum.vmat_c',
+      'materials/models/props_teams/team_banner_radiant_desert.vmat_c',
+      'materials/models/props_teams/team_banner_radiant_newyear.vmat_c',
+      'materials/models/props_teams/team_banner_radiant_spring.vmat_c',
+      'materials/models/props_teams/team_banner_radiant_winter.vmat_c',
+      'maps/cavern_assets/models/teams/team_banner_radiant_cavern.vmat_c',
+      'maps/jungle_assets/teams/team_banner_radiant_jungle.vmat_c',
+      'maps/reef_assets/props/teams/team_banner_radiant_reef.vmat_c',
+      'maps/summer_assets/teams/team_banner_radiant_summer.vmat_c',
+      'maps/ti10_assets/banners/team_banner_radiant_ti10.vmat_c',
+      'maps/journey_assets/props/teams/team_banner_journey_radiant.vmat_c',
+      'maps/crownfall_assets/banners/crownfall_banner_radiant.vmat_c',
+      'materials/models/props_carnival/carnival_banner/carnival_team_banner_radiant.vmat_c',
+      'materials/models/props/creep_banners/creep_banner_radiant_pole.vmat_c',
+      'materials/models/props_teams/team_diretide_banner_radiant.vmat_c'
+    ],
+    dire: [
+      'materials/models/props_teams/bannerbase_dire.vmat_c',
+      'materials/models/props_teams/team_banner_dire.vmat_c',
+      'materials/models/props_teams/team_banner_dire_autumn.vmat_c',
+      'materials/models/props_teams/team_banner_dire_burnt.vmat_c',
+      'materials/models/props_teams/team_banner_dire_coloseum.vmat_c',
+      'materials/models/props_teams/team_banner_dire_desert.vmat_c',
+      'materials/models/props_teams/team_banner_dire_spring.vmat_c',
+      'materials/models/props_teams/team_banner_dire_winter.vmat_c',
+      'maps/cavern_assets/models/teams/team_banner_dire_cavern.vmat_c',
+      'maps/jungle_assets/teams/team_banner_dire_jungle.vmat_c',
+      'maps/reef_assets/props/teams/team_banner_dire_reef.vmat_c',
+      'maps/summer_assets/teams/team_banner_dire_summer.vmat_c',
+      'maps/ti10_assets/banners/team_banner_dire_ti10.vmat_c',
+      'maps/journey_assets/props/teams/team_banner_journey_dire.vmat_c',
+      'maps/crownfall_assets/banners/crownfall_banner_dire.vmat_c',
+      'materials/models/props_carnival/carnival_banner/carnival_team_banner_dire.vmat_c',
+      'materials/models/props/creep_banners/creep_banner_dire_pole.vmat_c',
+      'materials/models/props_teams/team_diretide_banner_dire.vmat_c'
+    ]
+  };
+
+  async function loadOriginalVmat(side) {
+    const path = VMAT_SOURCE[side];
+    const url = new URL('/' + path, location.origin).href;
+    const response = await fetch(url, { cache: 'no-cache' });
+    if (!response.ok) {
+      throw new Error(`Missing original ${LABEL[side]} material: ${path} (HTTP ${response.status}). Put the original material file in the banners/template folder.`);
+    }
+    return new Uint8Array(await response.arrayBuffer());
+  }
+
+  async function appendVmatFiles(files, sides) {
+    for (const side of sides) {
+      checkCancel();
+      logLine(`${LABEL[side]}: loading original compiled material…`, 'info');
+      const data = await loadOriginalVmat(side);
+      for (const path of VMAT_PATHS[side]) files.push({ path, data });
+      logLine(`${LABEL[side]}: added ${VMAT_PATHS[side].length} material files`, 'success');
+    }
+  }
+
   const LABEL = { radiant: 'Radiant', dire: 'Dire' };
 
   const texPaths = (side, all) => all ? TEX[side] : TEX[side].slice(0, 1);
@@ -282,7 +352,7 @@
     if (!blob) return;
     el.download.dataset.name = name;
     el.resultText.textContent = `${name} · ${fmtBytes(blob.size)}`;
-    el.installHint.textContent = `${count} texture file${count > 1 ? 's' : ''}. Put ${name} into your game language folder, like any other VPK mod.`;
+    el.installHint.textContent = `${count} VPK files (textures and materials). Put ${name} into your game language folder, like any other VPK mod.`;
   }
 
   async function decodeImage(file) {
@@ -515,6 +585,8 @@
         setProgress((done / list.length) * 85);
         await yieldUI();
       }
+      checkCancel();
+      await appendVmatFiles(files, list);
       checkCancel();
       setStatus('Building VPK…');
       setProgress(92);
