@@ -1,6 +1,26 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Misolo Manta",
+      "category": "sounds"
+    },
+    {
+      "name": "Madara",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Rubick Arcana Ru",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Grid Blocks Trees v2",
+      "category": "trees"
+    },
+    {
+      "name": "Crystal Game Accept",
+      "category": "parts"
+    },
+    {
       "name": "Dota 2 Mod Manager",
       "category": "tools"
     },
@@ -32097,6 +32117,43 @@
         "meta": {
           "date": 1796429301
         }
+      },
+      {
+        "name": "Grid Blocks Trees v2",
+        "styles": [
+          {
+            "label": "Light and Dark",
+            "color": "linear-gradient(135deg, #e4ddc8 50%, #902654 50%)",
+            "preview": "Grid Blocks Trees v2.webp",
+            "file": "Grid Blocks Trees v2.zip"
+          },
+          {
+            "label": "Green",
+            "color": "#6cb248",
+            "preview": "Grid Blocks Trees v2 Green.webp",
+            "file": "Grid Blocks Trees v2 Green.zip"
+          },
+          {
+            "label": "Blue",
+            "color": "#15458b",
+            "preview": "Grid Blocks Trees v2 Blue.webp",
+            "file": "Grid Blocks Trees v2 Blue.zip"
+          }
+        ],
+        "links": [
+          {
+            "type": "author",
+            "url": "Harlord"
+          },
+          {
+            "type": "modded",
+            "url": "Fleece"
+          }
+        ],
+        "meta": {
+          "date": 1796883408,
+          "commit-sha": ""
+        }
       }
     ],
     "hero-items": {
@@ -38432,6 +38489,24 @@
               "meta": {
                 "date": 1796429301
               }
+            },
+            {
+              "name": "Crystal Game Accept",
+              "preview": "Crystal Game Accept.webp",
+              "file": "Crystal Game Accept.zip",
+              "tags": {
+                "css": true
+              },
+              "links": [
+                {
+                  "type": "author",
+                  "url": "YZT"
+                }
+              ],
+              "meta": {
+                "date": 1796883407,
+                "commit-sha": ""
+              }
             }
           ]
         }
@@ -42634,6 +42709,24 @@
         ],
         "meta": {
           "date": 1796826058
+        }
+      },
+      {
+        "name": "Madara",
+        "preview": "Madara.webp",
+        "file": "Madara.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "dispxrsion"
+          }
+        ],
+        "meta": {
+          "date": 1796883408,
+          "commit-sha": ""
         }
       }
     ],
@@ -47800,6 +47893,21 @@
         "meta": {
           "date": 1796826058
         }
+      },
+      {
+        "name": "Rubick Arcana Ru",
+        "preview": "Rubick Arcana Ru.webp",
+        "file": "Rubick Arcana Ru.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Swin-РукаBlood"
+          }
+        ],
+        "meta": {
+          "date": 1796883408,
+          "commit-sha": ""
+        }
       }
     ],
     "sounds": [
@@ -48454,6 +48562,21 @@
         ],
         "meta": {
           "date": 1796300795
+        }
+      },
+      {
+        "name": "Misolo Manta",
+        "preview": "Misolo Manta.webp",
+        "file": "Misolo Manta.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "beedota"
+          }
+        ],
+        "meta": {
+          "date": 1796883408,
+          "commit-sha": ""
         }
       }
     ],
