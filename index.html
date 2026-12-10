@@ -43,7 +43,6 @@
   <script src="assets/theme.js"></script>
   <script src="assets/wallpaper.js" defer></script>
   <link rel="stylesheet" type="text/css" media="screen" href="style.css" />
-  <link rel="stylesheet" type="text/css" media="screen" href="assets/tools/tools.css" />
   <link rel="stylesheet" type="text/css" media="screen" href="assets/events.css" />
   <script src="assets/events.js"></script>
 </head>
@@ -106,9 +105,9 @@
             <span class="material-symbols-rounded">newspaper</span>
             <span class="notes-badge" id="notesBadge"></span>
           </button>
-          <button class="notes-button" id="toolsButton" aria-label="Tools" title="Tools">
+          <a class="notes-button" id="toolsButton" href="tools.html" aria-label="Tools" title="Tools">
             <span class="material-symbols-rounded">construction</span>
-          </button>
+          </a>
           <button class="settings-button account-button" id="accountButton" aria-label="Sign in with Discord"
             title="Account">
             <span class="account-button-icon" data-account-icon><span class="material-symbols-rounded">account_circle</span></span>
@@ -138,6 +137,10 @@
             <span>Notes</span>
             <span class="notes-badge" id="mobileNotesBadge"></span>
           </button>
+          <a class="mobile-menu-item" id="mobileToolsButton" href="tools.html" aria-label="Tools">
+            <span class="material-symbols-rounded">construction</span>
+            <span>Tools</span>
+          </a>
           <button class="mobile-menu-item" id="mobileAccountButton" aria-label="Sign in with Discord">
             <span class="account-button-icon" data-account-icon><span class="material-symbols-rounded">account_circle</span></span>
             <span data-account-label>Sign in</span>
@@ -397,88 +400,6 @@
       <h2 class="info-modal-title" style="margin-bottom: 5px;">Sources</h2>
       <p class="info-modal-text" style="margin-bottom: 20px;">Platforms where some mods come from</p>
       <div class="sources-list" id="sourcesList"></div>
-    </div>
-  </div>
-
-  <!-- tools -->
-  <div id="toolsOverlay" class="info-overlay"></div>
-  <div id="toolsModal" class="info-modal tools-modal" role="dialog" aria-modal="true" aria-labelledby="toolsTitle">
-    <button class="info-modal-close" id="closeToolsModal" aria-label="Close">
-      <span class="material-symbols-rounded">close</span>
-    </button>
-    <header class="tools-header">
-      <h2 class="tools-title" id="toolsTitle">Tools</h2>
-      <p class="tools-sub">Create your own backgrounds, cursors, texts, fonts and banners</p>
-    </header>
-    <div class="tools-pane">
-      <div class="tools-list">
-      <button type="button" class="tools-card" data-tool="wallpaper">
-        <span class="tools-card-icon">
-          <m3e-shape name="4-sided-cookie" data-shape="4-sided-cookie" data-shape-hover="9-sided-cookie" aria-hidden="true"></m3e-shape>
-          <span class="material-symbols-rounded">wallpaper</span>
-        </span>
-        <span class="tools-card-text">
-          <span class="tools-card-title">Wallpaper Creator <span class="tools-card-badge">BETA</span></span>
-          <span class="tools-card-desc">Turn an image, GIF or video into a main menu background.</span>
-        </span>
-        <span class="material-symbols-rounded tools-card-arrow">arrow_forward</span>
-      </button>
-      <button type="button" class="tools-card" data-tool="cursors">
-        <span class="tools-card-icon">
-          <m3e-shape name="arrow" data-shape="arrow" data-shape-hover="circle" aria-hidden="true"></m3e-shape>
-          <span class="material-symbols-rounded">mouse</span>
-        </span>
-        <span class="tools-card-text">
-          <span class="tools-card-title">Cursor Creator</span>
-          <span class="tools-card-desc">Make your own cursor set from images.</span>
-        </span>
-        <span class="material-symbols-rounded tools-card-arrow">arrow_forward</span>
-      </button>
-      <button type="button" class="tools-card" data-tool="localization">
-        <span class="tools-card-icon">
-          <m3e-shape name="puffy" data-shape="puffy" data-shape-hover="4-leaf-clover" aria-hidden="true"></m3e-shape>
-          <span class="material-symbols-rounded">translate</span>
-        </span>
-        <span class="tools-card-text">
-          <span class="tools-card-title">Localization Editor</span>
-          <span class="tools-card-desc">Edit any game text. Your changes can be updated when the game files change.</span>
-        </span>
-        <span class="material-symbols-rounded tools-card-arrow">arrow_forward</span>
-      </button>
-      <button type="button" class="tools-card" data-tool="fonts">
-        <span class="tools-card-icon">
-          <m3e-shape name="bun" data-shape="bun" data-shape-hover="pill" aria-hidden="true"></m3e-shape>
-          <span class="material-symbols-rounded">text_fields</span>
-        </span>
-        <span class="tools-card-text">
-          <span class="tools-card-title">Font Changer <span class="tools-card-badge">BETA</span></span>
-          <span class="tools-card-desc">Replace the interface and title fonts.</span>
-        </span>
-        <span class="material-symbols-rounded tools-card-arrow">arrow_forward</span>
-      </button>
-      <button type="button" class="tools-card" data-tool="banners">
-        <span class="tools-card-icon">
-          <m3e-shape name="6-sided-cookie" data-shape="6-sided-cookie" data-shape-hover="12-sided-cookie" aria-hidden="true"></m3e-shape>
-          <span class="material-symbols-rounded">flag</span>
-        </span>
-        <span class="tools-card-text">
-          <span class="tools-card-title">Banner Editor <span class="tools-card-badge">BETA</span></span>
-          <span class="tools-card-desc">Put your own picture on the Radiant and Dire map banners.</span>
-        </span>
-        <span class="material-symbols-rounded tools-card-arrow">arrow_forward</span>
-      </button>
-      <button type="button" class="tools-card" data-tool="logos">
-        <span class="tools-card-icon">
-          <m3e-shape name="6-sided-cookie" data-shape="6-sided-cookie" data-shape-hover="12-sided-cookie" aria-hidden="true"></m3e-shape>
-          <span class="material-symbols-rounded">shield</span>
-        </span>
-        <span class="tools-card-text">
-          <span class="tools-card-title">Logo Editor <span class="tools-card-badge">BETA</span></span>
-          <span class="tools-card-desc">Put your own picture on the Radiant and Dire base logos</span>
-        </span>
-        <span class="material-symbols-rounded tools-card-arrow">arrow_forward</span>
-      </button>
-      </div>
     </div>
   </div>
 
@@ -1375,7 +1296,6 @@
   <script src="script.js"></script>
   <script>window.D2PFX_API_BASE = 'https://d2pfx-api.hrdq.workers.dev';</script>
   <script src="assets/cloud.js"></script>
-  <script src="assets/tools/tools.js"></script>
   </body>
   
 </html>

@@ -1444,30 +1444,14 @@ function formatAnnouncementDate(value) {
 }
 
 const ANNOUNCEMENT_TOOLS = {
-    'tool:banners': { label: 'Open Banner Editor', icon: 'flag', module: 'banners', open: 'openBannerModal' },
-    'tool:logos': { label: 'Open Logo Editor', icon: 'shield', module: 'logos', open: 'openLogoModal' }
+    'tool:banners': { label: 'Open Banner Editor', icon: 'flag', href: 'tools.html#banners' },
+    'tool:logos': { label: 'Open Logo Editor', icon: 'shield', href: 'tools.html#logos' }
 };
 
-document.addEventListener('click', async (e) => {
+document.addEventListener('click', (e) => {
     const button = e.target.closest('[data-open-tool]');
     if (!button) return;
-    const tool = ANNOUNCEMENT_TOOLS[button.dataset.openTool];
-    e.preventDefault();
-    if (!tool) return;
-    try {
-        if (typeof window[tool.open] !== 'function') await window.ToolsLoader?.load(tool.module);
-    } catch (err) {
-        console.error('Failed to load the tool:', err);
-    }
-    if (typeof window[tool.open] !== 'function') {
-        console.error(`Tool is not available: ${tool.module}`);
-        return;
-    }
-    if (document.getElementById('notesModal')?.classList.contains('active')) {
-        document.getElementById('closeNotesModal')?.click();
-    }
     button.closest('.announcement-toast')?.remove();
-    window[tool.open]();
 });
 
 function renderAnnouncementLinks(urls) {
@@ -1475,7 +1459,7 @@ function renderAnnouncementLinks(urls) {
     const chips = urls.map(url => {
         const tool = ANNOUNCEMENT_TOOLS[url];
         if (tool) {
-            return `<a href="#" class="note-link-chip" data-open-tool="${url}"><span class="material-symbols-rounded">${tool.icon}</span><span>${tool.label}</span></a>`;
+            return `<a href="${tool.href}" class="note-link-chip" data-open-tool="${url}"><span class="material-symbols-rounded">${tool.icon}</span><span>${tool.label}</span></a>`;
         }
         const platform = typeof getPlatformInfo === 'function' ? getPlatformInfo(url) : null;
         const iconHtml = platform
@@ -1857,6 +1841,7 @@ function setupMobileMenu() {
     const mobileSearchInput = document.getElementById('mobileSearchInput');
     const mobileSearchClear = document.getElementById('mobileSearchClear');
     const mobileNotesButton = document.getElementById('mobileNotesButton');
+    const mobileToolsButton = document.getElementById('mobileToolsButton');
     const mobileSettingsButton = document.getElementById('mobileSettingsButton');
     const mobileCartButton = document.getElementById('mobileCartButton');
 
@@ -1896,6 +1881,12 @@ function setupMobileMenu() {
                 if (notesButton) notesButton.click();
             }, 150);
             vibrate(10);
+        });
+    }
+
+    if (mobileToolsButton) {
+        mobileToolsButton.addEventListener('click', () => {
+            mobileMenu.classList.remove('active');
         });
     }
 
@@ -4873,6 +4864,26 @@ function migrateSettingsObject(obj) {
     return obj;
 }
 
+/** Loads the localization store without opening the tools UI. */
+let localizationStorePromise = null;
+function ensureLocalizationStore() {
+    if (window.LocalizationStore) return Promise.resolve(window.LocalizationStore);
+    if (localizationStorePromise) return localizationStorePromise;
+    const loadScript = (src) => new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = src;
+        script.async = false;
+        script.onload = () => resolve();
+        script.onerror = () => { script.remove(); reject(new Error('Failed to load ' + src)); };
+        document.body.appendChild(script);
+    });
+    localizationStorePromise = loadScript('assets/tools/lib/vpk.js')
+        .then(() => loadScript('assets/tools/localization/localization.js'))
+        .then(() => window.LocalizationStore)
+        .catch((err) => { localizationStorePromise = null; throw err; });
+    return localizationStorePromise;
+}
+
 /** Builds the full settings object from localStorage (+ localization edits). */
 async function buildSettingsObject() {
     const s = loadSettings();
@@ -4908,7 +4919,7 @@ async function buildSettingsObject() {
     };
 
     try {
-        if (window.ToolsLoader && !window.LocalizationStore) await window.ToolsLoader.load('localization');
+        if (!window.LocalizationStore) await ensureLocalizationStore();
         if (window.LocalizationStore) {
             const localization = await window.LocalizationStore.exportAll();
             if (localization.length) obj.localization = localization;
@@ -4929,8 +4940,8 @@ async function applySettingsObject(rawObj, opts = {}) {
         Object.assign(styleIndexMap, obj.styles);
     }
     if (obj.assemblies) localStorage.setItem('savedAssemblies', JSON.stringify(obj.assemblies));
-    if (Array.isArray(obj.localization) && obj.localization.length && window.ToolsLoader && !window.LocalizationStore) {
-        await window.ToolsLoader.load('localization');
+    if (Array.isArray(obj.localization) && obj.localization.length && !window.LocalizationStore) {
+        await ensureLocalizationStore();
     }
     if (Array.isArray(obj.localization) && window.LocalizationStore) {
         await window.LocalizationStore.importAll(obj.localization);

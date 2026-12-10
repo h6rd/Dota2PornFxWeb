@@ -458,25 +458,14 @@
   };
 
   function open() {
-    el.overlay.classList.add('active');
     el.modal.classList.add('active');
-    if (typeof window.openModal === 'function') window.openModal();
-    else document.body.classList.add('modal-open');
     renderSaved();
     if (!S.loaded && !S.busy) load(el.lang.value, el.file.value);
   }
 
-  function close() {
-    flushSave();
-    el.overlay.classList.remove('active');
-    el.modal.classList.remove('active');
-    if (typeof window.closeModal === 'function') window.closeModal();
-    else document.body.classList.remove('modal-open');
-  }
-
   function init() {
     el = {
-      overlay: $('localeOverlay'), modal: $('localeModal'), close: $('closeLocaleModal'),
+      modal: $('localeModal'),
       lang: $('lcLang'), file: $('lcFile'), status: $('lcStatus'), bar: $('lcBar'), search: $('lcSearch'), onlyMod: $('lcOnlyMod'), count: $('lcCount'),
       list: $('lcList'), resetBtn: $('lcReset'), buildBtn: $('lcBuild'), pak: $('lcPak'),
       banner: $('lcBanner'), bannerText: $('lcBannerText'), updateBtn: $('lcUpdate'),
@@ -491,9 +480,6 @@
     setSelect(el.lang, LANGS.includes(last[0]) ? last[0] : 'russian');
     setSelect(el.file, FILES.some(f => f[0] === last[1]) ? last[1] : 'dota');
 
-    el.close.addEventListener('click', close);
-    el.overlay.addEventListener('click', close);
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && el.modal.classList.contains('active')) close(); });
 
     el.lang.addEventListener('change', () => requestLoad(el.lang.value, el.file.value));
     el.file.addEventListener('change', () => requestLoad(el.lang.value, el.file.value));

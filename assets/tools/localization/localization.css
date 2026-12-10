@@ -24,7 +24,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding-right: 110px;
+  padding-right: 0;
   min-height: 40px;
 }
 
@@ -117,7 +117,6 @@
   border: 1.5px solid var(--md-sys-color-outline);
   border-radius: 12px;
   background-color: var(--md-sys-color-surface-container);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23999' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: 14px center;
   color: var(--md-sys-color-on-surface);
@@ -510,10 +509,6 @@ code.lc-key {
     gap: 10px;
   }
 
-  .lc-head {
-    padding-right: 96px;
-  }
-
   .lc-head .info-modal-title {
     font-size: 18px;
   }
@@ -581,7 +576,7 @@ code.lc-key {
 }
 
 .lc-head {
-  padding: 0 120px 6px 22px;
+  padding: 0 0 6px;
   min-height: 48px;
 }
 
@@ -641,7 +636,7 @@ code.lc-key {
   border-radius: 20px;
 }
 
-.info-modal.lc-modal .lc-inner .lc-search {
+.lc-modal .lc-inner .lc-search {
   height: 52px;
   padding: 0 20px 0 50px;
   background-position: 18px center;
@@ -712,8 +707,6 @@ code.lc-key {
   gap: 8px 20px;
   padding: 14px 16px 14px 20px;
   border-radius: 24px;
-  background: var(--tl-card);
-  transition: background-color 0.2s var(--tl-ease), border-radius 0.4s var(--tl-spring);
 }
 
 .lc-row::before {
@@ -770,7 +763,7 @@ code.lc-key {
   line-height: 1.45;
 }
 
-.info-modal.lc-modal .lc-inner .lc-ta {
+.lc-modal .lc-inner .lc-ta {
   min-height: 44px;
   padding: 10px 16px;
   border-radius: 16px;
@@ -778,20 +771,20 @@ code.lc-key {
   line-height: 1.45;
 }
 
-.info-modal.lc-modal .lc-inner .lc-ta:hover {
+.lc-modal .lc-inner .lc-ta:hover {
   background-color: var(--md-sys-color-surface-container);
 }
 
-.info-modal.lc-modal .lc-inner .lc-ta:focus {
+.lc-modal .lc-inner .lc-ta:focus {
   border-radius: 16px;
   background-color: var(--md-sys-color-surface-container-low);
 }
 
-.info-modal.lc-modal .lc-row.mod .lc-ta {
+.lc-modal .lc-row.mod .lc-ta {
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--md-sys-color-primary) 55%, transparent);
 }
 
-.info-modal.lc-modal .lc-row.mod .lc-ta:focus {
+.lc-modal .lc-row.mod .lc-ta:focus {
   box-shadow: inset 0 0 0 2px var(--md-sys-color-primary);
 }
 
@@ -822,7 +815,7 @@ code.lc-key {
   color: var(--md-sys-color-primary);
 }
 
-.info-modal.lc-modal .lc-inner .lc-pak {
+.lc-modal .lc-inner .lc-pak {
   width: 72px;
   min-height: 48px;
   height: 48px;
@@ -871,7 +864,7 @@ code.lc-key {
   }
 
   .lc-head {
-    padding: 0 96px 4px 14px;
+    padding: 0 0 4px;
   }
 
   .lc-head .info-modal-title {

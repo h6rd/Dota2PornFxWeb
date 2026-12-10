@@ -363,11 +363,9 @@
   font: inherit;
 }
 
-.info-modal.bn-modal {
-  width: 96vw;
+.tool-panel.bn-modal {
+  width: 100%;
   max-width: 1560px;
-  height: 92vh;
-  max-height: 92vh;
 }
 
 .bn-modal .bn-body {
@@ -407,14 +405,14 @@
 }
 
 @media (max-width: 1100px) {
-  .info-modal.bn-modal {
+  .tool-panel.bn-modal {
     height: auto;
   }
 
   .bn-modal .bn-body {
     display: block;
     height: auto;
-    max-height: 92vh;
+    max-height: none;
     overflow-y: auto;
   }
 
@@ -454,7 +452,7 @@
 }
 
 .bn-modal .bn-preview-panel .upload-preview-inner {
-  padding-top: 56px;
+  padding-top: 20px;
 }
 
 .bn-modal .bn-preview-panel .upload-submit-row {

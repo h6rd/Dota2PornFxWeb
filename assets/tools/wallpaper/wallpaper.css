@@ -958,10 +958,6 @@
   transition: background-color 0.2s var(--tl-ease), box-shadow 0.2s var(--tl-ease), border-radius 0.5s var(--tl-spring);
 }
 
-.wp-drop:hover {
-  border-radius: 40px 28px 40px 28px;
-}
-
 .wp-drop.over {
   background: color-mix(in srgb, var(--md-sys-color-primary) 14%, var(--tl-card));
   box-shadow: inset 0 0 0 3px var(--md-sys-color-primary);
@@ -973,7 +969,7 @@
   width: 80px;
   height: 80px;
   margin-bottom: 8px;
-  border-radius: 28px 20px 28px 20px;
+  border-radius: 20px 20px 20px 20px;
   background: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
   font-size: 40px;

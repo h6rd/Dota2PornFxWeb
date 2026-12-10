@@ -287,6 +287,7 @@ async function main() {
 
   const entries = [
     { loc: SITE, lastmod: today },
+    { loc: `${SITE}tools.html`, lastmod: today },
     { loc: `${SITE}stats.html`, lastmod: today },
     ...cats.map((c) => ({ loc: SITE + pageFileName(c.id), lastmod: c.lastmod })),
   ];

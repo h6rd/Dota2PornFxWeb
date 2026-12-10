@@ -345,24 +345,13 @@
   }
 
   function open() {
-    el.overlay.classList.add('active');
     el.modal.classList.add('active');
-    if (typeof window.openModal === 'function') window.openModal();
-    else document.body.classList.add('modal-open');
     renderPreview();
-  }
-
-  function close() {
-    if (busy && !confirm('Archive is being created. Close anyway?')) return;
-    el.overlay.classList.remove('active');
-    el.modal.classList.remove('active');
-    if (typeof window.closeModal === 'function') window.closeModal();
-    else document.body.classList.remove('modal-open');
   }
 
   function init() {
     el = {
-      overlay: $('fontOverlay'), modal: $('fontModal'), closeBtn: $('closeFontModal'),
+      modal: $('fontModal'),
       mainFile: $('fnMainFile'), mainLabel: $('fnMainLabel'), mainField: $('fnMainField'), metaMain: $('fnMainMeta'),
       titleFile: $('fnTitleFile'), titleLabel: $('fnTitleLabel'), titleField: $('fnTitleField'), metaTitle: $('fnTitleMeta'),
       titleGroup: $('fnTitleGroup'), same: $('fnSame'),
@@ -373,11 +362,6 @@
     };
     if (!el.modal) return;
 
-    el.closeBtn.addEventListener('click', close);
-    el.overlay.addEventListener('click', close);
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && el.modal.classList.contains('active')) close();
-    });
 
     el.mainFile.addEventListener('change', () => { setFont('main', el.mainFile.files[0]); el.mainFile.value = ''; });
     el.titleFile.addEventListener('change', () => { setFont('title', el.titleFile.files[0]); el.titleFile.value = ''; });

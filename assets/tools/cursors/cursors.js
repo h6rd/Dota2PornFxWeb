@@ -600,25 +600,14 @@
   }
 
   function open() {
-    el.overlay.classList.add('active');
     el.modal.classList.add('active');
-    if (typeof window.openModal === 'function') window.openModal();
-    else document.body.classList.add('modal-open');
     renderAll();
     ensureOriginals();
   }
 
-  function close() {
-    if (busy && !confirm('Archive is being created. Close anyway?')) return;
-    el.overlay.classList.remove('active');
-    el.modal.classList.remove('active');
-    if (typeof window.closeModal === 'function') window.closeModal();
-    else document.body.classList.remove('modal-open');
-  }
-
   function init() {
     el = {
-      overlay: $('cursorOverlay'), modal: $('cursorModal'), closeBtn: $('closeCursorModal'),
+      modal: $('cursorModal'),
       list: $('crList'), count: $('crCount'), title: $('crTitle'),
       editor: $('crEditor'), stage: $('crStage'), canvas: $('crCanvas'),
       file: $('crFile'), allFile: $('crAllFile'),
@@ -652,11 +641,6 @@
       if (!e.target.closest('.cr-col, .cr-body')) e.preventDefault();
     }, { passive: false });
 
-    el.closeBtn.addEventListener('click', close);
-    el.overlay.addEventListener('click', close);
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && el.modal.classList.contains('active')) close();
-    });
 
     el.choose.addEventListener('click', () => el.file.click());
     el.file.addEventListener('change', () => { setImage(active, el.file.files[0]); el.file.value = ''; });

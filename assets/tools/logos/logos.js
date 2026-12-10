@@ -275,7 +275,7 @@ void main() {
   }
 
   function initGL() {
-    const gl = el.canvas.getContext('webgl2', { antialias: true, alpha: false });
+    const gl = el.canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true });
     if (!gl) { GL.ok = false; return false; }
     const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
     const p = gl.createProgram();
@@ -365,7 +365,7 @@ void main() {
     M = m4.mul(m4.rotX(GL.pitch), m4.mul(m4.rotY(GL.yaw), M));
     const V = m4.trans(0, 0, -dist), P = m4.persp(28 * Math.PI / 180, vw / CH, 0.1, 20);
     gl.viewport(vx, 0, vw, CH); gl.scissor(vx, 0, vw, CH);
-    gl.clearColor(0.06, 0.06, 0.08, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(GL.prog);
     gl.uniformMatrix4fv(GL.loc.uMVP, false, m4.mul(P, m4.mul(V, M)));
     gl.uniformMatrix4fv(GL.loc.uModel, false, M);
@@ -388,7 +388,7 @@ void main() {
   function render() {
     const gl = GL.gl; if (!gl) return;
     gl.enable(gl.SCISSOR_TEST); gl.enable(gl.DEPTH_TEST);
-    gl.viewport(0, 0, CW, CH); gl.scissor(0, 0, CW, CH); gl.clearColor(0.06, 0.06, 0.08, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.viewport(0, 0, CW, CH); gl.scissor(0, 0, CW, CH); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     drawSide('radiant', 0, CW / 2);
     drawSide('dire', CW / 2, CW / 2);
   }
@@ -408,16 +408,18 @@ void main() {
   function syncUI() {
     for (const s of SIDES) {
       const sd = S.sides[s], f = el.fields[s];
-      f.label.textContent = sd.name || 'Choose file…';
+      f.label.textContent = sd.name || 'Choose image…';
       f.clear.disabled = !sd.img;
       syncControls(s);
     }
     el.drop.hidden = SIDES.some(s => source(S.sides[s]) || S.sides[s].model);
+    const tagL = el.stage.querySelector('.lg-tag-l'), tagR = el.stage.querySelector('.lg-tag-r');
+    if (tagL) tagL.classList.toggle('active', !!used(S.sides.radiant));
+    if (tagR) tagR.classList.toggle('active', !!used(S.sides.dire));
     const parts = SIDES.filter(s => used(S.sides[s])).map(s => {
       const im = S.sides[s].img, sq = iw(im) === ih(im);
       return `${LABEL[s]} ${iw(im)}×${ih(im)}${sq ? '' : ' (cropped to a square)'}`;
     });
-    el.info.textContent = parts.length ? parts.join(' · ') : 'Showing the original logos.';
     updateGenerateBtn(); redraw();
   }
 
@@ -443,7 +445,6 @@ void main() {
     if (!blob) return;
     el.download.dataset.name = name;
     el.resultText.textContent = `${name} · ${fmtBytes(blob.size)}`;
-    el.installHint.textContent = `${count} files (textures and materials). Put ${name} into your game language folder, like any other VPK mod.`;
   }
 
   async function decodeImage(file) {
@@ -536,7 +537,7 @@ void main() {
       const done = () => { worker?.terminate(); if (url) URL.revokeObjectURL(url); };
       const fallback = () => { done(); try { resolve(sync()); } catch (e) { reject(e); } };
       try {
-        const lib = new URL(BASE + 'vtex.js', document.baseURI).href;
+        const lib = new URL('assets/tools/lib/vtex.js', document.baseURI).href;
         const code = `importScripts(${JSON.stringify(lib)});
           onmessage = (e) => {
             const out = VTexCompiler.compile(e.data.rgba, e.data.w, e.data.h, e.data.opts);
@@ -645,10 +646,7 @@ void main() {
   }
 
   async function open() {
-    el.overlay.classList.add('active');
     el.modal.classList.add('active');
-    if (typeof window.openModal === 'function') window.openModal();
-    else document.body.classList.add('modal-open');
     const unsupported = checkSupport();
     if (unsupported) setStatus(unsupported, 'error');
     if (!GL.gl && GL.ok) {
@@ -662,18 +660,9 @@ void main() {
     syncUI();
   }
 
-  function close() {
-    if (S.busy && !confirm('Generation is in progress. Cancel it and close?')) return;
-    S.cancel = true;
-    el.overlay.classList.remove('active');
-    el.modal.classList.remove('active');
-    if (typeof window.closeModal === 'function') window.closeModal();
-    else document.body.classList.remove('modal-open');
-  }
-
   function init() {
     el = {
-      overlay: $('logosOverlay'), modal: $('logosModal'), closeBtn: $('closeLogosModal'),
+      modal: $('logosModal'),
       fields: {
         radiant: { file: $('lgFileRadiant'), label: $('lgLabelRadiant'), clear: $('lgClearRadiant') },
         dire: { file: $('lgFileDire'), label: $('lgLabelDire'), clear: $('lgClearDire') }
@@ -687,9 +676,6 @@ void main() {
     if (el.modal.dataset.lgInit) return;
     el.modal.dataset.lgInit = '1';
 
-    el.closeBtn.addEventListener('click', close);
-    el.overlay.addEventListener('click', close);
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && el.modal.classList.contains('active')) close(); });
 
     SIDES.forEach(s => {
       const f = el.fields[s];
@@ -713,7 +699,6 @@ void main() {
     };
     el.modal.setAttribute('data-lenis-prevent', '');
     el.modal.addEventListener('wheel', (e) => { e.stopPropagation(); if (!canScroll(e.target, e.deltaY)) e.preventDefault(); }, { passive: false });
-    el.overlay.addEventListener('wheel', (e) => { e.stopPropagation(); e.preventDefault(); }, { passive: false });
 
     bindStage();
     el.generate.addEventListener('click', () => { if (S.busy) { S.cancel = true; updateGenerateBtn(); return; } generate(); });

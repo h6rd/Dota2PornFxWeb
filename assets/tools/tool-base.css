@@ -42,7 +42,6 @@
 
 .upload-form-title {
   margin: 0 0 20px 0;
-  padding-right: 40px;
 }
 
 .upload-preview-panel {
@@ -689,11 +688,6 @@
 .upload-mod-modal *::after {
   transition-property: background-color, border-color, color, opacity, box-shadow;
   transition-duration: 0.15s;
-}
-
-.upload-mod-modal .info-modal-close {
-  transition: background 0.2s cubic-bezier(0.2, 0, 0, 1),
-    transform 0.15s cubic-bezier(0.2, 0, 0, 1);
 }
 
 .upload-preview-card {
@@ -1361,7 +1355,7 @@ a.upload-history-item:hover {
   margin: 0 4px;
 }
 
-/* Expressive slider (fill is driven by --tl-pct, kept in sync by tools.js) */
+/* Expressive slider (fill is driven by --tl-pct, kept in sync by each tool script) */
 :is(.upload-mod-modal, .cr-modal, .fc-modal, .lc-modal) input[type="range"] {
   --tl-pct: 50%;
   -webkit-appearance: none;
@@ -1415,11 +1409,6 @@ a.upload-history-item:hover {
   background: var(--md-sys-color-primary);
 }
 
-/* Back button */
-.tools-back {
-  background: var(--md-sys-color-surface-container-highest);
-}
-
 @media (max-width: 760px) {
   :is(.upload-mod-modal, .cr-modal, .fc-modal) {
     border-radius: 28px;
@@ -1441,7 +1430,6 @@ a.upload-history-item:hover {
   .upload-form-title {
     font-size: 26px;
     line-height: 34px;
-    padding-right: 96px;
   }
 }
 

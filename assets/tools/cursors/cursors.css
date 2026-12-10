@@ -9,7 +9,7 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 20px 120px 14px 28px;
+  padding: 20px 28px 14px;
   flex: 0 0 auto;
 }
 
@@ -364,8 +364,9 @@
 .cr-test-hint {
   padding: 4px 10px;
   border-radius: 10px;
-  background: rgba(0, 0, 0, 0.6);
-  color: #fff;
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  opacity: 90%;
   font-size: 12px;
   text-align: center;
   pointer-events: none;
@@ -674,7 +675,7 @@
 }
 
 .cr-head {
-  padding: 26px 120px 18px 32px;
+  padding: 26px 32px 18px;
 }
 
 .cr-head .info-modal-title {
@@ -890,9 +891,9 @@
 .cr-empty .material-symbols-rounded {
   display: grid;
   place-items: center;
-  width: 80px;
-  height: 80px;
-  border-radius: 28px 20px 28px 20px;
+  width: 60px;
+  height: 60px;
+  border-radius: 20px 20px 20px 20px;
   background: var(--md-sys-color-secondary-container);
   color: var(--md-sys-color-on-secondary-container);
   font-size: 40px;
@@ -1007,7 +1008,7 @@
 
 @media (max-width: 900px) {
   .cr-head {
-    padding: 20px 72px 12px 22px;
+    padding: 20px 22px 12px;
   }
 
   .cr-head .info-modal-title {

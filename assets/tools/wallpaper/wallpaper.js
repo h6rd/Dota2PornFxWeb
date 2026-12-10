@@ -965,7 +965,7 @@
     const b = S.busy;
     el.generateBtn.classList.toggle('is-cancel', b);
     el.genIcon.textContent = b ? 'close' : 'movie_edit';
-    el.genText.textContent = b ? (S.cancel ? 'Cancelling…' : 'Cancel') : 'Generate VPK';
+    el.genText.textContent = b ? (S.cancel ? 'Cancelling…' : 'Cancel') : 'Create VPK';
     el.generateBtn.disabled = b ? S.cancel : !S.src;
   }
 
@@ -983,7 +983,6 @@
     if (blob) {
       el.downloadBtn.dataset.name = name;
       el.resultText.textContent = `${name} · ${fmtBytes(blob.size)}`;
-      el.installHint.textContent = `Put ${name} into your game language folder, like any other VPK mods.`;
     }
   }
 
@@ -1369,29 +1368,15 @@
   }
 
   function open() {
-    el.overlay.classList.add('active');
     el.modal.classList.add('active');
-    if (typeof window.openModal === 'function') window.openModal();
-    else document.body.classList.add('modal-open');
     if (S.src) startLoop();
     const unsupported = checkSupport();
     if (unsupported) setStatus(unsupported, 'error');
   }
 
-  function close() {
-    if (S.busy && !confirm('Generation is in progress. Cancel it and close?')) return;
-    S.cancel = true;
-    el.overlay.classList.remove('active');
-    el.modal.classList.remove('active');
-    if (typeof window.closeModal === 'function') window.closeModal();
-    else document.body.classList.remove('modal-open');
-    if (isTimed()) { S.src.player.pause(); updatePlayIcon(); }
-    stopLoop();
-  }
-
   function init() {
     el = {
-      overlay: $('wallpaperOverlay'), modal: $('wallpaperModal'), closeBtn: $('closeWallpaperModal'),
+      modal: $('wallpaperModal'),
       workspace: $('wpWorkspace'),
       file: $('wpFile'), fileLabel: $('wpFileLabel'), dropzone: $('wpDrop'),
       stage: $('wpStage'), canvas: $('wpCanvas'),
@@ -1427,11 +1412,6 @@
         if (id === 'wallpaperAboutLink') $('closeModal')?.click();
         setTimeout(open, id === 'wallpaperAboutLink' ? 150 : 0);
       });
-    });
-    el.closeBtn.addEventListener('click', close);
-    el.overlay.addEventListener('click', close);
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && el.modal.classList.contains('active')) close();
     });
 
     el.file.addEventListener('change', () => { loadFile(el.file.files[0]); el.file.value = ''; });
@@ -1508,4 +1488,8 @@
   else init();
 
   window.openWallpaperModal = open;
+  window.pauseWallpaperTool = () => {
+    stopLoop();
+    if (isTimed()) { S.src.player.pause(); updatePlayIcon(); }
+  };
 })();

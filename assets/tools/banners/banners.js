@@ -295,9 +295,6 @@
   function render() {
     const ctx = el.ctx;
     ctx.clearRect(0, 0, CW, CH);
-    const bg = ctx.createLinearGradient(0, 0, 0, CH);
-    bg.addColorStop(0, '#17171d'); bg.addColorStop(1, '#0b0b0f');
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, CW, CH);
     if (!S.layout) return;
 
     const cells = [{ side: 'radiant', cx: 240 }, { side: 'dire', cx: 720 }];
@@ -316,7 +313,7 @@
         const x0 = c.cx - size / 2;
         ctx.save(); ctx.beginPath(); ctx.rect(x0, top, size, size); ctx.clip();
         for (let y = 0; y < size; y += 16) for (let x = 0; x < size; x += 16) {
-          ctx.fillStyle = ((x + y) / 16) % 2 ? '#2c2c33' : '#24242a'; ctx.fillRect(x0 + x, top + y, 16, 16);
+          ctx.fillStyle = ((x + y) / 16) % 2 ? 'rgba(128,128,128,0.22)' : 'rgba(128,128,128,0.12)'; ctx.fillRect(x0 + x, top + y, 16, 16);
         }
         ctx.drawImage(sideSource(c.side), x0, top, size, size);
         ctx.restore();
@@ -335,7 +332,7 @@
     el.sideBtns.forEach(b => b.classList.toggle('active', b.dataset.side === S.side));
     for (const s of ['radiant', 'dire']) { const d = el.dots[s]; if (d) d.classList.toggle('on', used(S.sides[s])); }
     el.sideName.textContent = LABEL[S.side];
-    el.fileLabel.textContent = sd.name || 'Choose file…';
+    el.fileLabel.textContent = sd.name || 'Choose image…';
     el.modeBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === sd.mode));
     el.fitOnly.forEach(n => { n.style.display = sd.mode === 'fit' ? '' : 'none'; });
     el.modeHint.textContent = sd.mode === 'fit'
@@ -365,7 +362,7 @@
     const b = S.busy;
     el.generate.classList.toggle('is-cancel', b);
     el.genIcon.textContent = b ? 'close' : 'flag';
-    el.genText.textContent = b ? (S.cancel ? 'Cancelling…' : 'Cancel') : 'Generate VPK';
+    el.genText.textContent = b ? (S.cancel ? 'Cancelling…' : 'Cancel') : 'Create VPK';
     el.generate.disabled = b ? S.cancel : !any;
   }
 
@@ -383,7 +380,6 @@
     if (!blob) return;
     el.download.dataset.name = name;
     el.resultText.textContent = `${name} · ${fmtBytes(blob.size)}`;
-    el.installHint.textContent = `${count} VPK files (textures, materials and models). Put ${name} into your game language folder, like any other VPK mod.`;
   }
 
   async function decodeImage(file) {
@@ -563,7 +559,7 @@
       const done = () => { worker?.terminate(); if (url) URL.revokeObjectURL(url); };
       const fallback = () => { done(); try { resolve(sync()); } catch (e) { reject(e); } };
       try {
-        const lib = new URL(BASE + 'vtex.js', document.baseURI).href;
+        const lib = new URL('assets/tools/lib/vtex.js', document.baseURI).href;
         const code = `importScripts(${JSON.stringify(lib)});
           onmessage = (e) => {
             const out = VTexCompiler.compile(e.data.rgba, e.data.size, e.data.size, { format: e.data.format, mips: true });
@@ -650,10 +646,7 @@
   }
 
   async function open() {
-    el.overlay.classList.add('active');
     el.modal.classList.add('active');
-    if (typeof window.openModal === 'function') window.openModal();
-    else document.body.classList.add('modal-open');
     primary = getComputedStyle(el.modal).getPropertyValue('--md-sys-color-primary').trim() || primary;
     try { await loadLayout(); } catch (e) { setStatus(e.message, 'error'); return; }
     const unsupported = checkSupport();
@@ -662,19 +655,9 @@
     loadGallery();
   }
 
-  function close() {
-    if (S.busy && !confirm('Generation is in progress. Cancel it and close?')) return;
-    S.cancel = true;
-    el.overlay.classList.remove('active');
-    el.modal.classList.remove('active');
-    if (typeof window.closeModal === 'function') window.closeModal();
-    else document.body.classList.remove('modal-open');
-    stopLoop();
-  }
-
   function init() {
     el = {
-      overlay: $('bannersOverlay'), modal: $('bannersModal'), closeBtn: $('closeBannersModal'),
+      modal: $('bannersModal'),
       sideBtns: [...document.querySelectorAll('#bnSide [data-side]')],
       dots: { radiant: document.querySelector('[data-dot="radiant"]'), dire: document.querySelector('[data-dot="dire"]') },
       sideName: $('bnSideName'), file: $('bnFile'), fileLabel: $('bnFileLabel'),
@@ -692,9 +675,6 @@
     if (!el.modal) return;
     el.ctx = el.canvas.getContext('2d');
 
-    el.closeBtn.addEventListener('click', close);
-    el.overlay.addEventListener('click', close);
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && el.modal.classList.contains('active')) close(); });
 
     el.sideBtns.forEach(b => b.addEventListener('click', () => { S.side = b.dataset.side; syncUI(); }));
     el.file.addEventListener('change', () => { loadFile(el.file.files[0], S.side); el.file.value = ''; });
@@ -731,13 +711,13 @@
     };
     el.modal.setAttribute('data-lenis-prevent', '');
     el.modal.addEventListener('wheel', (e) => { e.stopPropagation(); if (!canScroll(e.target, e.deltaY)) e.preventDefault(); }, { passive: false });
-    el.overlay.addEventListener('wheel', (e) => { e.stopPropagation(); e.preventDefault(); }, { passive: false });
 
     bindStage();
     el.generate.addEventListener('click', () => { if (S.busy) { S.cancel = true; updateGenerateBtn(); return; } generate(); });
     el.download.addEventListener('click', download);
 
     window.openBannerModal = open;
+    window.pauseBannerTool = stopLoop;
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
