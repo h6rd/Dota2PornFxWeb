@@ -34,7 +34,8 @@
     cursors: () => window.openCursorModal && window.openCursorModal(),
     localization: () => window.openLocalizationModal && window.openLocalizationModal(),
     fonts: () => window.openFontModal && window.openFontModal(),
-    banners: () => window.openBannerModal && window.openBannerModal()
+    banners: () => window.openBannerModal && window.openBannerModal(),
+    logos: () => window.openLogoModal && window.openLogoModal()
   };
 
   const BASE = 'assets/tools/';
@@ -73,6 +74,12 @@
       css: [BASE_CSS, BASE + 'banners/banners.css'],
       libs: [VPK, BASE + 'banners/vtex.js'],
       js: BASE + 'banners/banners.js'
+    },
+    logos: {
+      html: BASE + 'logos/logos.html',
+      css: [BASE_CSS, BASE + 'banners/banners.css', BASE + 'logos/logos.css'],
+      libs: [VPK, BASE + 'logos/vtex.js', BASE + 'logos/vmat.js', BASE + 'logos/logomaps.js'],
+      js: BASE + 'logos/logos.js'
     }
   };
 

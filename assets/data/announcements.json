@@ -73,5 +73,13 @@
     "urls": [
       "tool:banners"
     ]
+  },
+  {
+    "time": "",
+    "type": "info",
+    "text": "New Logo Editor: make your own team logos.",
+    "urls": [
+      "tool:logos"
+    ]
   }
 ]

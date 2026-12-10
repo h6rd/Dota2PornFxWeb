@@ -1444,7 +1444,8 @@ function formatAnnouncementDate(value) {
 }
 
 const ANNOUNCEMENT_TOOLS = {
-    'tool:banners': { label: 'Open Banner Editor', icon: 'flag', module: 'banners', open: 'openBannerModal' }
+    'tool:banners': { label: 'Open Banner Editor', icon: 'flag', module: 'banners', open: 'openBannerModal' },
+    'tool:logos': { label: 'Open Logo Editor', icon: 'shield', module: 'logos', open: 'openLogoModal' }
 };
 
 document.addEventListener('click', async (e) => {

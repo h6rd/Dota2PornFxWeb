@@ -1,0 +1,117 @@
+<div id="logosOverlay" class="info-overlay"></div>
+<div id="logosModal" class="info-modal upload-mod-modal bn-modal lg-modal" role="dialog" aria-modal="true"
+  aria-labelledby="lgTitle">
+  <button class="tools-back" data-tools-back aria-label="Back to tools" title="Back to tools">
+    <span class="material-symbols-rounded">arrow_back</span>
+  </button>
+  <button class="info-modal-close" id="closeLogosModal" aria-label="Close">
+    <span class="material-symbols-rounded">close</span>
+  </button>
+  <div class="upload-modal-body bn-body">
+
+    <div class="upload-form-panel">
+      <div class="upload-form-panel-inner bn-form">
+        <h2 class="info-modal-title upload-form-title" id="lgTitle">Logo Editor <span class="bn-beta">BETA</span></h2>
+        <p class="lg-note">Choose a picture for Radiant and Dire</p>
+
+        <div class="lg-pick">
+          <span class="lg-pick-title">Radiant</span>
+          <div class="md3-file-field">
+            <input type="file" id="lgFileRadiant" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp">
+            <label for="lgFileRadiant" class="md3-file-field-btn">
+              <span class="material-symbols-rounded">upload_file</span>
+              <span id="lgLabelRadiant">Choose file…</span>
+            </label>
+          </div>
+          <button type="button" class="settings-action-btn bn-mini" id="lgClearRadiant" title="Remove" disabled>
+            <span class="material-symbols-rounded">delete</span>
+          </button>
+          <div class="lg-adjust" id="lgAdjustRadiant" hidden>
+            <label>Zoom<input type="range" id="lgZoomRadiant" min="100" max="800" value="100"
+                aria-label="Radiant Zoom"></label>
+            <label>Left / right<input type="range" id="lgXRadiant" min="-100" max="100" value="0"
+                aria-label="Radiant Left / right"></label>
+            <label>Up / down<input type="range" id="lgYRadiant" min="-100" max="100" value="0"
+                aria-label="Radiant Up / down"></label>
+            <label>Relief<input type="range" id="lgReliefRadiant" min="0" max="200" value="100"
+                aria-label="Radiant Relief"></label>
+            <label>Glow<input type="range" id="lgGlowRadiant" min="0" max="200" value="100"
+                aria-label="Radiant Glow"></label>
+            <button type="button" class="settings-action-btn bn-mini" id="lgResetRadiant">Reset</button>
+          </div>
+        </div>
+
+        <div class="lg-pick">
+          <span class="lg-pick-title">Dire</span>
+          <div class="md3-file-field">
+            <input type="file" id="lgFileDire" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp">
+            <label for="lgFileDire" class="md3-file-field-btn">
+              <span class="material-symbols-rounded">upload_file</span>
+              <span id="lgLabelDire">Choose file…</span>
+            </label>
+          </div>
+          <button type="button" class="settings-action-btn bn-mini" id="lgClearDire" title="Remove" disabled>
+            <span class="material-symbols-rounded">delete</span>
+          </button>
+          <div class="lg-adjust" id="lgAdjustDire" hidden>
+            <label>Zoom<input type="range" id="lgZoomDire" min="100" max="800" value="100"
+                aria-label="Dire Zoom"></label>
+            <label>Left / right<input type="range" id="lgXDire" min="-100" max="100" value="0"
+                aria-label="Dire Left / right"></label>
+            <label>Up / down<input type="range" id="lgYDire" min="-100" max="100" value="0"
+                aria-label="Dire Up / down"></label>
+            <label>Relief<input type="range" id="lgReliefDire" min="0" max="200" value="100"
+                aria-label="Dire Relief"></label>
+            <label>Glow<input type="range" id="lgGlowDire" min="0" max="200" value="100" aria-label="Dire Glow"></label>
+            <button type="button" class="settings-action-btn bn-mini" id="lgResetDire">Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="upload-preview-panel bn-preview-panel">
+      <div class="upload-preview-inner">
+        <div class="bn-preview-head">
+          <h2 class="info-modal-title upload-preview-title">Preview</h2>
+        </div>
+
+        <div class="bn-stage" id="lgStage">
+          <canvas id="lgCanvas" width="960" height="720"></canvas>
+          <span class="lg-tag lg-tag-l">Radiant</span><span class="lg-tag lg-tag-r">Dire</span>
+          <div class="bn-drop" id="lgDrop">
+            <span class="material-symbols-rounded">add_photo_alternate</span>
+            <p>Drop an image on Radiant or Dire</p>
+          </div>
+        </div>
+        <div class="bn-info-row">
+          <div class="bn-info" id="lgInfo"></div>
+        </div>
+        <p class="lg-note">Drag to rotate, move the cursor to move the light. Preview is approximate.</p>
+
+        <div class="bn-result" id="lgResult" style="display:none;">
+          <span class="material-symbols-rounded">check_circle</span>
+          <div class="bn-result-text">
+            <strong id="lgResultText"></strong>
+            <p id="lgInstallHint"></p>
+          </div>
+          <button type="button" class="upload-submit-btn" id="lgDownload">
+            <span class="upload-submit-icon material-symbols-rounded">download</span>
+            <span class="upload-submit-text">Download</span>
+          </button>
+        </div>
+        <div class="upload-submit-row">
+          <button type="button" class="upload-submit-btn" id="lgGenerate" disabled>
+            <span class="upload-submit-icon material-symbols-rounded" id="lgGenIcon">flag</span>
+            <span class="upload-submit-text" id="lgGenText">Create VPK</span>
+          </button>
+          <div class="upload-progress-wrap" id="lgProgressWrap" style="display:none;">
+            <m3e-linear-progress-indicator id="lgProgressBar" variant="wavy" value="0"
+              max="100"></m3e-linear-progress-indicator>
+            <span class="upload-progress-pct" id="lgProgressPct">0%</span>
+          </div>
+        </div>
+        <div id="lgStatus" class="upload-status bn-status"></div>
+      </div>
+    </div>
+  </div>
+</div>
