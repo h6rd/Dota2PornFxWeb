@@ -1,6 +1,10 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Dota 2 Mod Manager",
+      "category": "tools"
+    },
+    {
       "name": "Kimimaro Kaguya",
       "category": "backgrounds"
     },
@@ -2467,10 +2471,6 @@
     {
       "name": "Abaddon Abbaddon Everblack",
       "category": "heroes"
-    },
-    {
-      "name": "Dota 2 Mod Manager",
-      "category": "tools"
     },
     {
       "name": "Crystal Interface",
