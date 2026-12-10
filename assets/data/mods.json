@@ -1,6 +1,14 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Winter Samurai The Last Battl",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Snow Leopard Christmas Paw",
+      "category": "backgrounds"
+    },
+    {
       "name": "Milky Pink Match Finding",
       "category": "parts"
     },
@@ -42981,6 +42989,39 @@
         ],
         "meta": {
           "date": 1796912640
+        }
+      },
+      {
+        "name": "Snow Leopard Christmas Paw",
+        "preview": "Snow Leopard Christmas Paw.webp",
+        "file": "Snow Leopard Christmas Paw.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "шемле"
+          }
+        ],
+        "meta": {
+          "date": 1796914311,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Winter Samurai The Last Battl",
+        "preview": "Winter Samurai The Last Battl.webp",
+        "file": "Winter Samurai The Last Battl.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "шемле"
+          }
+        ],
+        "meta": {
+          "date": 1796914311,
+          "commit-sha": ""
         }
       }
     ],
