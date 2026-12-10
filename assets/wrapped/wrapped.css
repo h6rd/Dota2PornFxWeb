@@ -756,14 +756,13 @@
 }
 
 .wr-slide.on .wr-globe {
-    animation: globeIn 1.1s var(--spring) .2s backwards
+    animation: globeIn .9s cubic-bezier(.22, 1, .36, 1) .1s backwards
 }
 
 @keyframes globeIn {
     from {
         opacity: 0;
-        scale: .55;
-        rotate: -35deg
+        scale: .88
     }
 }
 
@@ -797,17 +796,6 @@
 
 .wr-list li.hl em {
     opacity: 1
-}
-
-/* heroes still waiting */
-.wr-waiting .wr-chip {
-    rotate: calc((var(--z) - 1)*-14deg)
-}
-
-.wr-waiting .wr-chip b {
-    margin-left: .5em;
-    opacity: .7;
-    font-weight: 800
 }
 
 @media (max-height:780px) {
