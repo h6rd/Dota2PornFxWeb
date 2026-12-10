@@ -95,7 +95,7 @@
 
   async function loadOriginalVmat(side) {
     const path = VMAT_SOURCE[side];
-    const url = new URL('/' + path, location.origin).href;
+    const url = new URL(path, document.baseURI).href;
     const response = await fetch(url, { cache: 'no-cache' });
     if (!response.ok) {
       throw new Error(`Missing original ${LABEL[side]} material: ${path} (HTTP ${response.status}). Put the original material file in the banners/template folder.`);
@@ -125,7 +125,7 @@
 
   async function loadOriginalVmdl(side) {
     const path = VMDL_SOURCE[side];
-    const url = new URL('/' + path, location.origin).href;
+    const url = new URL(path, document.baseURI).href;
     const response = await fetch(url, { cache: 'no-cache' });
     if (!response.ok) {
       throw new Error(`Missing original ${LABEL[side]} model: ${path} (HTTP ${response.status}). Put the original model file in the banners/template folder.`);
