@@ -18,8 +18,6 @@
   const GITHUB_DATA = 'https://raw.githubusercontent.com/h6rd/Dota2PornFxWeb/main/assets/data';
   const API_DATA = 'https://d2pfx-counter.hrdqfck.workers.dev';
   const TOPOJSON_URL = 'https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js';
-  const D3_ARRAY_URL = 'https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js';
-  const D3_GEO_URL = 'https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js';
   const LAND_URL = 'https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/land-110m.json';
   const CENTROIDS = (() => {
     const raw = 'RU,61,99;UA,49,32;BY,53.7,27.9;PL,52,19.4;DE,51.2,10.4;FR,46.6,2.5;GB,54,-2.5;IE,53.2,-8;ES,40,-3.7;PT,39.6,-8;IT,42.8,12.5;NL,52.2,5.5;BE,50.6,4.7;LU,49.8,6.1;CH,46.8,8.2;AT,47.6,14.1;CZ,49.8,15.5;SK,48.7,19.5;HU,47.2,19.5;RO,45.9,25;BG,42.7,25.5;GR,39,22;RS,44,21;HR,45.1,15.2;SI,46.1,14.8;BA,44,17.7;ME,42.7,19.3;MK,41.6,21.7;AL,41.1,20;XK,42.6,20.9;MD,47.2,28.4;LT,55.3,23.9;LV,56.9,24.9;EE,58.7,25.5;FI,64,26;SE,62,15;NO,61,9;DK,56,10;IS,64.9,-18.6;MT,35.9,14.4;CY,35,33;TR,39,35;GE,42.2,43.5;AM,40.2,45;AZ,40.3,47.7;KZ,48,67;UZ,41.4,64.5;KG,41.5,74.6;TJ,38.9,71;TM,39,59;MN,46.9,103.8;CN,35,103;JP,36.2,138.3;KR,36.5,127.9;KP,40,127;TW,23.7,121;HK,22.3,114.2;IN,22,79;PK,30,70;BD,23.7,90.3;LK,7.9,80.7;NP,28.4,84;MM,21.9,96;TH,15.5,101;VN,16,107.8;LA,18.2,103.9;KH,12.6,104.9;MY,4.2,102;SG,1.35,103.8;ID,-2.5,118;PH,12.9,122.8;BN,4.5,114.7;IL,31.4,35;PS,31.9,35.2;LB,33.9,35.9;JO,31,36.5;SY,35,38.5;IQ,33,43.7;IR,32.4,53.7;SA,24,45;AE,24,54;QA,25.3,51.2;KW,29.3,47.5;BH,26,50.5;OM,21.5,55.9;YE,15.6,48;AF,33.9,67.7;EG,26.8,30.8;LY,27,17;TN,34,9;DZ,28,2.6;MA,31.8,-7;SD,15,30;ET,9,40;KE,0.2,37.9;TZ,-6.4,34.9;UG,1.4,32.3;NG,9.1,8.7;GH,7.9,-1;CI,7.5,-5.5;SN,14.5,-14.5;CM,5.7,12.7;AO,-11.2,17.9;ZA,-29,24;ZW,-19,29.9;ZM,-13.1,27.8;MZ,-18.7,35.5;MG,-19,46.9;NA,-22,17;BW,-22.3,24.7;CD,-2.9,23.6;ML,17.6,-4;NE,17.6,8;TD,15.5,18.7;MR,20,-10.9;SO,5,46;RW,-1.9,29.9;MU,-20.3,57.6;US,39.8,-98.6;CA,56,-96;MX,23.6,-102.5;GT,15.7,-90.2;HN,14.8,-86.6;SV,13.8,-88.9;NI,12.9,-85;CR,9.9,-84;PA,8.5,-80;CU,21.5,-79.5;DO,18.9,-70.5;HT,19,-72.7;JM,18.1,-77.3;PR,18.2,-66.5;TT,10.5,-61.3;CO,4.6,-74.3;VE,7,-66;EC,-1.4,-78.4;PE,-9.2,-75;BO,-16.7,-64.7;BR,-10,-52;PY,-23.4,-58.4;UY,-32.8,-56;AR,-34,-64;CL,-30,-71;AU,-25.7,134;NZ,-41,172;PG,-6.3,143.9;FJ,-17.7,178';
@@ -37,15 +35,50 @@
       document.head.appendChild(s);
     });
   }
+  function buildLandDots(landGeo, total = 16000) {
+    const W = 720, H = 360, c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#fff'; g.beginPath();
+    const geoms = [];
+    const collect = (o) => {
+      if (!o) return;
+      if (o.type === 'FeatureCollection') o.features.forEach(collect);
+      else if (o.type === 'Feature') collect(o.geometry);
+      else if (o.type === 'GeometryCollection') o.geometries.forEach(collect);
+      else geoms.push(o);
+    };
+    collect(landGeo);
+    geoms.forEach((gm) => {
+      const polys = gm.type === 'Polygon' ? [gm.coordinates] : gm.type === 'MultiPolygon' ? gm.coordinates : [];
+      polys.forEach((rings) => rings.forEach((ring) => {
+        ring.forEach(([lon, lat], i) => {
+          const x = ((lon + 180) / 360) * W, y = ((90 - lat) / 180) * H;
+          if (i) g.lineTo(x, y); else g.moveTo(x, y);
+        });
+        g.closePath();
+      }));
+    });
+    g.fill('evenodd');
+    const px = g.getImageData(0, 0, W, H).data, out = [], golden = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < total; i++) {
+      const lat = Math.asin(1 - 2 * ((i + .5) / total)) * 180 / Math.PI;
+      let lon = (i * golden * 180 / Math.PI) % 360;
+      if (lon > 180) lon -= 360;
+      const x = Math.min(W - 1, Math.floor(((lon + 180) / 360) * W)), y = Math.min(H - 1, Math.floor(((90 - lat) / 180) * H));
+      if (px[(y * W + x) * 4] > 128) out.push(lat, lon);
+    }
+    return out;
+  }
   async function loadLand() {
     const job = (async () => {
       await loadScriptOnce(TOPOJSON_URL, 'topojson');
-      await loadScriptOnce(D3_ARRAY_URL);
-      await loadScriptOnce(D3_GEO_URL);
       const res = await fetch(LAND_URL);
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const topo = await res.json();
-      return window.topojson.feature(topo, topo.objects.land);
+      const dots = buildLandDots(window.topojson.feature(topo, topo.objects.land));
+      return dots.length ? dots : null;
     })();
     try { return await Promise.race([job, new Promise((_, rej) => setTimeout(() => rej(new Error('timeout')), 9000))]); }
     catch (e) { console.warn('Globe unavailable:', e); return null; }
@@ -55,20 +88,21 @@
     const stage = slide.querySelector('.wr-globe'), canvas = stage.querySelector('canvas'), ctx = canvas.getContext('2d');
     const DEG = Math.PI / 180, TAU = Math.PI * 2, reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const pre = (lat, lon) => [Math.sin(lon * DEG), Math.cos(lon * DEG), Math.cos(lat * DEG), Math.sin(lat * DEG)];
+    const dots = new Float32Array((LAND.length / 2) * 4);
+    for (let i = 0, j = 0; i < LAND.length; i += 2, j += 4) dots.set(pre(LAND[i], LAND[i + 1]), j);
     const hot = countries.slice(0, 5).map((c) => ({ ...c, p: pre(c.lat, c.lon), hl: 0 }));
     const tour = hot;
-    const projection = window.d3.geoOrthographic().clipAngle(90).precision(.5);
-    const path = window.d3.geoPath(projection, ctx);
     const wrap = (d) => ((d + 540) % 360) - 180, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
     let w = 0, h = 0, cx = 0, cy = 0, baseR = 0, col = {}, font = 'sans-serif';
     let lon, tilt, zoom, target, cur, time, lastT, raf = 0;
 
     function measure() {
       w = stage.offsetWidth; h = stage.offsetHeight;
+      if (!w || !h) return;
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      cx = w / 2; cy = h / 2; baseR = Math.max(40, Math.min(w, h) * .44);
+      cx = w / 2; cy = h / 2; baseR = Math.max(40, (Math.min(w, h) / 2 - 16) / 1.1);
       const cs = getComputedStyle(slide), v = (n) => cs.getPropertyValue(n).trim();
       col = { ac: v('--ac'), fg: v('--fg'), bg: v('--bg'), on: v('--on-ac') };
       font = cs.fontFamily;
@@ -92,35 +126,45 @@
       hot.forEach((o, i) => { o.hl += ((i === cur ? 1 : 0) - o.hl) * k; });
     }
     const circle = (x, y, r) => { ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); };
-    function cookie(x, y, r, depth, turn) {
-      ctx.beginPath();
-      for (let i = 0; i <= 120; i++) {
-        const a = (i / 120) * TAU, rr = r * (1 + depth * Math.cos(9 * a));
-        ctx[i ? 'lineTo' : 'moveTo'](x + rr * Math.cos(a + turn), y + rr * Math.sin(a + turn));
-      }
-      ctx.closePath();
-    }
     function draw() {
+      if (!w || !h) return;
       ctx.clearRect(0, 0, w, h);
       const R = baseR * zoom.x, a = lon.x * DEG, b = tilt.x * DEG;
       const sc = Math.sin(a), cc = Math.cos(a), st = Math.sin(b), ct = Math.cos(b);
-      projection.translate([cx, cy]).scale(R).rotate([-lon.x, -tilt.x]);
       ctx.globalAlpha = 1; ctx.fillStyle = col.bg; circle(cx, cy, R); ctx.fill();
-      ctx.fillStyle = col.ac; ctx.globalAlpha = .09; ctx.fill();
-      ctx.globalAlpha = .26; ctx.beginPath(); path(LAND); ctx.fill();
-      let label = null;
-      for (const o of hot) {
-        const [sl, cl, cp, sp] = o.p, z0 = cp * (cl * cc + sl * sc), z = sp * st + z0 * ct;
+      ctx.fillStyle = col.fg; ctx.globalAlpha = .08; ctx.fill();
+      ctx.strokeStyle = col.ac;
+      ctx.globalAlpha = .07; ctx.lineWidth = 14; circle(cx, cy, R + 7); ctx.stroke();
+      ctx.globalAlpha = .14; ctx.lineWidth = 3; circle(cx, cy, R + 1.5); ctx.stroke();
+
+      const s = Math.max(1.3, R / 150);
+      ctx.fillStyle = col.fg;
+      for (let i = 0; i < dots.length; i += 4) {
+        const sl = dots[i], cl = dots[i + 1], cp = dots[i + 2], sp = dots[i + 3];
+        const z0 = cp * (cl * cc + sl * sc), z = sp * st + z0 * ct;
         if (z <= 0) continue;
+        ctx.globalAlpha = .12 + .55 * z;
+        ctx.fillRect(cx + R * cp * (sl * cc - cl * sc) - s / 2, cy - R * (sp * ct - z0 * st) - s / 2, s, s);
+      }
+
+      let label = null;
+      for (let i = 0; i < hot.length; i++) {
+        const o = hot[i], [sl, cl, cp, sp] = o.p, z0 = cp * (cl * cc + sl * sc), z = sp * st + z0 * ct;
+        if (z <= .02) continue;
         const x = cx + R * cp * (sl * cc - cl * sc), y = cy - R * (sp * ct - z0 * st);
-        const r = baseR * (.022 + .035 * o.hl), fade = Math.min(1, z * 4);
-        ctx.globalAlpha = fade;
-        ctx.fillStyle = col.bg; cookie(x, y, r * 1.35, .09 * o.hl, time * .8); ctx.fill();
-        ctx.fillStyle = col.ac; cookie(x, y, r, .09 * o.hl, time * .8); ctx.fill();
-        if (o.hl > .5 && (!label || o.hl > label.o.hl)) label = { o, x, y, r, fade };
+        const r = baseR / 190 * (3.2 + 5 * o.hl), al = (.35 + .65 * z) * (.55 + .45 * o.hl);
+        ctx.fillStyle = col.ac; ctx.strokeStyle = col.ac;
+        ctx.globalAlpha = .09 * al; circle(x, y, r * 1.8); ctx.fill();
+        ctx.globalAlpha = .9 * al; circle(x, y, r); ctx.fill();
+        if (o.hl > .3 && !reduce) {
+          const ph = (time / 1.8 + i * .33) % 1;
+          ctx.globalAlpha = (1 - ph) * .45 * al * o.hl; ctx.lineWidth = 1.4;
+          circle(x, y, r + ph * r * 1.8); ctx.stroke();
+        }
+        if (o.hl > .5 && (!label || o.hl > label.o.hl)) label = { o, x, y, r, fade: Math.min(1, z * 4) };
       }
       if (label) {
-        const { o, x, y, r } = label, fs = clamp(baseR / 11, 14, 26);
+        const { o, x, y, r } = label, fs = clamp(baseR / 11, 13, 24);
         ctx.font = `750 ${fs}px ${font}`;
         const pw = ctx.measureText(o.name).width + fs * 2, ph = fs * 2.3;
         const px = clamp(x - pw / 2, 4, w - pw - 4), py = clamp(y - r - ph - 12, 4, h - ph - 4);
@@ -137,7 +181,8 @@
       draw();
       raf = requestAnimationFrame(loop);
     }
-    addEventListener('resize', () => { if (raf) measure(); });
+    if (window.ResizeObserver) new ResizeObserver(() => { if (raf) measure(); }).observe(stage);
+    else addEventListener('resize', () => { if (raf) measure(); });
     return {
       start() {
         cancelAnimationFrame(raf); measure();
@@ -274,21 +319,21 @@
   const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
   function buildSlides(s) {
     const L = [];
-    L.push(`${K('auto_awesome', 'Dota2PornFx')}<div class="wr-big">${YEAR}</div><div class="wr-title">${W('Year in mods')}</div><div class="wr-sub">Everything the community made and shared this year.</div>`);
-    L.push(`${K('library_add', 'This year the catalog grew by')}<div class="wr-big" data-count="${s.count}">0</div><div class="wr-title">${W('new mods')}</div><div class="wr-sub">from ${fmt(s.authorsTotal)} authors.</div>`);
+    L.push(`${K('auto_awesome', 'Dota2PornFx')}<div class="wr-big" style="--ch:4">${YEAR}</div><div class="wr-title">${W('Year in mods')}</div><div class="wr-sub">Everything the community made and shared this year.</div>`);
+    L.push(`${K('library_add', 'This year the catalog grew by')}<div class="wr-big" data-count="${s.count}" style="--ch:${fmt(s.count).length}">0</div><div class="wr-title">${W('new mods')}</div><div class="wr-sub">from ${fmt(s.authorsTotal)} authors.</div>`);
     const max = Math.max(...s.months, 1);
     L.push(`${K('calendar_month', 'Month by month')}<div class="wr-title">${W(MONTHS_FULL[s.bestMonth] + ' was the busiest')}</div>
     <div class="wr-chart">${s.months.map((n, i) => `<div class="${i === s.bestMonth ? 'top' : ''}"><span style="--h:${Math.max(3, n / max * 100)}%;--m:${i}"></span>${MONTHS[i][0]}</div>`).join('')}</div>
     <div class="wr-sub">${fmt(s.bestMonthCount)} mods landed that month.</div>`);
     if (s.mods.length) {
       const m = s.mods[0];
-      L.push(`${K('emoji_events', 'Mod of the year')}<div class="wr-title">${W(m.mod.name)}</div><div class="wr-big" data-count="${m.dl}">0</div><div class="wr-sub">downloads · ${esc(m.label)}</div>`);
+      L.push(`${K('emoji_events', 'Mod of the year')}<div class="wr-title">${W(m.mod.name)}</div><div class="wr-big" data-count="${m.dl}" style="--ch:${fmt(m.dl).length}">0</div><div class="wr-sub">downloads · ${esc(m.label)}</div>`);
       if (s.mods.length > 1) L.push(`${K('trending_up', 'New releases people loved most')}<div class="wr-title">${W('Top 5 of ' + YEAR)}</div>${LIST(s.mods.map((x) => [esc(x.mod.name), fmt(x.dl)]))}`);
     }
     if (s.heroTop.length) {
       const h = s.heroTop[0], byDl = h.dl > 0, v = (x) => (byDl ? x.dl : x.n);
       const next = s.heroTop.slice(1).filter((x) => v(x) > 0);
-      L.push(`${K('military_tech', 'Hero of the year')}<div class="wr-title">${W(h.name)}</div><div class="wr-big" data-count="${v(h)}">0</div><div class="wr-sub">${byDl ? `downloads across ${h.n} new mods` : 'new mods'}</div>${next.length ? LIST(next.map((x) => [esc(x.name), fmt(v(x)), Math.round(v(x) / v(h) * 100)]), 'bars after') : ''}`);
+      L.push(`${K('military_tech', 'Hero of the year')}<div class="wr-title">${W(h.name)}</div><div class="wr-big" data-count="${v(h)}" style="--ch:${fmt(v(h)).length}">0</div><div class="wr-sub">${byDl ? `downloads across ${h.n} new mods` : 'new mods'}</div>${next.length ? LIST(next.map((x) => [esc(x.name), fmt(v(x)), Math.round(v(x) / v(h) * 100)]), 'bars after') : ''}`);
     }
     if (s.cats.length) L.push(`${K('category', 'Favorite category')}<div class="wr-title">${W(s.cats[0][0])}</div><div class="wr-sub">${fmt(s.cats[0][1])} new mods.${s.cats[1] ? ` Next up: ${esc(s.cats[1][0])}${s.cats[2] ? ' and ' + esc(s.cats[2][0]) : ''}.` : ''}</div>`);
     if (s.words.length > 2) {
@@ -300,7 +345,7 @@
       L.push(`${K('category', 'Most downloaded categories')}<div class="wr-title">${W('Champions')}</div><div class="wr-bento">${s.topCats.map((c) => `<div class="wr-tile"><div class="th"><span class="tc">${esc(c.label)}</span><span class="tt">${compact(c.dl)} total</span></div><b class="tn">${esc(c.mod)}</b><div class="tb"><span class="tv" data-count="${c.modDl}">0</span><span class="tl">downloads</span></div></div>`).join('')}</div>`);
     }
     if (s.authors.length) {
-      L.push(`${K('person', 'Author of the year')}<div class="wr-title">${W(s.authors[0][0])}</div><div class="wr-big" data-count="${s.authors[0][1]}">0</div><div class="wr-sub">mods released in ${YEAR}.</div>`);
+      L.push(`${K('person', 'Author of the year')}<div class="wr-title">${W(s.authors[0][0])}</div><div class="wr-big" data-count="${s.authors[0][1]}" style="--ch:${fmt(s.authors[0][1]).length}">0</div><div class="wr-sub">mods released in ${YEAR}.</div>`);
       const A = s.authors.slice(0, 5), rest = Math.max(0, s.authorSum - A.reduce((a, x) => a + x[1], 0));
       const parts = [...A, ...(rest > 0 ? [['Others', rest]] : [])], R0 = 84, C = 2 * Math.PI * R0;
       let off = 0;
@@ -318,7 +363,7 @@
     } else if (s.countries.length) {
       L.push(`${K('public', 'Where downloads came from')}${LIST(s.countries.map((c) => [`${c.flag} ${esc(c.name)}`, fmt(c.n)]))}`);
     }
-    if (s.total) L.push(`${K('download', 'All time')}<div class="wr-big" data-count="${s.total}">0</div><div class="wr-title">${W('downloads')}</div><div class="wr-sub">Thank you for being here.</div>`);
+    if (s.total) L.push(`${K('download', 'All time')}<div class="wr-big" data-count="${s.total}" style="--ch:${fmt(s.total).length}">0</div><div class="wr-title">${W('downloads')}</div><div class="wr-sub">Thank you for being here.</div>`);
     L.push(`${K('celebration', "That's a wrap")}<div class="wr-title">${W(YEAR + ', in one card')}</div><div class="wr-sub">Save it and send it to a friend.</div>
     <div class="wr-btns"><button class="wr-btn" id="wrShare"><span class="material-symbols-rounded">ios_share</span>Share card</button><button class="wr-btn alt" id="wrAgain"><span class="material-symbols-rounded">replay</span>Watch again</button></div>`);
     return L;
@@ -421,6 +466,22 @@
     const globe = gi >= 0 && LAND && GLOBE_C.length >= 3
       ? createGlobe(sl[gi], GLOBE_C, (k) => sl[gi].querySelectorAll('.globe-list li').forEach((li, q) => li.classList.toggle('hl', q === k)))
       : null;
+    const mobile = window.matchMedia('(max-width:700px)');
+    const fit = () => {
+      sl.forEach((e) => {
+        const inn = e.querySelector('.wr-in');
+        if (!inn) return;
+        if (e.classList.contains('has-globe') && mobile.matches) { inn.style.setProperty('--fit', 1); return; }
+        inn.style.setProperty('--fit', 1);
+        const cs = getComputedStyle(e), avail = e.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), need = inn.offsetHeight;
+        inn.style.setProperty('--fit', (need > avail && avail > 0 ? Math.max(.4, avail / need) : 1).toFixed(3));
+      });
+    };
+    fit();
+    document.fonts.ready.then(fit);
+    let ft = 0;
+    addEventListener('resize', () => { clearTimeout(ft); ft = setTimeout(fit, 120); });
+    addEventListener('orientationchange', () => setTimeout(fit, 250));
     const countUp = (el) => {
       const to = Number(el.dataset.count), t0 = performance.now();
       const step = (t) => { const p = Math.min(1, (t - t0) / 1300); el.textContent = fmt(Math.round(to * (1 - Math.pow(1 - p, 4)))) + (el.dataset.suffix || ''); if (p < 1) requestAnimationFrame(step); };
