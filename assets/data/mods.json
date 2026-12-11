@@ -1,6 +1,18 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Bex Bogg Goth",
+      "category": "heroes"
+    },
+    {
+      "name": "Drow Ranger",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Bex Bogg Serega Pirat",
+      "category": "hero-sounds"
+    },
+    {
       "name": "Bex Bogg The Midnight Famil",
       "category": "heroes"
     },
@@ -30055,6 +30067,33 @@
         "meta": {
           "date": 1797005239
         }
+      },
+      {
+        "name": "Bex Bogg Goth",
+        "styles": [
+          {
+            "label": "with hat",
+            "color": "#ddd4ff",
+            "preview": "Bex Bogg Goth.webp",
+            "file": "Bex Bogg Goth.zip"
+          },
+          {
+            "label": "no hat",
+            "color": "#ff8f8f",
+            "preview": "Bex Bogg Goth no hat.webp",
+            "file": "Bex Bogg Goth no hat.zip"
+          }
+        ],
+        "links": [
+          {
+            "type": "author",
+            "url": "шемле"
+          }
+        ],
+        "meta": {
+          "date": 1797011050,
+          "commit-sha": ""
+        }
       }
     ],
     "shaders": [
@@ -43174,6 +43213,21 @@
         "meta": {
           "date": 1797004033
         }
+      },
+      {
+        "name": "Drow Ranger",
+        "preview": "Drow Ranger.webp",
+        "file": "Drow Ranger.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          }
+        ],
+        "meta": {
+          "date": 1797011050,
+          "commit-sha": ""
+        }
       }
     ],
     "tools": [
@@ -48388,6 +48442,25 @@
         ],
         "meta": {
           "date": 1797004033
+        }
+      },
+      {
+        "name": "Bex Bogg Serega Pirat",
+        "preview": "Bex Bogg Serega Pirat.webp",
+        "file": "Bex Bogg Serega Pirat.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Meq"
+          },
+          {
+            "type": "preview",
+            "url": "https://youtu.be/eJkigSAyBDM"
+          }
+        ],
+        "meta": {
+          "date": 1797011050,
+          "commit-sha": ""
         }
       }
     ],
