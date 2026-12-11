@@ -1,6 +1,10 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Hero Auto Pick",
+      "category": "parts"
+    },
+    {
       "name": "Dota 2 Mod Manager",
       "category": "tools"
     },
@@ -179,10 +183,6 @@
     {
       "name": "Dota+ Autumn",
       "category": "terrains"
-    },
-    {
-      "name": "Hero Auto Pick",
-      "category": "parts"
     },
     {
       "name": "Origami Tobiichi World End",
@@ -38552,7 +38552,8 @@
                 }
               ],
               "meta": {
-                "date": 1796677219
+                "date": 1796970303,
+                "commit-sha": ""
               }
             },
             {
