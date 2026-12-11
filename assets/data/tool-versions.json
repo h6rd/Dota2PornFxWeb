@@ -8,24 +8,24 @@
     }
   },
   "TheFleece/dota2-mod-manager": {
-    "version": "v4.10.0",
+    "version": "v4.12.0",
     "hashes": {
-      "beta.json": "d18932bfed60933e9ea2b9d24dd166fa537d1dc31eab7cbdd7782ab42683c099",
-      "Dota-2-Mod-Manager-amd64.deb": "edcda099bdfe8742f10d31cd6d162d227763ea097d298fc8136f9842edd6bbaa",
-      "Dota-2-Mod-Manager-amd64.deb.sig": "d930fefe271829a244c040ee840882fcfbb21c24f339de02c1a6df7a5d2eca30",
-      "Dota-2-Mod-Manager-macOS-arm64.dmg": "e95c7d9248d9dc2fe4f70f3d5f50f4513548d2d07dfc0a3bdf21214e8fe61754",
-      "Dota-2-Mod-Manager-Portable.exe": "de178563c6a7c452ef732b8f0c697bcb0b4f79f5ac375a361d190031bcd08adb",
-      "Dota-2-Mod-Manager-Setup.exe": "197961a1d6a4b9fd87532b522b006eec3421ee9dc49ad69b4077c561831df563",
-      "Dota-2-Mod-Manager-Setup.exe.sig": "b7d1d08fd396e73d4dc1a64f6d4649a622819f0e2659aba6bc741e84efc0b727",
-      "Dota-2-Mod-Manager-x86_64.rpm": "3127c6988a969679f04b683b8683fc01ee78923636b066c6c73319787deccaaa",
-      "Dota-2-Mod-Manager-x86_64.rpm.sig": "7878530b9d644ab11126070d784176aafd7eac26cd22f25bc35c68c755806aa8",
-      "Dota-2-Mod-Manager.AppImage": "1709b5f4bea12e3be942744785fee544961a636e6c4820a10f40b95390e23582",
-      "Dota-2-Mod-Manager.AppImage.sig": "acb9dab5fd8659df5aed0b8597b6194f66e5e53f6b495e9094a88491fe27bad0",
-      "dota2-mod-manager.cdx.json": "7c773777639d65a2036e0d024b0759fa531f587799c603f3f092d974aa8e5b2a",
-      "latest.json": "d18932bfed60933e9ea2b9d24dd166fa537d1dc31eab7cbdd7782ab42683c099",
-      "portable.yml": "54879fdbb0f095b506fa026e2aaa227632b43ee161e60f26cfe26dbab320cc6a",
-      "SHA256SUMS": "963bf547e5302ab469adaf73818c1e4ccd6d6c37940bf74780feae6d4df1ae92",
-      "SHA256SUMS.intoto.jsonl": "1b2094890a294edfc3d2e9c876a322fc3b0437b508b344a9aa2ab7a362019120"
+      "beta.json": "f27b800b63e4bf1995e19ac93f7cd82237207fa1de845fc5cbf79215ecd45277",
+      "Dota-2-Mod-Manager-amd64.deb": "4a977bef410d06fbc1872ac5189936b6130018f6b9ca90f4ab668a86ab39038a",
+      "Dota-2-Mod-Manager-amd64.deb.sig": "019a602c4ecc350a827ec4bbf242cb2dd67a5fb54c6cc0ff1821e47d34e95876",
+      "Dota-2-Mod-Manager-macOS-arm64.dmg": "455ceeba91fbd3c82229e56d60d2d2f2d5e12ed23c5e774a5e50a4da497f0c6a",
+      "Dota-2-Mod-Manager-Portable.exe": "82a68d5fcbafe08f51885bc492aac93a75d9fc8cf55b0226fe0fac55502585cd",
+      "Dota-2-Mod-Manager-Setup.exe": "5d6da498d4c3c79c25d8db4454cb50493de71585ec666c28c5d1290bb2b6a51f",
+      "Dota-2-Mod-Manager-Setup.exe.sig": "4bf3a16f528f08bf8e1820c7124efa12e5ceea3e286275ec8543a0a7b1ff26d4",
+      "Dota-2-Mod-Manager-x86_64.rpm": "3fca5ee56eb7f4ce80f8000ce873e2a61831cf8b401d7fd41116a1c231ee5f8e",
+      "Dota-2-Mod-Manager-x86_64.rpm.sig": "e5eb774422e7e994ed8a36be41ad68c861f83e8c8e442e9026c3457799988943",
+      "Dota-2-Mod-Manager.AppImage": "8de064bda825339cd6cba681c0cd6045cea74f9f6e902d4ac3eb3fb81c65f923",
+      "Dota-2-Mod-Manager.AppImage.sig": "4e969b0d115d5fbcd74b78e4c98923e4297cd8621a73729a74c99c668f4f4ac1",
+      "dota2-mod-manager.cdx.json": "b069a3c63f09d204b8d67f9cb356e49199d577385b68faa36f7a68f12eef8399",
+      "latest.json": "f27b800b63e4bf1995e19ac93f7cd82237207fa1de845fc5cbf79215ecd45277",
+      "portable.yml": "ec58637768feb88ca99259b854bac5a224ddb47531277e40320943a445b5c190",
+      "SHA256SUMS": "52376ebc07f40fd259c4c1a040703fc7cd5825e825c9e8b5d9687c086a96c41c",
+      "SHA256SUMS.intoto.jsonl": "cf59bd02a9941aa50a940611016e21d010dbf451244023917478f13852374a34"
     }
   },
   "h6rd/VPKTool": {
