@@ -1,6 +1,10 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Bex Bogg The Midnight Famil",
+      "category": "heroes"
+    },
+    {
       "name": "Milky Pink Match Accept Popup",
       "category": "parts"
     },
@@ -30036,6 +30040,21 @@
         ],
         "meta": {
           "date": 1797004033
+        }
+      },
+      {
+        "name": "Bex Bogg The Midnight Famil",
+        "preview": "Bex Bogg The Midnight Famil.webp",
+        "file": "Bex Bogg The Midnight Famil.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "4d4mf"
+          }
+        ],
+        "meta": {
+          "date": 1797005239,
+          "commit-sha": ""
         }
       }
     ],
