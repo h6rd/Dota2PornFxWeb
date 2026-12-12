@@ -49,7 +49,7 @@
       panel: 'bannersModal',
       tab: 'tab-banners',
       css: [BASE + 'banners/banners.css'],
-      libs: [BASE + 'lib/vpk.js', BASE + 'lib/vtex.js'],
+      libs: [BASE + 'lib/vpk.js', BASE + 'lib/vtex.js', BASE + 'lib/vmat.js', BASE + 'logos/logomaps.js'],
       js: BASE + 'banners/banners.js',
       open: 'openBannerModal',
       pause: 'pauseBannerTool'

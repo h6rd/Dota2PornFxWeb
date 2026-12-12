@@ -3,50 +3,36 @@
 
   const BASE = 'assets/tools/banners/';
   const LAYOUT_URL = { radiant: BASE + 'template/layout.png', dire: BASE + 'template/layout_dire.png' };
+  const MODEL_URL = { radiant: BASE + 'template/banner_radiant.glb', dire: BASE + 'template/banner_dire_small.glb' };
   const GALLERY = BASE + 'gallery/';
   const ATLAS = 512;
   const DEFAULT_PAK = 2;
 
-  const TEX = {
-    radiant: [
-      'materials/models/props_teams/team_banner_radiant_color_psd_2f5b8982.vtex_c',
-      'maps/cavern_assets/models/teams/team_banner_radiant_cavern_color_psd_2a975198.vtex_c',
-      'maps/crownfall_assets/banners/banner_radiant_crownfall_color_psd_52c1a4c.vtex_c',
-      'maps/jungle_assets/teams/team_banner_radiant_jungle_color_psd_e89e27f9.vtex_c',
-      'maps/reef_assets/props/teams/team_banner_radiant_reef_color_psd_f602da22.vtex_c',
-      'maps/summer_assets/teams/team_banner_radiant_summer_color_psd_d024980b.vtex_c',
-      'maps/ti10_assets/banners/team_banner_radiant_ti10_color_psd_5efae7d7.vtex_c',
-      'materials/models/props_carnival/carnival_banner/carnival_banner_radiant_color_psd_6729defb.vtex_c',
-      'materials/models/props_teams/team_banner_radiant_autumn_color_psd_df86358f.vtex_c',
-      'materials/models/props_teams/team_banner_radiant_coloseum_color_psd_67c50988.vtex_c',
-      'materials/models/props_teams/team_banner_radiant_desert_color_psd_64f83b2f.vtex_c',
-      'materials/models/props_teams/team_banner_radiant_spring_color_psd_a27f431d.vtex_c',
-      'materials/models/props_teams/team_banner_radiant_winter_color_psd_37a5efcf.vtex_c',
-      'materials/models/promotional/team_banner_radiant_artifact_color_psd_511407e9.vtex_c',
-      'materials/models/props_teams/team_banner_radiant_newyear_color_psd_591afd06.vtex_c',
-    ],
-    dire: [
-      'materials/models/props_teams/team_banner_dire_color_psd_92d1e7b6.vtex_c',
-      'maps/cavern_assets/models/teams/team_banner_dire_cavern_color_psd_57b4b3c.vtex_c',
-      'maps/crownfall_assets/banners/banner_dire_crownfall_color_psd_bbe0bd0e.vtex_c',
-      'maps/jungle_assets/teams/team_banner_dire_jungle_color_psd_ef99a24a.vtex_c',
-      'maps/reef_assets/props/teams/team_banner_dire_reef_color_psd_ff9c573f.vtex_c',
-      'maps/summer_assets/teams/team_banner_dire_summer_color_psd_fd21ed08.vtex_c',
-      'maps/ti10_assets/banners/team_banner_dire_ti10_color_psd_eb38bd62.vtex_c',
-      'materials/models/props_carnival/carnival_banner/carnival_banner_dire_color_psd_a39ff8a8.vtex_c',
-      'materials/models/props_teams/team_banner_dire_autumn_color_psd_2b7eb4ad.vtex_c',
-      'materials/models/props_teams/team_banner_dire_coloseum_color_psd_ec6191aa.vtex_c',
-      'materials/models/props_teams/team_banner_dire_desert_color_psd_11099b0.vtex_c',
-      'materials/models/props_teams/team_banner_dire_spring_color_psd_119a24d0.vtex_c',
-      'materials/models/props_teams/team_banner_dire_winter_color_psd_4b526e.vtex_c',
-      'materials/models/props_teams/team_banner_dire_burnt_color_psd_6f4959d1.vtex_c',
-      'materials/models/props_teams/team_diretide_banner_dire_color_psd_718241c1.vtex_c',
-    ]
-  };
+  const DIR = 'materials/models/props_teams/';
+  const WIND_MASK = DIR + 'team_banner_radiant_wind_psd_b9d33f01.vtex';
+  const WIND_NOISE = 'materials/dev/two_channel_noise_psd_93f8d443.vtex';
 
-  const VMAT_SOURCE = {
-    radiant: BASE + 'template/team_banner_radiant.vmat_c',
-    dire: BASE + 'template/team_banner_dire.vmat_c'
+  const SIDE = {
+    radiant: {
+      color: DIR + 'team_banner_radiant_custom_color.vtex',
+      normal: DIR + 'team_banner_radiant_custom_normal.vtex',
+      spec: DIR + 'team_banner_radiant_custom_refl.vtex',
+      tint: null,
+      dire: false,
+      defNormal: 'image',
+      baseColor: [150, 128, 78],
+      baseSpec: 110
+    },
+    dire: {
+      color: DIR + 'team_banner_dire_custom_color.vtex',
+      normal: DIR + 'team_banner_dire_custom_normal.vtex',
+      spec: DIR + 'team_banner_dire_custom_refl.vtex',
+      tint: DIR + 'team_banner_dire_vmat_g_ttintmask_2a5a2fce.vtex',
+      dire: true,
+      defNormal: 'image',
+      baseColor: [72, 66, 62],
+      baseSpec: 70
+    }
   };
 
   const VMAT_PATHS = {
@@ -93,26 +79,6 @@
     ]
   };
 
-  async function loadOriginalVmat(side) {
-    const path = VMAT_SOURCE[side];
-    const url = new URL(path, document.baseURI).href;
-    const response = await fetch(url, { cache: 'no-cache' });
-    if (!response.ok) {
-      throw new Error(`Missing original ${LABEL[side]} material: ${path} (HTTP ${response.status}). Put the original material file in the banners/template folder.`);
-    }
-    return new Uint8Array(await response.arrayBuffer());
-  }
-
-  async function appendVmatFiles(files, sides) {
-    for (const side of sides) {
-      checkCancel();
-      logLine(`${LABEL[side]}: loading original compiled material…`, 'info');
-      const data = await loadOriginalVmat(side);
-      for (const path of VMAT_PATHS[side]) files.push({ path, data });
-      logLine(`${LABEL[side]}: added ${VMAT_PATHS[side].length} material files`, 'success');
-    }
-  }
-
   const VMDL_SOURCE = {
     radiant: BASE + 'template/banner_radiant.vmdl_c',
     dire: BASE + 'template/banner_dire_small.vmdl_c'
@@ -120,7 +86,7 @@
 
   const VMDL_PATHS = {
     radiant: ['models/props_teams/banner_radiant.vmdl_c'],
-    dire: ['models/props_teams/banner_dire.vmdl_c']
+    dire: ['models/props_teams/banner_dire_small.vmdl_c']
   };
 
   async function loadOriginalVmdl(side) {
@@ -145,15 +111,27 @@
   }
 
   const LABEL = { radiant: 'Radiant', dire: 'Dire' };
+  const SIDES = ['radiant', 'dire'];
+  const NRM_MODES = [['off', 'Off'], ['image', 'Image']];
+  const SLIDERS = [
+    ['relief', 'Relief', 0, 300, 'nrm'],
+    ['bump', 'Bump', 0, 400, 'nrm'],
+    ['shine', 'Shine', 0, 300, 'refl'],
+    ['glow', 'Glow', 0, 300, 'refl'],
+    ['specI', 'Intensity', 0, 300, 'refl']
+  ];
 
-  const texPaths = (side, all) => all ? TEX[side] : TEX[side].slice(0, 1);
-
-  const newSide = () => ({ img: null, name: '', tpl: null, tplName: '', mode: 'fit', zoom: 1, cx: 0.5, cy: 0.5, atlas: document.createElement('canvas') });
+  const newSide = (side) => ({
+    img: null, name: '', tpl: null, tplName: '', mode: 'fit', zoom: 1, cx: 0.5, cy: 0.5,
+    atlas: document.createElement('canvas'),
+    nrm: SIDE[side].defNormal, relief: 1, bump: 1, refl: true, shine: 1, glow: 1, specI: 1,
+    tex: null, mesh: null, meshSrc: null
+  });
   const S = {
-    side: 'radiant', view: 'banner', format: 'dxt5', pak: DEFAULT_PAK, seasonal: true, includeModels: false,
+    side: 'radiant', view: 'model', format: 'dxt5', pak: DEFAULT_PAK, seasonal: true, includeModels: false,
     busy: false, cancel: false, resultBlob: null,
-    sides: { radiant: newSide(), dire: newSide() },
-    layout: null
+    sides: { radiant: newSide('radiant'), dire: newSide('dire') },
+    layout: null, models: {}
   };
 
   let el = {}, rafId = 0, primary = '#d0bcff';
@@ -273,6 +251,22 @@
     for (let i = 0; i < w * h; i++) if (!filled[i]) { d[i * 4] = sr / n; d[i * 4 + 1] = sg / n; d[i * 4 + 2] = sb / n; }
   }
 
+  function pixels(cv, n) {
+    const c = document.createElement('canvas'); c.width = c.height = n;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    x.drawImage(cv, 0, 0, n, n);
+    return x.getImageData(0, 0, n, n);
+  }
+
+  function buildMaps(side, n, data) {
+    const sd = S.sides[side], live = used(sd);
+    const out = { normal: null, spec: null };
+    if (live && sd.nrm === 'image') out.normal = LogoMaps.makeNormal(data, n, { relief: sd.relief });
+    if (live && sd.refl) out.spec = LogoMaps.makeSpec(data, n, { shine: sd.shine, glow: sd.glow });
+    return out;
+  }
+
   const CW = 960, CH = 720;
 
   const sideSource = (side) => used(S.sides[side]) ? S.sides[side].atlas : S.layout[side].canvas;
@@ -290,9 +284,9 @@
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, cx, cy + 1);
   }
 
-  const VIEW = { bannerK: 540 / 512, atlasK: 440 / 512 };
+  const VIEW = { bannerK: 540 / 512, atlasK: 440 / 512, modelK: 0.83 };
 
-  function render() {
+  function render2D() {
     const ctx = el.ctx;
     ctx.clearRect(0, 0, CW, CH);
     if (!S.layout) return;
@@ -324,13 +318,381 @@
     }
   }
 
+  const GL = { gl: null, prog: null, loc: null, yaw: 0, light: [-0.5, 0.6], ok: true, base: null };
+
+  const VS = `#version 300 es
+in vec3 aPos; in vec3 aNrm; in vec2 aUv;
+uniform mat4 uMVP; uniform mat4 uModel;
+out vec3 vPos; out vec3 vN; out vec2 vUv;
+void main() {
+  vec4 w = uModel * vec4(aPos, 1.0);
+  vPos = w.xyz; vN = mat3(uModel) * aNrm; vUv = aUv;
+  gl_Position = uMVP * vec4(aPos, 1.0);
+}`;
+  const FS = `#version 300 es
+precision highp float;
+in vec3 vPos; in vec3 vN; in vec2 vUv;
+uniform sampler2D uColor; uniform sampler2D uNormal; uniform sampler2D uSpec;
+uniform vec3 uLight; uniform vec3 uCam; uniform float uBump; uniform float uSpecI;
+out vec4 o;
+void main() {
+  vec4 c = texture(uColor, vUv);
+  if (c.a < 0.7) discard;
+  vec3 N = normalize(vN);
+  if (!gl_FrontFacing) N = -N;
+  vec3 dp1 = dFdx(vPos), dp2 = dFdy(vPos);
+  vec2 du1 = dFdx(vUv), du2 = dFdy(vUv);
+  vec3 p2 = cross(dp2, N), p1 = cross(N, dp1);
+  vec3 T = p2 * du1.x + p1 * du2.x;
+  vec3 B = -(p2 * du1.y + p1 * du2.y);
+  float inv = inversesqrt(max(max(dot(T, T), dot(B, B)), 1e-12));
+  mat3 TBN = mat3(T * inv, B * inv, N);
+  vec2 xy = texture(uNormal, vUv).rg * 2.0 - 1.0;
+  vec3 nt = vec3(xy * uBump, sqrt(max(0.0, 1.0 - dot(xy, xy))));
+  vec3 n = normalize(TBN * nt);
+  vec4 sp = texture(uSpec, vUv);
+  vec3 L = normalize(uLight), V = normalize(uCam - vPos), H = normalize(L + V);
+  float diff = max(dot(n, L), 0.0);
+  float spec = pow(max(dot(n, H), 0.0), 40.0) * sp.r * 1.6 * uSpecI;
+  vec3 col = c.rgb * (0.32 + 0.85 * diff) + vec3(spec) + c.rgb * sp.b * 0.35 * uSpecI;
+  o = vec4(col, 1.0);
+}`;
+
+  const m4 = {
+    mul(a, b) { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; },
+    persp(fov, asp, n, f) { const t = 1 / Math.tan(fov / 2), o = new Float32Array(16); o[0] = t / asp; o[5] = t; o[10] = (f + n) / (n - f); o[11] = -1; o[14] = 2 * f * n / (n - f); return o; },
+    trans(x, y, z) { const o = m4.id(); o[12] = x; o[13] = y; o[14] = z; return o; },
+    scale(k) { const o = m4.id(); o[0] = o[5] = o[10] = k; return o; },
+    id() { const o = new Float32Array(16); o[0] = o[5] = o[10] = o[15] = 1; return o; },
+    rotY(a) { const o = m4.id(), c = Math.cos(a), s = Math.sin(a); o[0] = c; o[2] = -s; o[8] = s; o[10] = c; return o; }
+  };
+
+  function parseGLB(buf) {
+    const dv = new DataView(buf);
+    if (dv.getUint32(0, true) !== 0x46546C67) throw new Error('not a GLB');
+    let off = 12, json = null, bin = null;
+    while (off < buf.byteLength) {
+      const len = dv.getUint32(off, true), type = dv.getUint32(off + 4, true);
+      const data = buf.slice(off + 8, off + 8 + len);
+      if (type === 0x4E4F534A) json = JSON.parse(new TextDecoder().decode(data)); else if (type === 0x004E4942) bin = data;
+      off += 8 + len;
+    }
+    const sizes = { 5120: 1, 5121: 1, 5122: 2, 5123: 2, 5125: 4, 5126: 4 }, comps = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 };
+    const bdv = new DataView(bin);
+    const read = (i) => {
+      const a = json.accessors[i], bv = json.bufferViews[a.bufferView], nc = comps[a.type], cs = sizes[a.componentType];
+      const stride = bv.byteStride || nc * cs, base = (bv.byteOffset || 0) + (a.byteOffset || 0), out = new Float32Array(a.count * nc);
+      for (let e = 0; e < a.count; e++) for (let c = 0; c < nc; c++) {
+        const p = base + e * stride + c * cs;
+        out[e * nc + c] = a.componentType === 5126 ? bdv.getFloat32(p, true) : a.componentType === 5123 ? bdv.getUint16(p, true)
+          : a.componentType === 5125 ? bdv.getUint32(p, true) : a.componentType === 5121 ? bdv.getUint8(p) : a.componentType === 5122 ? bdv.getInt16(p, true) : bdv.getInt8(p);
+      }
+      return out;
+    };
+    const nodes = json.nodes || [], list = [];
+    const local = (n) => {
+      if (n.matrix) return Float32Array.from(n.matrix);
+      const [x, y, z, w] = n.rotation || [0, 0, 0, 1], [a, b, c] = n.scale || [1, 1, 1], t = n.translation || [0, 0, 0];
+      return Float32Array.from([
+        (1 - 2 * (y * y + z * z)) * a, 2 * (x * y + z * w) * a, 2 * (x * z - y * w) * a, 0,
+        2 * (x * y - z * w) * b, (1 - 2 * (x * x + z * z)) * b, 2 * (y * z + x * w) * b, 0,
+        2 * (x * z + y * w) * c, 2 * (y * z - x * w) * c, (1 - 2 * (x * x + y * y)) * c, 0,
+        t[0], t[1], t[2], 1]);
+    };
+    const walk = (i, parent) => {
+      const n = nodes[i], M = m4.mul(parent, local(n));
+      if (n.mesh != null) list.push([json.meshes[n.mesh], n.skin != null ? m4.id() : M]);
+      (n.children || []).forEach(c => walk(c, M));
+    };
+    const children = new Set(nodes.flatMap(n => n.children || []));
+    const roots = json.scenes ? json.scenes[json.scene || 0].nodes : nodes.map((_, i) => i).filter(i => !children.has(i));
+    (roots || []).forEach(i => walk(i, m4.id()));
+    if (!list.length) (json.meshes || []).forEach(m => list.push([m, m4.id()]));
+    const prims = [];
+    for (const [mesh, X] of list) for (const pr of mesh.primitives) {
+      const v = [];
+      if (pr.attributes.POSITION == null) continue;
+      const pos = read(pr.attributes.POSITION), cnt = pos.length / 3;
+      const uv = pr.attributes.TEXCOORD_0 != null ? read(pr.attributes.TEXCOORD_0) : new Float32Array(cnt * 2);
+      const ind = pr.indices != null ? read(pr.indices) : Float32Array.from({ length: cnt }, (_, i) => i);
+      let nrm = pr.attributes.NORMAL != null ? read(pr.attributes.NORMAL) : null;
+      if (!nrm) {
+        nrm = new Float32Array(cnt * 3);
+        for (let t = 0; t < ind.length; t += 3) {
+          const [a, b, c] = [ind[t], ind[t + 1], ind[t + 2]], P = (i) => [pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]];
+          const A = P(a), B = P(b), C = P(c), u = [B[0] - A[0], B[1] - A[1], B[2] - A[2]], w = [C[0] - A[0], C[1] - A[1], C[2] - A[2]];
+          const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+          [a, b, c].forEach(i => { nrm[i * 3] += n[0]; nrm[i * 3 + 1] += n[1]; nrm[i * 3 + 2] += n[2]; });
+        }
+        for (let i = 0; i < cnt; i++) { const l = Math.hypot(nrm[i * 3], nrm[i * 3 + 1], nrm[i * 3 + 2]) || 1; nrm[i * 3] /= l; nrm[i * 3 + 1] /= l; nrm[i * 3 + 2] /= l; }
+      }
+      for (let i = 0; i < cnt; i++) {
+        const p = [0, 1, 2].map(r => X[r] * pos[i * 3] + X[4 + r] * pos[i * 3 + 1] + X[8 + r] * pos[i * 3 + 2] + X[12 + r]);
+        const q = [0, 1, 2].map(r => X[r] * nrm[i * 3] + X[4 + r] * nrm[i * 3 + 1] + X[8 + r] * nrm[i * 3 + 2]);
+        const l = Math.hypot(q[0], q[1], q[2]) || 1;
+        v.push(p[0], p[1], p[2], q[0] / l, q[1] / l, q[2] / l, uv[i * 2], uv[i * 2 + 1]);
+      }
+      const mat = (json.materials && json.materials[pr.material] || {}).name || '';
+      prims.push({ verts: new Float32Array(v), idx: Uint32Array.from(ind), kind: /bannerbase/i.test(mat) ? 'base' : 'cloth' });
+    }
+    if (!prims.length) throw new Error('empty model');
+
+    const box = (list) => {
+      const mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+      for (const p of list) for (let j = 0; j < p.idx.length; j++) for (let k = 0; k < 3; k++) {
+        const v = p.verts[p.idx[j] * 8 + k];
+        mn[k] = Math.min(mn[k], v); mx[k] = Math.max(mx[k], v);
+      }
+      return { mn, mx };
+    };
+    const cloth = box(prims.filter(p => p.kind === 'cloth')), all = box(prims);
+    const yMin = cloth.mn[1] - 0.5, yMax = all.mx[1];
+    return {
+      prims,
+      center: [(cloth.mn[0] + cloth.mx[0]) / 2, (yMin + yMax) / 2, (cloth.mn[2] + cloth.mx[2]) / 2],
+      k: 1.5 / Math.max(yMax - yMin, 1e-3)
+    };
+  }
+
+  function makeTex(rgba, w, h, old) {
+    const gl = GL.gl, t = old || gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const ext = gl.getExtension('EXT_texture_filter_anisotropic');
+    if (ext) gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+    return t;
+  }
+
+  function initGL() {
+    const gl = el.gl.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true });
+    if (!gl) { GL.ok = false; return false; }
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
+    const p = gl.createProgram();
+    gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS));
+    gl.bindAttribLocation(p, 0, 'aPos'); gl.bindAttribLocation(p, 1, 'aNrm'); gl.bindAttribLocation(p, 2, 'aUv');
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    GL.gl = gl; GL.prog = p;
+    GL.loc = {};
+    ['uMVP', 'uModel', 'uColor', 'uNormal', 'uSpec', 'uLight', 'uCam', 'uBump', 'uSpecI'].forEach(n => GL.loc[n] = gl.getUniformLocation(p, n));
+    const px = (r, g, b) => makeTex(new Uint8Array([r, g, b, 255]), 1, 1);
+    GL.base = {};
+    for (const s of SIDES) {
+      const c = SIDE[s];
+      GL.base[s] = { color: px(c.baseColor[0], c.baseColor[1], c.baseColor[2]), normal: px(128, 128, 255), spec: px(c.baseSpec, 0, 0) };
+    }
+    GL.flatNormal = px(128, 128, 255);
+    GL.noSpec = px(0, 0, 0);
+    return true;
+  }
+
+  function upload(model) {
+    const gl = GL.gl;
+    const prims = model.prims.map((p) => {
+      const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+      const vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, p.verts, gl.STATIC_DRAW);
+      [[0, 3, 0], [1, 3, 12], [2, 2, 24]].forEach(([i, n, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, 32, o); });
+      const ib = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, p.idx, gl.STATIC_DRAW);
+      gl.bindVertexArray(null);
+      return { vao, count: p.idx.length, kind: p.kind };
+    });
+    return { prims, center: model.center, k: model.k };
+  }
+
+  function refreshSide(side, n = ATLAS) {
+    if (!GL.gl || !S.layout) return;
+    const sd = S.sides[side];
+    const id = pixels(sideSource(side), n);
+    const m = buildMaps(side, n, id.data);
+    const nrm = new Uint8Array(n * n * 4), sp = new Uint8Array(n * n * 4);
+    for (let i = 0; i < n * n; i++) {
+      nrm[i * 4] = m.normal ? m.normal.x[i] : 128; nrm[i * 4 + 1] = m.normal ? m.normal.y[i] : 128; nrm[i * 4 + 2] = 255; nrm[i * 4 + 3] = 255;
+      sp[i * 4] = m.spec ? m.spec.refl[i] : 0; sp[i * 4 + 2] = m.spec ? m.spec.bloom[i] : 0; sp[i * 4 + 3] = 255;
+    }
+    const t = sd.tex || {};
+    sd.tex = { color: makeTex(new Uint8Array(id.data.buffer), n, n, t.color), normal: makeTex(nrm, n, n, t.normal), spec: makeTex(sp, n, n, t.spec) };
+  }
+
+  function drawSide(side, vx, vw) {
+    const gl = GL.gl, sd = S.sides[side], model = S.models[side];
+    gl.viewport(vx, 0, vw, CH); gl.scissor(vx, 0, vw, CH);
+    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    if (!model || !sd.tex) return;
+    if (!sd.mesh || sd.meshSrc !== model) { sd.mesh = upload(model); sd.meshSrc = model; }
+    const m = sd.mesh, dist = 3.7, live = used(sd);
+    let M = m4.mul(m4.scale(m.k), m4.trans(-m.center[0], -m.center[1], -m.center[2]));
+    M = m4.mul(m4.rotY(GL.yaw), M);
+    const V = m4.trans(0, 0, -dist), P = m4.persp(28 * Math.PI / 180, vw / CH, 0.1, 20);
+    gl.useProgram(GL.prog);
+    gl.uniformMatrix4fv(GL.loc.uMVP, false, m4.mul(P, m4.mul(V, M)));
+    gl.uniformMatrix4fv(GL.loc.uModel, false, M);
+    gl.uniform3f(GL.loc.uLight, GL.light[0], GL.light[1], 0.85);
+    gl.uniform3f(GL.loc.uCam, 0, 0, dist);
+    for (const pr of m.prims) {
+      const cloth = pr.kind === 'cloth', tex = cloth ? sd.tex : GL.base[side];
+      gl.uniform1f(GL.loc.uBump, cloth ? (live && sd.nrm !== 'off' ? sd.bump : 1) : 1);
+      gl.uniform1f(GL.loc.uSpecI, cloth ? (live ? sd.specI : 1) : 1);
+      [['uColor', 'color'], ['uNormal', 'normal'], ['uSpec', 'spec']].forEach(([u, k], i) => {
+        gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[k]); gl.uniform1i(GL.loc[u], i);
+      });
+      gl.bindVertexArray(pr.vao);
+      gl.drawElements(gl.TRIANGLES, pr.count, gl.UNSIGNED_INT, 0);
+    }
+    gl.bindVertexArray(null);
+  }
+
+  function renderGL() {
+    const gl = GL.gl; if (!gl) return;
+    gl.enable(gl.SCISSOR_TEST); gl.enable(gl.DEPTH_TEST);
+    drawSide('radiant', 0, CW / 2);
+    drawSide('dire', CW / 2, CW / 2);
+  }
+
+  function render() {
+    if (S.view === 'model') renderGL(); else render2D();
+  }
+
   const redraw = () => { if (!rafId) rafId = requestAnimationFrame(() => { rafId = 0; render(); }); };
   const stopLoop = () => { cancelAnimationFrame(rafId); rafId = 0; };
+
+  const dirty = new Set(), sharpen = {};
+  function adjust(side) {
+    if (!GL.gl) { redraw(); return; }
+    if (!dirty.size) requestAnimationFrame(() => { dirty.forEach(s => refreshSide(s, ATLAS / 2)); dirty.clear(); render(); });
+    dirty.add(side);
+    clearTimeout(sharpen[side]);
+    sharpen[side] = setTimeout(() => { refreshSide(side); redraw(); }, 250);
+    setResult(null);
+  }
+
+  function injectUI() {
+    const stage = el.stage;
+    el.modal.querySelectorAll('#bnGL, .bn-tag, .bn-mat, .bn-pos').forEach(n => n.remove());
+    const glc = document.createElement('canvas');
+    glc.id = 'bnGL'; glc.width = CW; glc.height = CH;
+    stage.insertBefore(glc, stage.firstChild);
+    el.gl = glc;
+    el.tags = SIDES.map((s, i) => {
+      const t = document.createElement('span');
+      t.className = 'bn-tag ' + (i ? 'bn-tag-r' : 'bn-tag-l');
+      t.dataset.side = s; t.textContent = LABEL[s];
+      stage.appendChild(t);
+      return t;
+    });
+
+    const viewBox = $('bnView');
+    if (viewBox && !viewBox.querySelector('[data-view="model"]')) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.dataset.view = 'model'; b.textContent = '3D';
+      viewBox.insertBefore(b, viewBox.firstChild);
+    }
+    el.viewBtns = [...document.querySelectorAll('#bnView [data-view]')];
+
+    const wrap = document.createElement('div');
+    wrap.className = 'bn-mat';
+    wrap.innerHTML =
+      '<div class="bn-mat-head"><strong>Material</strong><span class="bn-val" id="bnMatSide"></span></div>' +
+      '<div class="bn-mat-title">Normals</div>' +
+      '<div class="bn-seg bn-seg-sm" id="bnNrm"></div>' +
+      '<div class="bn-rng-list" id="bnNrmRng"></div>' +
+      '<label class="bn-check"><input type="checkbox" id="bnRefl"><span>Reflection (refl)</span></label>' +
+      '<div class="bn-rng-list" id="bnReflRng"></div>' +
+      '<div class="bn-mat-foot"><button type="button" class="bn-chip" id="bnMatReset"><span class="material-symbols-rounded">restart_alt</span>Reset material</button></div>';
+    const anchor = (el.seasonal && el.seasonal.closest('.bn-check')) || null;
+    const form = el.modal.querySelector('.bn-form');
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(wrap, anchor);
+    else if (form) form.appendChild(wrap);
+    else el.modal.appendChild(wrap);
+
+    el.matSide = wrap.querySelector('#bnMatSide');
+    el.refl = wrap.querySelector('#bnRefl');
+    el.nrmBtns = [];
+    const seg = wrap.querySelector('#bnNrm');
+    for (const [mode, label] of NRM_MODES) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.dataset.mode = mode; b.textContent = label;
+      b.addEventListener('click', () => { cur().nrm = mode; syncMat(); adjust(S.side); });
+      seg.appendChild(b); el.nrmBtns.push(b);
+    }
+    el.rng = {};
+    for (const [key, label, min, max, group] of SLIDERS) {
+      const row = document.createElement('label');
+      row.className = 'bn-rng';
+      row.innerHTML = '<span></span><input type="range" step="1"><b class="bn-val"></b>';
+      row.firstChild.textContent = label;
+      const input = row.querySelector('input'), val = row.querySelector('b');
+      input.min = min; input.max = max;
+      input.addEventListener('input', () => { cur()[key] = input.value / 100; syncMat(); adjust(S.side); });
+      wrap.querySelector(group === 'nrm' ? '#bnNrmRng' : '#bnReflRng').appendChild(row);
+      el.rng[key] = { input, val, group };
+    }
+    const zr = el.zoom && (el.zoom.closest('.bn-zoom-row') || el.zoom.parentNode);
+    const pos = document.createElement('div');
+    pos.className = 'bn-pos bn-rng-list';
+    el.pos = { box: pos };
+    for (const [key, label] of [['cx', 'Left/Right'], ['cy', 'Up/Down']]) {
+      const row = document.createElement('label');
+      row.className = 'bn-rng';
+      row.innerHTML = '<span></span><input type="range" min="0" max="100" step="1"><b class="bn-val"></b>';
+      row.firstChild.textContent = label;
+      const input = row.querySelector('input'), val = row.querySelector('b');
+      input.addEventListener('input', () => {
+        const sd = cur(); if (!sd.img || sd.mode !== 'fit') return;
+        sd[key] = input.value / 100;
+        settle(sd); compose(sd); setResult(null);
+        syncPos(); adjust(S.side);
+      });
+      pos.appendChild(row);
+      el.pos[key] = { input, val };
+    }
+    if (zr && zr.parentNode) zr.parentNode.insertBefore(pos, zr.nextSibling);
+    else wrap.insertBefore(pos, wrap.firstChild);
+
+    el.refl.addEventListener('change', () => { cur().refl = el.refl.checked; syncMat(); adjust(S.side); });
+    wrap.querySelector('#bnMatReset').addEventListener('click', () => {
+      Object.assign(cur(), { nrm: SIDE[S.side].defNormal, relief: 1, bump: 1, refl: true, shine: 1, glow: 1, specI: 1 });
+      syncMat(); adjust(S.side);
+    });
+  }
+
+  function syncMat() {
+    if (!el.rng) return;
+    const sd = cur();
+    el.matSide.textContent = LABEL[S.side];
+    el.nrmBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === sd.nrm));
+    const gen = sd.nrm === 'image';
+    for (const [key] of SLIDERS) {
+      const r = el.rng[key];
+      r.input.value = Math.round(sd[key] * 100);
+      r.val.textContent = Math.round(sd[key] * 100) + '%';
+      r.input.disabled = r.group === 'nrm' ? (key === 'relief' ? !gen : sd.nrm === 'off') : !sd.refl;
+    }
+    el.refl.checked = sd.refl;
+  }
+
+  function syncPos() {
+    if (!el.pos) return;
+    const sd = cur(), on = !!sd.img && sd.mode === 'fit';
+    el.pos.box.style.display = on ? '' : 'none';
+    if (!on) return;
+    const r = place(sd);
+    for (const [key, can] of [['cx', r.w > 256.5], ['cy', r.h > 512.5]]) {
+      const f = el.pos[key];
+      f.input.value = Math.round(sd[key] * 100);
+      f.val.textContent = Math.round(sd[key] * 100) + '%';
+      f.input.disabled = !can;
+    }
+  }
 
   function syncUI() {
     const sd = cur();
     el.sideBtns.forEach(b => b.classList.toggle('active', b.dataset.side === S.side));
-    for (const s of ['radiant', 'dire']) { const d = el.dots[s]; if (d) d.classList.toggle('on', used(S.sides[s])); }
+    for (const s of SIDES) { const d = el.dots[s]; if (d) d.classList.toggle('on', used(S.sides[s])); }
     el.sideName.textContent = LABEL[S.side];
     el.fileLabel.textContent = sd.name || 'Choose image…';
     el.modeBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === sd.mode));
@@ -342,19 +704,28 @@
     el.zoomVal.textContent = Math.round(sd.zoom * 100) + '%';
     el.clear.disabled = !sd.img;
     el.clearTpl.disabled = !sd.tpl;
-    el.viewBtns.forEach(b => b.classList.toggle('active', b.dataset.view === S.view));
+    const model = S.view === 'model';
+    el.viewBtns.forEach(b => {
+      b.classList.toggle('active', b.dataset.view === S.view);
+      if (b.dataset.view === 'model') b.disabled = !GL.ok;
+    });
+    el.canvas.style.display = model ? 'none' : '';
+    el.gl.style.display = model ? '' : 'none';
+    el.tags.forEach(t => { t.style.display = model ? '' : 'none'; t.classList.toggle('active', t.dataset.side === S.side); });
+    syncMat(); syncPos();
     updateInfo(); updateGenerateBtn(); redraw();
   }
 
   function updateInfo() {
     const sd = cur();
-    if (!sd.img) { el.info.textContent = sd.tpl ? `Template: ${sd.tplName}` : `Showing the original ${LABEL[S.side]} banner.`; return; }
+    const tail = S.view === 'model' ? ' · drag to spin, Shift+drag moves the picture' : '';
+    if (!sd.img) { el.info.textContent = (sd.tpl ? `Template: ${sd.tplName}` : `Showing the original ${LABEL[S.side]} banner.`) + tail; return; }
     const W = iw(sd.img), H = ih(sd.img);
     let t = `${sd.name} · ${W}×${H}`;
     if (sd.mode === 'fit') { if (place(sd).s > 1) t += ' · upscaled, may look soft'; }
     else if (W !== H) t += ' · will be stretched to 512×512';
     else if (W !== ATLAS) t += ' · will be resized to 512×512';
-    el.info.textContent = t;
+    el.info.textContent = t + tail;
   }
 
   function updateGenerateBtn() {
@@ -419,7 +790,7 @@
       S.side = side;
       setResult(null);
       logLine(`${LABEL[side]}: ${file.name} (${iw(img)}×${ih(img)})` + (ready ? ', looks like a ready texture, using full-texture mode' : ''), 'info');
-      syncUI();
+      syncUI(); adjust(side);
     } catch (e) {
       console.error(e);
       toast(e.message || 'Cannot read this image.');
@@ -430,7 +801,7 @@
     const sd = cur(); if (sd.mode === m) return;
     sd.mode = m;
     if (used(sd)) { compose(sd); setResult(null); }
-    syncUI();
+    syncUI(); adjust(S.side);
   }
   function setZoom(z) {
     const sd = cur(); if (!sd.img || sd.mode !== 'fit') return;
@@ -438,25 +809,25 @@
     settle(sd);
     compose(sd); setResult(null);
     el.zoom.value = Math.round(sd.zoom * 100); el.zoomVal.textContent = Math.round(sd.zoom * 100) + '%';
-    updateInfo(); redraw();
+    syncPos(); updateInfo(); adjust(S.side);
   }
   function pan(dx, dy) {
     const sd = cur(); if (!sd.img || sd.mode !== 'fit') return;
     const r = place(sd);
     sd.cx -= dx / r.w; sd.cy -= dy / r.h;
-    settle(sd); setResult(null);
+    settle(sd); setResult(null); syncPos();
     schedulePan(sd);
   }
   let panId = 0;
   function schedulePan(sd) {
-    if (!panId) panId = requestAnimationFrame(() => { panId = 0; compose(sd); redraw(); });
+    if (!panId) panId = requestAnimationFrame(() => { panId = 0; compose(sd); adjust(S.side); });
   }
 
   function bindStage() {
     const st = el.stage;
     let drag = null;
     const canvasScale = () => CW / st.getBoundingClientRect().width;
-    const viewK = () => S.view === 'banner' ? VIEW.bannerK : VIEW.atlasK;
+    const viewK = () => S.view === 'banner' ? VIEW.bannerK : S.view === 'model' ? VIEW.modelK : VIEW.atlasK;
     const sideAt = (clientX) => (clientX - st.getBoundingClientRect().left) < st.getBoundingClientRect().width / 2 ? 'radiant' : 'dire';
 
     st.addEventListener('pointerdown', (e) => {
@@ -465,11 +836,24 @@
       drag = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, moved: false };
     });
     st.addEventListener('pointermove', (e) => {
-      if (!drag) return;
+      if (!drag) {
+        if (S.view === 'model') {
+          const r = st.getBoundingClientRect();
+          GL.light = [((e.clientX - r.left) / r.width - 0.5) * 2.4, (0.5 - (e.clientY - r.top) / r.height) * 2.4];
+          redraw();
+        }
+        return;
+      }
       if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 4) { drag.moved = true; st.classList.add('dragging'); }
       if (drag.moved) {
-        const k = canvasScale() / viewK();
-        pan((e.clientX - drag.lx) * k, (e.clientY - drag.ly) * k);
+        const dx = e.clientX - drag.lx, dy = e.clientY - drag.ly;
+        if (S.view === 'model' && !e.shiftKey) {
+          GL.yaw += dx * 0.012;
+          redraw();
+        } else {
+          const k = canvasScale() / viewK();
+          pan(dx * k, dy * k);
+        }
       }
       drag.lx = e.clientX; drag.ly = e.clientY;
     });
@@ -480,11 +864,7 @@
     };
     st.addEventListener('pointerup', end);
     st.addEventListener('pointercancel', end);
-    st.addEventListener('wheel', (e) => {
-      const sd = cur(); if (!sd.img || sd.mode !== 'fit') return;
-      e.preventDefault();
-      setZoom(sd.zoom * (e.deltaY < 0 ? 1.08 : 1 / 1.08));
-    }, { passive: false });
+    st.addEventListener('dblclick', () => { if (S.view === 'model') { GL.yaw = 0; redraw(); } });
 
     ['dragenter', 'dragover'].forEach(ev => st.addEventListener(ev, (e) => { e.preventDefault(); st.classList.add('over'); }));
     ['dragleave', 'drop'].forEach(ev => st.addEventListener(ev, (e) => { e.preventDefault(); st.classList.remove('over'); }));
@@ -538,7 +918,7 @@
       let min = 255;
       for (let i = 0; i < alpha.length; i++) { alpha[i] = d[i * 4 + 3]; if (alpha[i] < min) min = alpha[i]; }
       sd.tpl = c; sd.tplName = it.name; sd.tplAlpha = min < 250 ? alpha : null; sd.mode = 'fit';
-      compose(sd); setResult(null); syncUI();
+      compose(sd); setResult(null); syncUI(); adjust(side);
     } catch (e) { console.error(e); toast('Could not load this template.'); }
   }
 
@@ -548,12 +928,13 @@
   function checkSupport() {
     if (typeof VPKBuilder === 'undefined') return 'vpk.js failed to load.';
     if (typeof VTexCompiler === 'undefined') return 'vtex.js failed to load.';
+    if (typeof VMatCompiler === 'undefined') return 'vmat.js failed to load.';
+    if (typeof LogoMaps === 'undefined') return 'logomaps.js failed to load.';
     return null;
   }
 
-  // compile off the main thread so the progress animation keeps running
-  function compileTexture(rgba, format) {
-    const sync = () => VTexCompiler.compile(rgba, ATLAS, ATLAS, { format, mips: true });
+  function compileTexture(rgba, w, h, opts) {
+    const sync = () => VTexCompiler.compile(rgba, w, h, opts);
     return new Promise((resolve, reject) => {
       let worker, url;
       const done = () => { worker?.terminate(); if (url) URL.revokeObjectURL(url); };
@@ -562,23 +943,73 @@
         const lib = new URL('assets/tools/lib/vtex.js', document.baseURI).href;
         const code = `importScripts(${JSON.stringify(lib)});
           onmessage = (e) => {
-            const out = VTexCompiler.compile(e.data.rgba, e.data.size, e.data.size, { format: e.data.format, mips: true });
+            const out = VTexCompiler.compile(e.data.rgba, e.data.w, e.data.h, e.data.opts);
             postMessage(out, [out.buffer]);
           };`;
         url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
         worker = new Worker(url);
         worker.onmessage = (e) => { done(); resolve(e.data); };
         worker.onerror = (e) => { e.preventDefault(); fallback(); };
-        worker.postMessage({ rgba, size: ATLAS, format });
+        const copy = new Uint8Array(rgba);
+        worker.postMessage({ rgba: copy, w, h, opts }, [copy.buffer]);
       } catch (e) { fallback(); }
     });
+  }
+
+  function vmatParams(side, path) {
+    const c = SIDE[side], sd = S.sides[side];
+    const normalPath = sd.nrm === 'off' ? null : c.normal;
+    const hasNormal = !!normalPath, hasSpec = sd.refl, hasTint = !!c.tint;
+
+    const ints = [{ name: 'F_ENABLE_WIND', value: 1 }];
+    if (hasNormal) ints.push({ name: 'F_NORMAL_MAP', value: 1 });
+    if (hasSpec) ints.push({ name: 'F_SPECULAR', value: 1 });
+    if (hasTint) ints.push({ name: 'F_TINT_MASK', value: 1 });
+    ints.push({ name: 'F_ALPHA_TEST', value: 1 });
+
+    const floats = [];
+    if (hasNormal) floats.push({ name: 'g_flBumpStrength', value: sd.bump });
+    if (hasSpec) floats.push({ name: 'g_flSpecularBloom', value: 1 }, { name: 'g_flSpecularIntensity', value: sd.specI });
+    floats.push(
+      { name: 'g_flAlphaTestReference', value: 0.7 },
+      { name: 'g_flWindFlexibility', value: 0.66 },
+      { name: 'g_flWindHighFrequencyEffects', value: 2 }
+    );
+    if (c.dire) floats.push({ name: 'g_flWindLinearity', value: 0 });
+    floats.push({ name: 'g_flWindLowFrequencyEffects', value: 0 }, { name: 'g_flWindSpeedMultiplier', value: 0.5 });
+
+    const vectors = [{ name: 'g_vColorTint', value: [1, 1, 1, 0] }];
+    if (hasTint) vectors.push({ name: 'g_vColorTint2', value: [1, 1, 1, 0] });
+    vectors.push({ name: 'g_vTexCoordOffset', value: [0, 0, 0, 0] }, { name: 'g_vTexCoordScale', value: [1, 1, 0, 0] });
+    if (hasTint) vectors.push({ name: 'TextureTintMask', value: [0, 0, 0, 0] });
+
+    const textures = [{ name: 'g_tWindMask', path: WIND_MASK }, { name: 'g_tWindNoise', path: WIND_NOISE }, { name: 'g_tColor', path: c.color }];
+    if (hasTint) textures.push({ name: 'g_tTintMask', path: c.tint });
+    if (hasNormal) textures.push({ name: 'g_tNormal', path: normalPath });
+    if (hasSpec) textures.push({ name: 'g_tSpecular', path: c.spec });
+
+    return {
+      name: path.replace(/_c$/, ''), shader: 'global_lit_simple.vfx', ints, floats, vectors, textures,
+      intAttrs: [{ name: 'CustomTextureTeamBannerLogoOnProp', value: 1 }]
+    };
+  }
+
+  async function appendVmatFiles(files, sides) {
+    for (const side of sides) {
+      checkCancel();
+      const cloth = VMAT_PATHS[side].filter(p => !/bannerbase|_pole\.vmat_c$/.test(p));
+      const paths = S.seasonal ? cloth : cloth.slice(0, 1);
+      logLine(`${LABEL[side]}: building materials…`, 'info');
+      for (const path of paths) files.push({ path, data: VMatCompiler.compile(vmatParams(side, path)) });
+      logLine(`${LABEL[side]}: generated ${paths.length} material file${paths.length > 1 ? 's' : ''}`, 'success');
+    }
   }
 
   async function generate() {
     if (S.busy) return;
     const unsupported = checkSupport();
     if (unsupported) { setStatus(unsupported, 'error'); return; }
-    const list = ['radiant', 'dire'].filter(s => used(S.sides[s]));
+    const list = SIDES.filter(s => used(S.sides[s]));
     if (!list.length) { setStatus('Choose an image for at least one team.', 'error'); return; }
 
     S.cancel = false;
@@ -588,29 +1019,48 @@
 
     try {
       const files = [];
-      let done = 0;
+      let step = 0;
+      const total = list.length * 3;
+      const tick = () => { step++; setProgress(Math.min(85, (step / total) * 85)); };
       for (const side of list) {
         checkCancel();
-        const sd = S.sides[side];
+        const sd = S.sides[side], c = SIDE[side];
         logLine(`${LABEL[side]}: preparing 512×512 texture…`, 'info');
         await yieldUI();
         compose(sd);
         const ctx = sd.atlas.getContext('2d', { willReadFrequently: true });
         const id = ctx.getImageData(0, 0, ATLAS, ATLAS);
+        const maps = buildMaps(side, ATLAS, id.data);
         if (sd.mode === 'raw' || sd.tpl) bleed(id.data, ATLAS, ATLAS);
         if (sd.mode === 'raw' && sd.rawOpaque) logLine(`${LABEL[side]}: the file has no transparency, the banner shape from the original was applied.`, 'info');
-        setProgress(((done + 0.3) / list.length) * 85);
         await yieldUI(); checkCancel();
 
-        logLine(`${LABEL[side]}: compiling ${S.format === 'dxt5' ? 'DXT5' : 'RGBA8888'} texture with mipmaps…`, 'info');
-        const tex = await compileTexture(id.data, S.format);
+        logLine(`${LABEL[side]}: compiling ${S.format === 'dxt5' ? 'DXT5' : 'RGBA8888'} color texture with mipmaps…`, 'info');
+        const color = await compileTexture(id.data, ATLAS, ATLAS, { format: S.format, mips: true });
         checkCancel();
-        const paths = texPaths(side, S.seasonal);
-        paths.forEach(p => files.push({ path: p, data: tex }));
-        logLine(`${LABEL[side]}: ${fmtBytes(tex.length)} × ${paths.length} file${paths.length > 1 ? 's' : ''}`, 'success');
-        done++;
-        setProgress((done / list.length) * 85);
-        await yieldUI();
+        files.push({ path: c.color + '_c', data: color });
+        logLine(`${LABEL[side]}: color ${fmtBytes(color.length)}`, 'success');
+        tick(); await yieldUI();
+
+        if (sd.nrm === 'image' && maps.normal) {
+          logLine(`${LABEL[side]}: compiling normal map…`, 'info');
+          const nTex = await compileTexture(LogoMaps.packNormal(maps.normal.x, maps.normal.y, ATLAS), ATLAS, ATLAS, { format: 'dxt5', mips: true, alphaWeighted: false });
+          checkCancel();
+          files.push({ path: c.normal + '_c', data: nTex });
+          logLine(`${LABEL[side]}: normal ${fmtBytes(nTex.length)}`, 'success');
+        }
+        tick(); await yieldUI();
+
+        if (maps.spec) {
+          logLine(`${LABEL[side]}: compiling reflection and glow…`, 'info');
+          const M = ATLAS >> 1;
+          const packed = LogoMaps.packSpec(LogoMaps.half(maps.spec.refl, ATLAS), LogoMaps.half(maps.spec.bloom, ATLAS), M);
+          const sTex = await compileTexture(packed, M, M, { format: 'dxt5', mips: true, alphaWeighted: false });
+          checkCancel();
+          files.push({ path: c.spec + '_c', data: sTex });
+          logLine(`${LABEL[side]}: refl ${fmtBytes(sTex.length)}`, 'success');
+        }
+        tick(); await yieldUI();
       }
       checkCancel();
       await appendVmatFiles(files, list);
@@ -645,14 +1095,40 @@
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
   }
 
+  async function loadModels() {
+    await Promise.all(SIDES.map(async (s) => {
+      if (S.models[s] !== undefined) return;
+      try {
+        const r = await fetch(MODEL_URL[s]);
+        S.models[s] = r.ok ? parseGLB(await r.arrayBuffer()) : null;
+      } catch (e) { console.warn('model', MODEL_URL[s], e); S.models[s] = null; }
+    }));
+  }
+
   async function open() {
     el.modal.classList.add('active');
     primary = getComputedStyle(el.modal).getPropertyValue('--md-sys-color-primary').trim() || primary;
     try { await loadLayout(); } catch (e) { setStatus(e.message, 'error'); return; }
     const unsupported = checkSupport();
     if (unsupported) setStatus(unsupported, 'error');
+    if (!GL.gl && GL.ok) {
+      try { initGL(); } catch (e) { console.error(e); GL.ok = false; }
+    }
+    if (!GL.ok) {
+      if (S.view === 'model') S.view = 'banner';
+      setStatus('3D preview needs WebGL2, but you can still create the VPK.', 'error');
+    }
     syncUI();
     loadGallery();
+    if (GL.ok) {
+      await loadModels();
+      if (!S.models.radiant && !S.models.dire) {
+        S.view = 'banner';
+        setStatus('3D models not found in ' + BASE + 'template/, showing the flat view.', 'error');
+      }
+      for (const s of SIDES) refreshSide(s);
+      syncUI();
+    }
   }
 
   function init() {
@@ -668,27 +1144,29 @@
       generate: $('bnGenerate'), genIcon: $('bnGenIcon'), genText: $('bnGenText'),
       progressWrap: $('bnProgressWrap'), progressBar: $('bnProgressBar'), progressPct: $('bnProgressPct'),
       status: $('bnStatus'), stage: $('bnStage'), canvas: $('bnCanvas'), info: $('bnInfo'),
-      viewBtns: [...document.querySelectorAll('#bnView [data-view]')],
+      viewBtns: [],
       result: $('bnResult'), resultText: $('bnResultText'), installHint: $('bnInstallHint'), download: $('bnDownload'),
       logBody: $('bnLogBody')
     };
     if (!el.modal) return;
+    if (el.modal.dataset.bnInit) return;
+    el.modal.dataset.bnInit = '1';
     el.ctx = el.canvas.getContext('2d');
-
+    injectUI();
 
     el.sideBtns.forEach(b => b.addEventListener('click', () => { S.side = b.dataset.side; syncUI(); }));
     el.file.addEventListener('change', () => { loadFile(el.file.files[0], S.side); el.file.value = ''; });
     el.modeBtns.forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
     el.zoom.addEventListener('input', () => setZoom(el.zoom.value / 100));
-    el.reset.addEventListener('click', () => { const sd = cur(); sd.zoom = 1; sd.cx = sd.cy = 0.5; if (sd.img) compose(sd); syncUI(); });
+    el.reset.addEventListener('click', () => { const sd = cur(); sd.zoom = 1; sd.cx = sd.cy = 0.5; if (sd.img) compose(sd); syncUI(); adjust(S.side); });
     el.clear.addEventListener('click', () => {
       const sd = cur(); if (sd.img && sd.img.close) sd.img.close();
       Object.assign(sd, { img: null, name: '', mode: 'fit', zoom: 1, cx: 0.5, cy: 0.5 });
-      compose(sd); setResult(null); syncUI();
+      compose(sd); setResult(null); syncUI(); adjust(S.side);
     });
     el.clearTpl.addEventListener('click', () => {
       const sd = cur(); sd.tpl = null; sd.tplAlpha = null; sd.tplName = '';
-      compose(sd); setResult(null); syncUI();
+      compose(sd); setResult(null); syncUI(); adjust(S.side);
     });
     el.viewBtns.forEach(b => b.addEventListener('click', () => { S.view = b.dataset.view; syncUI(); }));
 
