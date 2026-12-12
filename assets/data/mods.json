@@ -1,6 +1,14 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Bleach Moon",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Girls",
+      "category": "backgrounds"
+    },
+    {
       "name": "Milky Pink Spell Radius",
       "category": "other"
     },
@@ -27,10 +35,6 @@
     {
       "name": "Milky Pink Click",
       "category": "other"
-    },
-    {
-      "name": "Bleach Moon",
-      "category": "backgrounds"
     },
     {
       "name": "Dota 2 Mod Manager",
@@ -43340,7 +43344,8 @@
           }
         ],
         "meta": {
-          "date": 1797042961
+          "date": 1797077128,
+          "commit-sha": ""
         }
       },
       {
@@ -43409,6 +43414,21 @@
         ],
         "meta": {
           "date": 1797044039
+        }
+      },
+      {
+        "name": "Girls",
+        "preview": "Girls.webp",
+        "file": "Girls.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          }
+        ],
+        "meta": {
+          "date": 1797077128,
+          "commit-sha": ""
         }
       }
     ],
