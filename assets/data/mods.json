@@ -1,6 +1,34 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Milky Pink Spell Radius",
+      "category": "other"
+    },
+    {
+      "name": "Gothviolence",
+      "category": "mega-kill"
+    },
+    {
+      "name": "Fate Stay Night",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Megumi Shimizu",
+      "category": "backgrounds"
+    },
+    {
+      "name": "113",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Manaka Nemu",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Milky Pink Click",
+      "category": "other"
+    },
+    {
       "name": "Bleach Moon",
       "category": "backgrounds"
     },
@@ -37150,6 +37178,21 @@
         "meta": {
           "date": 1797004033
         }
+      },
+      {
+        "name": "Gothviolence",
+        "preview": "Gothviolence.webp",
+        "file": "Gothviolence.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "rizzer"
+          }
+        ],
+        "meta": {
+          "date": 1797044039,
+          "commit-sha": ""
+        }
       }
     ],
     "announcers": [
@@ -40000,6 +40043,36 @@
         "meta": {
           "date": 1795162294,
           "commit-sha": "e385522091c89de83aff557764e5f5868900ba3c"
+        }
+      },
+      {
+        "name": "Milky Pink Click",
+        "preview": "Milky Pink Click.webp",
+        "file": "Milky Pink Click.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "шемле"
+          }
+        ],
+        "meta": {
+          "date": 1797044038,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Milky Pink Spell Radius",
+        "preview": "Milky Pink Spell Radius.webp",
+        "file": "Milky Pink Spell Radius.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "шемле"
+          }
+        ],
+        "meta": {
+          "date": 1797044039,
+          "commit-sha": ""
         }
       }
     ],
@@ -43271,6 +43344,78 @@
         ],
         "meta": {
           "date": 1797042961
+        }
+      },
+      {
+        "name": "Manaka Nemu",
+        "preview": "Manaka Nemu.webp",
+        "file": "Manaka Nemu.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "dispxrsion"
+          }
+        ],
+        "meta": {
+          "date": 1797044038,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "113",
+        "preview": "113.webp",
+        "file": "113.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "dispxrsion"
+          }
+        ],
+        "meta": {
+          "date": 1797044038,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Megumi Shimizu",
+        "preview": "Megumi Shimizu.webp",
+        "file": "Megumi Shimizu.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "dispxrsion"
+          }
+        ],
+        "meta": {
+          "date": 1797044039,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Fate Stay Night",
+        "preview": "Fate Stay Night.webp",
+        "file": "Fate Stay Night.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "dispxrsion"
+          }
+        ],
+        "meta": {
+          "date": 1797044039,
+          "commit-sha": ""
         }
       }
     ],
