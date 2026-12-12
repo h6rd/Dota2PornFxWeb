@@ -1,6 +1,22 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Grid Blocks Trees Radiant Dire",
+      "category": "trees"
+    },
+    {
+      "name": "Necrophos Scream",
+      "category": "heroes"
+    },
+    {
+      "name": "Grid Blocks Trees v2",
+      "category": "trees"
+    },
+    {
+      "name": "Bex Bogg Witch of the Void",
+      "category": "heroes"
+    },
+    {
       "name": "Bex Bogg Goth",
       "category": "heroes"
     },
@@ -89,10 +105,6 @@
       "category": "backgrounds"
     },
     {
-      "name": "Grid Blocks Trees Radiant Dire",
-      "category": "trees"
-    },
-    {
       "name": "Arc Warden Blue Emperor",
       "category": "heroes"
     },
@@ -135,10 +147,6 @@
     {
       "name": "Rubick Arcana Ru",
       "category": "hero-sounds"
-    },
-    {
-      "name": "Grid Blocks Trees v2",
-      "category": "trees"
     },
     {
       "name": "Crystal Game Accept",
@@ -3335,10 +3343,6 @@
     {
       "name": "Qwop Arcana",
       "category": "backgrounds"
-    },
-    {
-      "name": "Necrophos Scream",
-      "category": "heroes"
     },
     {
       "name": "Minify",
@@ -20213,7 +20217,8 @@
           }
         ],
         "meta": {
-          "date": 1795332201
+          "date": 1797040387,
+          "commit-sha": ""
         }
       },
       {
@@ -30093,6 +30098,25 @@
         "meta": {
           "date": 1797011050
         }
+      },
+      {
+        "name": "Bex Bogg Witch of the Void",
+        "preview": "Bex Bogg Witch of the Void.webp",
+        "file": "Bex Bogg Witch of the Void.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "Flutter"
+          }
+        ],
+        "meta": {
+          "date": 1797040192,
+          "commit-sha": ""
+        }
       }
     ],
     "shaders": [
@@ -32331,7 +32355,8 @@
           }
         ],
         "meta": {
-          "date": 1796883408
+          "date": 1797040296,
+          "commit-sha": ""
         }
       },
       {
@@ -32348,6 +32373,12 @@
             "color": "#7c8b5e",
             "preview": "Grid Blocks Trees Radiant Dire Wood.webp",
             "file": "Grid Blocks Trees Radiant Dire Wood.zip"
+          },
+          {
+            "label": "Frame",
+            "color": "#b65d78",
+            "preview": "Grid Blocks Trees Radiant Dire Frame.webp",
+            "file": "Grid Blocks Trees Radiant Dire Frame.zip"
           }
         ],
         "links": [
@@ -32361,7 +32392,8 @@
           }
         ],
         "meta": {
-          "date": 1796912640
+          "date": 1797040622,
+          "commit-sha": ""
         }
       }
     ],
