@@ -1,6 +1,10 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Bleach Moon",
+      "category": "backgrounds"
+    },
+    {
       "name": "Dota 2 Mod Manager",
       "category": "tools"
     },
@@ -43253,6 +43257,21 @@
         ],
         "meta": {
           "date": 1797011050
+        }
+      },
+      {
+        "name": "Bleach Moon",
+        "preview": "Bleach Moon.webp",
+        "file": "Bleach Moon.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          }
+        ],
+        "meta": {
+          "date": 1797042961,
+          "commit-sha": ""
         }
       }
     ],
