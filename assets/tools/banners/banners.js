@@ -124,7 +124,7 @@
   const newSide = (side) => ({
     img: null, name: '', tpl: null, tplName: '', mode: 'fit', zoom: 1, cx: 0.5, cy: 0.5,
     atlas: document.createElement('canvas'),
-    nrm: SIDE[side].defNormal, relief: 1, bump: 1, refl: true, shine: 1, glow: 1, specI: 1,
+    mat: false, nrm: SIDE[side].defNormal, relief: 1, bump: 1, refl: true, shine: 1, glow: 1, specI: 1,
     tex: null, mesh: null, meshSrc: null
   });
   const S = {
@@ -142,6 +142,8 @@
   const yieldUI = () => new Promise((r) => setTimeout(r, 0));
   const cur = () => S.sides[S.side];
   const used = (sd) => !!(sd.img || sd.tpl);
+  const nrmOn = (sd) => sd.mat && sd.nrm === 'image';
+  const reflOn = (sd) => sd.mat && sd.refl;
   const iw = (img) => img.naturalWidth || img.width;
   const ih = (img) => img.naturalHeight || img.height;
 
@@ -262,8 +264,8 @@
   function buildMaps(side, n, data) {
     const sd = S.sides[side], live = used(sd);
     const out = { normal: null, spec: null };
-    if (live && sd.nrm === 'image') out.normal = LogoMaps.makeNormal(data, n, { relief: sd.relief });
-    if (live && sd.refl) out.spec = LogoMaps.makeSpec(data, n, { shine: sd.shine, glow: sd.glow });
+    if (live && nrmOn(sd)) out.normal = LogoMaps.makeNormal(data, n, { relief: sd.relief });
+    if (live && reflOn(sd)) out.spec = LogoMaps.makeSpec(data, n, { shine: sd.shine, glow: sd.glow });
     return out;
   }
 
@@ -535,8 +537,8 @@ void main() {
     gl.uniform3f(GL.loc.uCam, 0, 0, dist);
     for (const pr of m.prims) {
       const cloth = pr.kind === 'cloth', tex = cloth ? sd.tex : GL.base[side];
-      gl.uniform1f(GL.loc.uBump, cloth ? (live && sd.nrm !== 'off' ? sd.bump : 1) : 1);
-      gl.uniform1f(GL.loc.uSpecI, cloth ? (live ? sd.specI : 1) : 1);
+      gl.uniform1f(GL.loc.uBump, cloth ? (live && nrmOn(sd) ? sd.bump : 1) : 1);
+      gl.uniform1f(GL.loc.uSpecI, cloth ? (live && reflOn(sd) ? sd.specI : 1) : 1);
       [['uColor', 'color'], ['uNormal', 'normal'], ['uSpec', 'spec']].forEach(([u, k], i) => {
         gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, tex[k]); gl.uniform1i(GL.loc[u], i);
       });
@@ -597,12 +599,15 @@ void main() {
     wrap.className = 'bn-mat';
     wrap.innerHTML =
       '<div class="bn-mat-head"><strong>Material</strong><span class="bn-val" id="bnMatSide"></span></div>' +
+      '<label class="bn-check"><input type="checkbox" id="bnMatOn"><span>Custom normals and reflection</span></label>' +
+      '<div class="bn-mat-body" id="bnMatBody">' +
       '<div class="bn-mat-title">Normals</div>' +
       '<div class="bn-seg bn-seg-sm" id="bnNrm"></div>' +
       '<div class="bn-rng-list" id="bnNrmRng"></div>' +
       '<label class="bn-check"><input type="checkbox" id="bnRefl"><span>Reflection (refl)</span></label>' +
       '<div class="bn-rng-list" id="bnReflRng"></div>' +
-      '<div class="bn-mat-foot"><button type="button" class="bn-chip" id="bnMatReset"><span class="material-symbols-rounded">restart_alt</span>Reset material</button></div>';
+      '<div class="bn-mat-foot"><button type="button" class="bn-chip" id="bnMatReset"><span class="material-symbols-rounded">restart_alt</span>Reset material</button></div>' +
+      '</div>';
     const anchor = (el.seasonal && el.seasonal.closest('.bn-check')) || null;
     const form = el.modal.querySelector('.bn-form');
     if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(wrap, anchor);
@@ -611,6 +616,9 @@ void main() {
 
     el.matSide = wrap.querySelector('#bnMatSide');
     el.refl = wrap.querySelector('#bnRefl');
+    el.matOn = wrap.querySelector('#bnMatOn');
+    el.matBody = wrap.querySelector('#bnMatBody');
+    el.matOn.addEventListener('change', () => { cur().mat = el.matOn.checked; syncMat(); adjust(S.side); });
     el.nrmBtns = [];
     const seg = wrap.querySelector('#bnNrm');
     for (const [mode, label] of NRM_MODES) {
@@ -635,7 +643,7 @@ void main() {
     const pos = document.createElement('div');
     pos.className = 'bn-pos bn-rng-list';
     el.pos = { box: pos };
-    for (const [key, label] of [['cx', 'Left/Right'], ['cy', 'Up/Down']]) {
+    for (const [key, label] of [['cx', 'X'], ['cy', 'Y']]) {
       const row = document.createElement('label');
       row.className = 'bn-rng';
       row.innerHTML = '<span></span><input type="range" min="0" max="100" step="1"><b class="bn-val"></b>';
@@ -664,6 +672,8 @@ void main() {
     if (!el.rng) return;
     const sd = cur();
     el.matSide.textContent = LABEL[S.side];
+    el.matOn.checked = sd.mat;
+    el.matBody.style.display = sd.mat ? '' : 'none';
     el.nrmBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === sd.nrm));
     const gen = sd.nrm === 'image';
     for (const [key] of SLIDERS) {
@@ -958,8 +968,8 @@ void main() {
 
   function vmatParams(side, path) {
     const c = SIDE[side], sd = S.sides[side];
-    const normalPath = sd.nrm === 'off' ? null : c.normal;
-    const hasNormal = !!normalPath, hasSpec = sd.refl, hasTint = !!c.tint;
+    const normalPath = nrmOn(sd) ? c.normal : null;
+    const hasNormal = !!normalPath, hasSpec = reflOn(sd), hasTint = !!c.tint;
 
     const ints = [{ name: 'F_ENABLE_WIND', value: 1 }];
     if (hasNormal) ints.push({ name: 'F_NORMAL_MAP', value: 1 });
@@ -1042,7 +1052,7 @@ void main() {
         logLine(`${LABEL[side]}: color ${fmtBytes(color.length)}`, 'success');
         tick(); await yieldUI();
 
-        if (sd.nrm === 'image' && maps.normal) {
+        if (nrmOn(sd) && maps.normal) {
           logLine(`${LABEL[side]}: compiling normal map…`, 'info');
           const nTex = await compileTexture(LogoMaps.packNormal(maps.normal.x, maps.normal.y, ATLAS), ATLAS, ATLAS, { format: 'dxt5', mips: true, alphaWeighted: false });
           checkCancel();
@@ -1151,6 +1161,7 @@ void main() {
     if (!el.modal) return;
     if (el.modal.dataset.bnInit) return;
     el.modal.dataset.bnInit = '1';
+    el.stage.style.setProperty('background', 'var(--md-sys-color-surface-container-highest, var(--tl-card, #2b2930))', 'important');
     el.ctx = el.canvas.getContext('2d');
     injectUI();
 

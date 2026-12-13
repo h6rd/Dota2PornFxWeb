@@ -675,6 +675,7 @@ void main() {
     if (!el.modal) return;
     if (el.modal.dataset.lgInit) return;
     el.modal.dataset.lgInit = '1';
+    el.stage.style.setProperty('background', 'var(--md-sys-color-surface-container-highest, var(--tl-card, #2b2930))', 'important');
 
 
     SIDES.forEach(s => {
