@@ -1,6 +1,10 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Kez Wrath of the Sun",
+      "category": "heroes"
+    },
+    {
       "name": "Mirana Nude Persona",
       "category": "heroes"
     },
@@ -30340,6 +30344,25 @@
         ],
         "meta": {
           "date": 1797230676
+        }
+      },
+      {
+        "name": "Kez Wrath of the Sun",
+        "preview": "Kez Wrath of the Sun.webp",
+        "file": "Kez Wrath of the Sun.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "Flutter"
+          }
+        ],
+        "meta": {
+          "date": 1797257232,
+          "commit-sha": ""
         }
       }
     ],
