@@ -1,6 +1,74 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Girl",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Alchemist Glamournfc2000",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Nephis",
+      "category": "backgrounds"
+    },
+    {
+      "name": "T0Kyo Ghoul",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Zxc",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Xectoh",
+      "category": "mega-kill"
+    },
+    {
+      "name": "Roses",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Fuwa Aika",
+      "category": "backgrounds"
+    },
+    {
+      "name": "No Homo Largo",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Bleach Moon 2",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Idk",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Kaneki Color",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Shadow Fiend Double Rr",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Crystal Maiden Fallen Nighers",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Bex Bogg Witch Of The Decay",
+      "category": "heroes"
+    },
+    {
+      "name": "Femmesoul Brewmaster Icon",
+      "category": "hero-icons"
+    },
+    {
+      "name": "Girl1",
+      "category": "backgrounds"
+    },
+    {
       "name": "Dota 2 Mod Manager",
       "category": "tools"
     },
@@ -30151,6 +30219,29 @@
         "meta": {
           "date": 1797040125
         }
+      },
+      {
+        "name": "Bex Bogg Witch Of The Decay",
+        "preview": "Bex Bogg Witch Of The Decay.webp",
+        "file": "Bex Bogg Witch Of The Decay.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "001killjo"
+          },
+          {
+            "type": "author",
+            "url": "Flutter"
+          }
+        ],
+        "meta": {
+          "date": 1797226105,
+          "commit-sha": ""
+        }
       }
     ],
     "shaders": [
@@ -37196,6 +37287,21 @@
         "meta": {
           "date": 1797044039
         }
+      },
+      {
+        "name": "Xectoh",
+        "preview": "Xectoh.webp",
+        "file": "Xectoh.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "дмитрий кабан"
+          }
+        ],
+        "meta": {
+          "date": 1797226106,
+          "commit-sha": ""
+        }
       }
     ],
     "announcers": [
@@ -43428,6 +43534,190 @@
         "meta": {
           "date": 1797077128
         }
+      },
+      {
+        "name": "Girl1",
+        "preview": "Girl1.webp",
+        "file": "Girl1.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          }
+        ],
+        "meta": {
+          "date": 1797226105,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Kaneki Color",
+        "preview": "Kaneki Color.webp",
+        "file": "Kaneki Color.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          }
+        ],
+        "meta": {
+          "date": 1797226105,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Idk",
+        "preview": "Idk.webp",
+        "file": "Idk.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          },
+          {
+            "type": "source",
+            "url": "https://t.me/umbriferous01"
+          }
+        ],
+        "meta": {
+          "date": 1797226105,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Bleach Moon 2",
+        "preview": "Bleach Moon 2.webp",
+        "file": "Bleach Moon 2.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          }
+        ],
+        "meta": {
+          "date": 1797226106,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Fuwa Aika",
+        "preview": "Fuwa Aika.webp",
+        "file": "Fuwa Aika.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "dispxrsion"
+          }
+        ],
+        "meta": {
+          "date": 1797226106,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Roses",
+        "preview": "Roses.webp",
+        "file": "Roses.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          }
+        ],
+        "meta": {
+          "date": 1797226106,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Zxc",
+        "preview": "Zxc.webp",
+        "file": "Zxc.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "mentaldiff"
+          }
+        ],
+        "meta": {
+          "date": 1797226106,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "T0Kyo Ghoul",
+        "preview": "T0Kyo Ghoul.webp",
+        "file": "T0Kyo Ghoul.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "dispxrsion"
+          }
+        ],
+        "meta": {
+          "date": 1797226106,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Nephis",
+        "preview": "Nephis.webp",
+        "file": "Nephis.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          }
+        ],
+        "meta": {
+          "date": 1797226106,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Girl",
+        "preview": "Girl.webp",
+        "file": "Girl.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          }
+        ],
+        "meta": {
+          "date": 1797226106,
+          "commit-sha": ""
+        }
       }
     ],
     "tools": [
@@ -44592,6 +44882,21 @@
         ],
         "meta": {
           "date": 1796168815
+        }
+      },
+      {
+        "name": "Femmesoul Brewmaster Icon",
+        "preview": "Femmesoul Brewmaster Icon.webp",
+        "file": "Femmesoul Brewmaster Icon.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "RRR"
+          }
+        ],
+        "meta": {
+          "date": 1797226105,
+          "commit-sha": ""
         }
       }
     ],
@@ -48660,6 +48965,78 @@
         ],
         "meta": {
           "date": 1797011050
+        }
+      },
+      {
+        "name": "Crystal Maiden Fallen Nighers",
+        "preview": "Crystal Maiden Fallen Nighers.webp",
+        "file": "Crystal Maiden Fallen Nighers.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "sharpness"
+          }
+        ],
+        "meta": {
+          "date": 1797226105,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Shadow Fiend Double Rr",
+        "preview": "Shadow Fiend Double Rr.webp",
+        "file": "Shadow Fiend Double Rr.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "ризи"
+          },
+          {
+            "type": "preview",
+            "url": "https://www.youtube.com/watch?v=K5ZwANUALpU"
+          }
+        ],
+        "meta": {
+          "date": 1797226105,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "No Homo Largo",
+        "preview": "No Homo Largo.webp",
+        "file": "No Homo Largo.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Tom Snus"
+          },
+          {
+            "type": "author",
+            "url": "Choni"
+          }
+        ],
+        "meta": {
+          "date": 1797226106,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Alchemist Glamournfc2000",
+        "preview": "Alchemist Glamournfc2000.webp",
+        "file": "Alchemist Glamournfc2000.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "ризи"
+          },
+          {
+            "type": "preview",
+            "url": "https://youtu.be/at6aeLMLxuc"
+          }
+        ],
+        "meta": {
+          "date": 1797226106,
+          "commit-sha": ""
         }
       }
     ],
