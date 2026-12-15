@@ -1,6 +1,90 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Madaramisanthropy",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Vizor Hud",
+      "category": "huds"
+    },
+    {
+      "name": "K-On Characters",
+      "category": "hero-icons"
+    },
+    {
+      "name": "Princess Luna Mount",
+      "category": "heroes"
+    },
+    {
+      "name": "Bex Bogg Box",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Princess Vice Principal Luna",
+      "category": "heroes"
+    },
+    {
+      "name": "Sakura Falls",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Relocate Timer",
+      "category": "herofx"
+    },
+    {
+      "name": "Idk1",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Princess Luna",
+      "category": "heroes"
+    },
+    {
+      "name": "Black Realistic Minimap",
+      "category": "parts"
+    },
+    {
+      "name": "Winter Minimap",
+      "category": "parts"
+    },
+    {
+      "name": "Katana",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Aizen",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Rika",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Spirit Breaker Byxanter",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Tuntuntunsahur",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Leisault Limbuscompany Menu",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Final Fantasy Cursed",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Largo Lag",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Girls",
+      "category": "backgrounds"
+    },
+    {
       "name": "Dota 2 Mod Manager",
       "category": "tools"
     },
@@ -94,10 +178,6 @@
     },
     {
       "name": "Bleach Moon",
-      "category": "backgrounds"
-    },
-    {
-      "name": "Girls",
       "category": "backgrounds"
     },
     {
@@ -30363,6 +30443,102 @@
         "meta": {
           "date": 1797257197
         }
+      },
+      {
+        "name": "Princess Luna",
+        "styles": [
+          {
+            "label": "Nova Luna",
+            "color": "#666666",
+            "preview": "Princess Luna.webp",
+            "file": "Princess Luna.zip"
+          },
+          {
+            "label": "Princess",
+            "color": "#143bff",
+            "preview": "Princess Luna Princess.webp",
+            "file": "Princess Luna Princess.zip"
+          }
+        ],
+        "tags": {
+          "effects": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "Fr0dech"
+          },
+          {
+            "type": "source",
+            "url": "https://ponysfm.com/"
+          }
+        ],
+        "meta": {
+          "date": 1797318391,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Princess Vice Principal Luna",
+        "styles": [
+          {
+            "label": "Nova Luna",
+            "color": "#545454",
+            "preview": "Princess Vice Principal Luna.webp",
+            "file": "Princess Vice Principal Luna.zip"
+          },
+          {
+            "label": "Princess",
+            "color": "#2238dd",
+            "preview": "Princess Vice Principal Luna Princess.webp",
+            "file": "Princess Vice Principal Luna Princess.zip"
+          }
+        ],
+        "links": [
+          {
+            "type": "author",
+            "url": "Fr0dech"
+          },
+          {
+            "type": "source",
+            "url": "https://ponysfm.com/"
+          }
+        ],
+        "meta": {
+          "date": 1797318391,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Princess Luna Mount",
+        "styles": [
+          {
+            "label": "Nova Luna",
+            "color": "#474649",
+            "preview": "Princess Luna Mount.webp",
+            "file": "Princess Luna Mount.zip"
+          },
+          {
+            "label": "Princess",
+            "color": "#1319d8",
+            "preview": "Princess Luna Mount Princess.webp",
+            "file": "Princess Luna Mount Princess.zip"
+          }
+        ],
+        "links": [
+          {
+            "type": "author",
+            "url": "Fr0dech"
+          },
+          {
+            "type": "source",
+            "url": "https://ponysfm.com/"
+          }
+        ],
+        "meta": {
+          "date": 1797318391,
+          "commit-sha": ""
+        }
       }
     ],
     "shaders": [
@@ -38358,6 +38534,36 @@
                 "date": 1793620367,
                 "commit-sha": "8eed2edc12453184eeb55e326c73b76fd7e126c3"
               }
+            },
+            {
+              "name": "Winter Minimap",
+              "preview": "Winter Minimap.webp",
+              "file": "Winter Minimap.zip",
+              "links": [
+                {
+                  "type": "author",
+                  "url": "YZT"
+                }
+              ],
+              "meta": {
+                "date": 1797318390,
+                "commit-sha": ""
+              }
+            },
+            {
+              "name": "Black Realistic Minimap",
+              "preview": "Black Realistic Minimap.webp",
+              "file": "Black Realistic Minimap.zip",
+              "links": [
+                {
+                  "type": "author",
+                  "url": "YZT"
+                }
+              ],
+              "meta": {
+                "date": 1797318391,
+                "commit-sha": ""
+              }
             }
           ]
         },
@@ -39736,6 +39942,25 @@
         ],
         "meta": {
           "date": 1796826058
+        }
+      },
+      {
+        "name": "Vizor Hud",
+        "preview": "Vizor Hud.webp",
+        "file": "Vizor Hud.zip",
+        "links": [
+          {
+            "type": "preview",
+            "url": "https://youtu.be/DJGNsgN3jXQ"
+          },
+          {
+            "type": "author",
+            "url": "Bavav"
+          }
+        ],
+        "meta": {
+          "date": 1797318391,
+          "commit-sha": ""
         }
       }
     ],
@@ -43652,7 +43877,8 @@
           }
         ],
         "meta": {
-          "date": 1797077128
+          "date": 1797318390,
+          "commit-sha": ""
         }
       },
       {
@@ -43827,6 +44053,196 @@
         ],
         "meta": {
           "date": 1797226106
+        }
+      },
+      {
+        "name": "Final Fantasy Cursed",
+        "styles": [
+          {
+            "label": "Black",
+            "color": "#000000",
+            "preview": "Final Fantasy Cursed.webp",
+            "file": "Final Fantasy Cursed.zip"
+          },
+          {
+            "label": "White",
+            "color": "#ffffff",
+            "preview": "Final Fantasy Cursed White.webp",
+            "file": "Final Fantasy Cursed White.zip"
+          }
+        ],
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          },
+          {
+            "type": "source",
+            "url": "https://t.me/umbriferous01"
+          }
+        ],
+        "meta": {
+          "date": 1797318390,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Leisault Limbuscompany Menu",
+        "preview": "Leisault Limbuscompany Menu.webp",
+        "file": "Leisault Limbuscompany Menu.zip",
+        "tags": {
+          "image": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "RRR"
+          }
+        ],
+        "meta": {
+          "date": 1797318390,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Tuntuntunsahur",
+        "preview": "Tuntuntunsahur.webp",
+        "file": "Tuntuntunsahur.zip",
+        "tags": {
+          "image": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "haliulellledr"
+          }
+        ],
+        "meta": {
+          "date": 1797318390,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Rika",
+        "preview": "Rika.webp",
+        "file": "Rika.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "333MOGG333"
+          }
+        ],
+        "meta": {
+          "date": 1797318390,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Aizen",
+        "preview": "Aizen.webp",
+        "file": "Aizen.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "333MOGG333"
+          }
+        ],
+        "meta": {
+          "date": 1797318390,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Katana",
+        "preview": "Katana.webp",
+        "file": "Katana.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          },
+          {
+            "type": "source",
+            "url": "https://t.me/umbriferous01"
+          }
+        ],
+        "meta": {
+          "date": 1797318390,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Idk1",
+        "preview": "Idk1.webp",
+        "file": "Idk1.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          },
+          {
+            "type": "source",
+            "url": "https://t.me/umbriferous01"
+          }
+        ],
+        "meta": {
+          "date": 1797318391,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Sakura Falls",
+        "preview": "Sakura Falls.webp",
+        "file": "Sakura Falls.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          },
+          {
+            "type": "source",
+            "url": "https://t.me/umbriferous01"
+          }
+        ],
+        "meta": {
+          "date": 1797318391,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Madaramisanthropy",
+        "preview": "Madaramisanthropy.webp",
+        "file": "Madaramisanthropy.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "333MOGG333"
+          }
+        ],
+        "meta": {
+          "date": 1797318391,
+          "commit-sha": ""
         }
       }
     ],
@@ -45006,6 +45422,21 @@
         ],
         "meta": {
           "date": 1797226106
+        }
+      },
+      {
+        "name": "K-On Characters",
+        "preview": "K-On Characters.webp",
+        "file": "K-On Characters.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Azunyan"
+          }
+        ],
+        "meta": {
+          "date": 1797318391,
+          "commit-sha": ""
         }
       }
     ],
@@ -47342,6 +47773,21 @@
         "meta": {
           "date": 1796580237
         }
+      },
+      {
+        "name": "Relocate Timer",
+        "preview": "Relocate Timer.webp",
+        "file": "Relocate Timer.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "YZT"
+          }
+        ],
+        "meta": {
+          "date": 1797318391,
+          "commit-sha": ""
+        }
       }
     ],
     "hero-sounds": [
@@ -49142,6 +49588,63 @@
         ],
         "meta": {
           "date": 1797226106
+        }
+      },
+      {
+        "name": "Largo Lag",
+        "preview": "Largo Lag.webp",
+        "file": "Largo Lag.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Липтон 7319"
+          },
+          {
+            "type": "preview",
+            "url": "https://youtu.be/8pyn6UlGNvs"
+          }
+        ],
+        "meta": {
+          "date": 1797318390,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Spirit Breaker Byxanter",
+        "preview": "Spirit Breaker Byxanter.webp",
+        "file": "Spirit Breaker Byxanter.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Липтон 7319"
+          },
+          {
+            "type": "preview",
+            "url": "https://youtu.be/JaokE4EpjMc"
+          }
+        ],
+        "meta": {
+          "date": 1797318390,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Bex Bogg Box",
+        "preview": "Bex Bogg Box.webp",
+        "file": "Bex Bogg Box.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Липтон 7319"
+          },
+          {
+            "type": "preview",
+            "url": "https://youtu.be/YLFFzsLkzL4"
+          }
+        ],
+        "meta": {
+          "date": 1797318391,
+          "commit-sha": ""
         }
       }
     ],
