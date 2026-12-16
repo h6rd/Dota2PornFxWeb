@@ -1,6 +1,10 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Ghoulsss Full Red Hud",
+      "category": "huds"
+    },
+    {
       "name": "Bex Bogg Sirius Re:Zero",
       "category": "heroes"
     },
@@ -39837,8 +39841,8 @@
           }
         ],
         "meta": {
-          "date": 1794043573,
-          "commit-sha": "69bf48a92151f7ff4d1c2fd3f30bd72410dd9451"
+          "date": 1797405816,
+          "commit-sha": ""
         }
       },
       {
