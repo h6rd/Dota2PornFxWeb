@@ -43245,6 +43245,9 @@
         "name": "Ahegao",
         "preview": "Ahegao.webp",
         "file": "Ahegao.zip",
+        "tags": {
+          "image": true
+        },
         "links": [
           {
             "type": "author",
@@ -43810,6 +43813,9 @@
         "name": "Winter Samurai The Last Battl",
         "preview": "Winter Samurai The Last Battl.webp",
         "file": "Winter Samurai The Last Battl.zip",
+        "tags": {
+          "video": true
+        },
         "links": [
           {
             "type": "author",
@@ -43824,6 +43830,9 @@
         "name": "Kaneki",
         "preview": "Kaneki.webp",
         "file": "Kaneki.zip",
+        "tags": {
+          "video": true
+        },
         "links": [
           {
             "type": "author",
@@ -43889,6 +43898,9 @@
         "name": "Drow Ranger",
         "preview": "Drow Ranger.webp",
         "file": "Drow Ranger.zip",
+        "tags": {
+          "video": true
+        },
         "links": [
           {
             "type": "author",
@@ -43903,6 +43915,9 @@
         "name": "Bleach Moon",
         "preview": "Bleach Moon.webp",
         "file": "Bleach Moon.zip",
+        "tags": {
+          "video": true
+        },
         "links": [
           {
             "type": "author",
@@ -43985,6 +44000,9 @@
         "name": "Girls",
         "preview": "Girls.webp",
         "file": "Girls.zip",
+        "tags": {
+          "video": true
+        },
         "links": [
           {
             "type": "author",
