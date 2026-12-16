@@ -1,6 +1,10 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Bex Bogg Sirius Re:Zero",
+      "category": "heroes"
+    },
+    {
       "name": "Eve",
       "category": "backgrounds"
     },
@@ -30591,6 +30595,25 @@
         ],
         "meta": {
           "date": 1797318391
+        }
+      },
+      {
+        "name": "Bex Bogg Sirius Re:Zero",
+        "preview": "Bex Bogg Sirius Re Zero.webp",
+        "file": "Bex Bogg Sirius Re Zero.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "NahuiToSay"
+          }
+        ],
+        "meta": {
+          "date": 1797404715,
+          "commit-sha": ""
         }
       }
     ],
