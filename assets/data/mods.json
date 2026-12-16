@@ -38880,8 +38880,12 @@
               "file": "Milky Pink Play Button.zip",
               "links": [
                 {
-                  "type": "author",
+                  "type": "modded",
                   "url": "шемле"
+                },
+                {
+                  "type": "author",
+                  "url": "cursedseizures"
                 }
               ],
               "meta": {
@@ -39351,8 +39355,12 @@
               "file": "Milky Pink Match Accept Popup.zip",
               "links": [
                 {
-                  "type": "author",
+                  "type": "modded",
                   "url": "шемле"
+                },
+                {
+                  "type": "author",
+                  "url": "cursedseizures"
                 }
               ],
               "meta": {
@@ -39385,8 +39393,12 @@
               "file": "Milky Pink Match Finding.zip",
               "links": [
                 {
-                  "type": "author",
+                  "type": "modded",
                   "url": "шемле"
+                },
+                {
+                  "type": "author",
+                  "url": "cursedseizures"
                 }
               ],
               "meta": {
