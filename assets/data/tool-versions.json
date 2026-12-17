@@ -49,10 +49,10 @@
     }
   },
   "h6rd/Compiler": {
-    "version": "v1.5",
+    "version": "v1.6",
     "hashes": {
-      "Compiler-Linux.zip": "b3e5feeca02a4a28dcbc42de678a1d0a952bf94d7ac6b2e3dff1edcf9b4a2489",
-      "Compiler-Win.zip": "f445aa3f635bf2a8d560f586511eb3ee99915245fe6a8b76752ac7a88179d0bb"
+      "Compiler-Linux.zip": "abefc1f7fc8e5a004b5072394f744aa6b5e192d8962528a50d4d380b19ec7db2",
+      "Compiler-Win.zip": "5a838b517df52898e9ed4a91aad5aae389015962d316c4a98bf7016e6af54ea8"
     }
   },
   "h6rd/VPCF-Editor": {
