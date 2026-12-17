@@ -1,6 +1,46 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Dark Willow Fanat Vocaloidov",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Legion Commander Skin",
+      "category": "heroes"
+    },
+    {
+      "name": "Marci Jotaro",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Techies Fart",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Bex Bogg Box",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "White Play Button",
+      "category": "parts"
+    },
+    {
+      "name": "Cineris Somnia",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Mars Gladiator",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Cursed Play Button",
+      "category": "parts"
+    },
+    {
+      "name": "Keeper Of The Light Kinetic Gem",
+      "category": "heroes"
+    },
+    {
       "name": "Ghoulsss Full Red Hud",
       "category": "huds"
     },
@@ -99,10 +139,6 @@
     {
       "name": "Princess Luna Mount",
       "category": "heroes"
-    },
-    {
-      "name": "Bex Bogg Box",
-      "category": "hero-sounds"
     },
     {
       "name": "Princess Vice Principal Luna",
@@ -2983,14 +3019,6 @@
     {
       "name": "Windranger Hawkeye Harlequin",
       "category": "heroes"
-    },
-    {
-      "name": "White Play Button",
-      "category": "parts"
-    },
-    {
-      "name": "Cursed Play Button",
-      "category": "parts"
     },
     {
       "name": "Play Red",
@@ -30618,6 +30646,44 @@
         "meta": {
           "date": 1797404667
         }
+      },
+      {
+        "name": "Keeper Of The Light Kinetic Gem",
+        "preview": "Keeper Of The Light Kinetic Gem.webp",
+        "file": "Keeper Of The Light Kinetic Gem.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "Harlord"
+          },
+          {
+            "type": "modded",
+            "url": "gothprince"
+          }
+        ],
+        "meta": {
+          "date": 1797498245,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Legion Commander Skin",
+        "preview": "Legion Commander Skin.webp",
+        "file": "Legion Commander Skin.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Verso Dessendre"
+          }
+        ],
+        "meta": {
+          "date": 1797498245,
+          "commit-sha": ""
+        }
       }
     ],
     "shaders": [
@@ -38837,7 +38903,8 @@
                 }
               ],
               "meta": {
-                "date": 1796303910
+                "date": 1797498245,
+                "commit-sha": ""
               }
             },
             {
@@ -38861,9 +38928,6 @@
               "name": "White Play Button",
               "preview": "White Play Button.webp",
               "file": "White Play Button.zip",
-              "tags": {
-                "css": true
-              },
               "links": [
                 {
                   "type": "author",
@@ -38871,7 +38935,8 @@
                 }
               ],
               "meta": {
-                "date": 1796303944
+                "date": 1797498245,
+                "commit-sha": ""
               }
             },
             {
@@ -44536,6 +44601,46 @@
         "meta": {
           "date": 1797403831
         }
+      },
+      {
+        "name": "Cineris Somnia",
+        "styles": [
+          {
+            "label": "1",
+            "color": "#000000",
+            "preview": "Cineris Somnia.webp",
+            "file": "Cineris Somnia.zip"
+          },
+          {
+            "label": "2",
+            "color": "#000000",
+            "preview": "Cineris Somnia 2.webp",
+            "file": "Cineris Somnia 2.zip"
+          },
+          {
+            "label": "3",
+            "color": "#000000",
+            "preview": "Cineris Somnia 3.webp",
+            "file": "Cineris Somnia 3.zip"
+          }
+        ],
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          },
+          {
+            "type": "source",
+            "url": "https://t.me/umbriferous01"
+          }
+        ],
+        "meta": {
+          "date": 1797498245,
+          "commit-sha": ""
+        }
       }
     ],
     "tools": [
@@ -49945,7 +50050,84 @@
           }
         ],
         "meta": {
-          "date": 1797318391
+          "date": 1797498245,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Mars Gladiator",
+        "preview": "Mars Gladiator.webp",
+        "file": "Mars Gladiator.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Липтон 7319"
+          },
+          {
+            "type": "preview",
+            "url": "https://youtu.be/igCL_nBxfcY"
+          }
+        ],
+        "meta": {
+          "date": 1797498245,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Techies Fart",
+        "preview": "Techies Fart.webp",
+        "file": "Techies Fart.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Липтон 7319"
+          },
+          {
+            "type": "preview",
+            "url": "https://youtu.be/b6vExelmG1s"
+          }
+        ],
+        "meta": {
+          "date": 1797498245,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Marci Jotaro",
+        "preview": "Marci Jotaro.webp",
+        "file": "Marci Jotaro.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Липтон 7319"
+          },
+          {
+            "type": "preview",
+            "url": "https://youtu.be/QC-9mZWFI9M"
+          }
+        ],
+        "meta": {
+          "date": 1797498245,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Dark Willow Fanat Vocaloidov",
+        "preview": "Dark Willow Fanat Vocaloidov.webp",
+        "file": "Dark Willow Fanat Vocaloidov.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "WhyVermut"
+          },
+          {
+            "type": "preview",
+            "url": "https://youtu.be/kMhWs4GannM"
+          }
+        ],
+        "meta": {
+          "date": 1797498245,
+          "commit-sha": ""
         }
       }
     ],
