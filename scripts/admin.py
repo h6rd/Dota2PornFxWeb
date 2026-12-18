@@ -11,6 +11,7 @@ import tempfile
 import threading
 import time
 import traceback
+import urllib.request
 import uuid
 import webbrowser
 import zipfile
@@ -18,7 +19,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, quote, urlparse
 
 if sys.stdout.encoding != "utf-8":
     sys.stdout.reconfigure(encoding="utf-8")
@@ -290,6 +291,15 @@ class App:
         (self.work / "uploads").mkdir(parents=True, exist_ok=True)
         (self.work / "backups").mkdir(parents=True, exist_ok=True)
         self.lock = threading.RLock()
+        self.bg_busy = threading.Lock()
+        self.temp_dir = (
+            Path(a.temp_dir).expanduser().resolve() if a.temp_dir else self.work / "temp"
+        )
+        self.panorama_dir = (
+            Path(a.panorama_dir).expanduser().resolve()
+            if a.panorama_dir
+            else self.work / "panorama"
+        )
         self.jobs = {}
         self.trailing_nl = True
         self.state_path = self.work / "state.json"
@@ -1735,8 +1745,7 @@ def venv_has_vpk():
         return False
 
 
-def ensure_terrain_env(job):
-    """own venv with the 'vpk' package (system pip is blocked on Arch: PEP 668) + the build script, Guide.txt, mapping"""
+def ensure_vpk_venv(job):
     if not venv_has_vpk():
         d = APP.work / "venv"
         if d.exists() and not venv_python().exists():
@@ -1760,6 +1769,11 @@ def ensure_terrain_env(job):
             raise RuntimeError(
                 "the 'vpk' package could not be imported after installing it"
             )
+
+
+def ensure_terrain_env(job):
+    """own venv with the 'vpk' package (system pip is blocked on Arch: PEP 668) + the build script, Guide.txt, mapping"""
+    ensure_vpk_venv(job)
     tool = APP.work / "terrains-tool"
     tool.mkdir(parents=True, exist_ok=True)
     (tool / "build_terrains.py").write_text(TERRAIN_SCRIPT, encoding="utf-8")
@@ -1895,6 +1909,267 @@ def _update_terrains(job, p):
     finally:
         shutil.rmtree(out, ignore_errors=True)
         shutil.rmtree(work, ignore_errors=True)
+
+
+def bg_targets(data):
+    out = []
+    seen = set()
+    for _g, lst in category_lists((data.get("modsData") or {}).get("backgrounds")):
+        for m in lst:
+            if not isinstance(m, dict):
+                continue
+            tags = m.get("tags") if isinstance(m.get("tags"), dict) else {}
+            if not (tags.get("image") or tags.get("video")):
+                continue
+            for _t, v in file_refs(m):
+                if not simple_name(v) or fkey(v) in seen:
+                    continue
+                seen.add(fkey(v))
+                out.append((m.get("name"), v))
+    return out
+
+
+def find_bg_mod(data, zip_name):
+    key = fkey(zip_name)
+    for _g, lst in category_lists((data.get("modsData") or {}).get("backgrounds")):
+        for m in lst:
+            if isinstance(m, dict):
+                for _t, v in file_refs(m):
+                    if isinstance(v, str) and fkey(v) == key:
+                        return m
+    return None
+
+
+def backgrounds_state(data):
+    targets = bg_targets(data)
+    pano = APP.panorama_dir
+    pano_files = (
+        sum(1 for f in pano.rglob("*") if f.is_file()) if pano.is_dir() else 0
+    )
+    temp_zips = len(list(APP.temp_dir.glob("*.zip"))) if APP.temp_dir.is_dir() else 0
+    return {
+        "count": len(targets),
+        "inReleases": sum(1 for _n, ref in targets if APP.in_manifest("backgrounds", ref)),
+        "panoramaDir": str(pano),
+        "panoramaFiles": pano_files,
+        "tempDir": str(APP.temp_dir),
+        "tempZips": temp_zips,
+        "venvReady": venv_has_vpk(),
+    }
+
+
+def bg_release_listing():
+    r = subprocess.run(
+        [
+            "gh",
+            "api",
+            "--paginate",
+            f"repos/{APP.repo}/releases?per_page=100",
+            "--jq",
+            ".[] | .tag_name as $t | .assets[] | [$t, .name, .browser_download_url] | @tsv",
+        ],
+        cwd=str(APP.root),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    if r.returncode != 0:
+        raise RuntimeError("gh api failed: " + (r.stderr.strip() or "no output"))
+    listing = {}
+    for line in r.stdout.splitlines():
+        parts = line.split("\t")
+        if len(parts) == 3:
+            listing.setdefault(parts[1].lower(), []).append((parts[0], parts[2]))
+    return listing
+
+
+def bg_source(entry, ref, listing_fn):
+    for k in ("url", "downloadUrl", "download_url"):
+        v = entry.get(k)
+        if isinstance(v, str) and v.startswith(("http://", "https://")):
+            return v
+    asset = str(entry.get("asset") or asset_name(ref))
+    tag = entry.get("tag") or entry.get("release")
+    if isinstance(tag, str) and tag:
+        return f"https://github.com/{APP.repo}/releases/download/{quote(tag)}/{quote(asset)}"
+    cands = listing_fn().get(asset.lower()) or []
+    if not cands:
+        return None
+    return next((u for t, u in cands if "background" in t.lower()), cands[0][1])
+
+
+def bg_download(url, dest):
+    req = urllib.request.Request(url, headers={"User-Agent": "d2pfx-admin"})
+    last = None
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r, open(dest, "wb") as f:
+                shutil.copyfileobj(r, f, 1 << 20)
+            if not zipfile.is_zipfile(dest):
+                raise ValueError("not a zip file")
+            return
+        except Exception as e:  # noqa: BLE001
+            last = e
+            dest.unlink(missing_ok=True)
+            time.sleep(1 + attempt)
+    raise RuntimeError(str(last))
+
+
+def ensure_bg_tool(job):
+    ensure_vpk_venv(job)
+    tool = APP.work / "backgrounds-tool"
+    tool.mkdir(parents=True, exist_ok=True)
+    (tool / "build_backgrounds.py").write_text(BG_SCRIPT, encoding="utf-8")
+    return tool
+
+
+def job_build_backgrounds(job, p):
+    if not APP.bg_busy.acquire(blocking=False):
+        raise RuntimeError("a backgrounds update is already running")
+    try:
+        _build_backgrounds(job, p)
+    finally:
+        APP.bg_busy.release()
+
+
+def _build_backgrounds(job, p):
+    data, _ = APP.load()
+    targets = bg_targets(data)
+    if not targets:
+        raise ValueError("no backgrounds with the image or video tag in mods.json")
+    APP.panorama_dir.mkdir(parents=True, exist_ok=True)
+    if not any(f.is_file() for f in APP.panorama_dir.rglob("*")):
+        raise ValueError(f"the panorama folder is empty: {APP.panorama_dir}")
+
+    tool = ensure_bg_tool(job)
+    idx = APP.manifest_index()
+    cache = {}
+
+    def listing():
+        if "v" not in cache:
+            job.log("Reading the release asset list via gh...")
+            cache["v"] = bg_release_listing()
+        return cache["v"]
+
+    plan, missing = [], []
+    for _name, ref in targets:
+        ent = idx.get(f"backgrounds/{ref}".lower()) or idx.get(
+            f"backgrounds/{asset_name(ref)}".lower()
+        )
+        url = bg_source(ent, ref, listing) if ent else None
+        if url:
+            plan.append((ref, url))
+        else:
+            missing.append(ref)
+    for ref in missing:
+        job.log(f"not found in releases, skipped: {ref}")
+    if not plan:
+        raise RuntimeError("nothing to download")
+
+    dl = Path(tempfile.mkdtemp(prefix="bg-dl-", dir=APP.work))
+    work = Path(tempfile.mkdtemp(prefix="bg-work-", dir=APP.work))
+    try:
+        job.log(f"Downloading {len(plan)} archive(s)...")
+        failed = []
+
+        def fetch(item):
+            ref, url = item
+            try:
+                bg_download(url, dl / ref)
+                return ref, None
+            except Exception as e:  # noqa: BLE001
+                return ref, str(e)
+
+        with ThreadPoolExecutor(max_workers=6) as ex:
+            for n, (ref, err) in enumerate(ex.map(fetch, plan), 1):
+                if err:
+                    failed.append(ref)
+                    job.log(f"  FAILED {ref}: {err}")
+                elif n % 10 == 0 or n == len(plan):
+                    job.log(f"  {n}/{len(plan)}")
+
+        APP.temp_dir.mkdir(parents=True, exist_ok=True)
+        for old in APP.temp_dir.glob("*.zip"):
+            old.unlink()
+        job.log("")
+        job.log(f"Rebuilding archives into {APP.temp_dir}")
+        run_cmd(
+            job,
+            [
+                venv_python(),
+                tool / "build_backgrounds.py",
+                "--zip-dir",
+                dl,
+                "--out-dir",
+                APP.temp_dir,
+                "--work-dir",
+                work,
+                "--panorama-dir",
+                APP.panorama_dir,
+            ],
+            check=False,
+        )
+        built = sorted(f.name for f in APP.temp_dir.glob("*.zip"))
+        if not built:
+            raise RuntimeError("no archive was built (see the log above)")
+        job.log("")
+        if failed:
+            job.log(f"WARNING: {len(failed)} archive(s) were not downloaded: " + ", ".join(failed))
+        job.log(f"Ready: {len(built)} archive(s) in {APP.temp_dir}")
+        job.log("Check them by hand, delete the ones you do not want, then confirm the upload.")
+    finally:
+        shutil.rmtree(dl, ignore_errors=True)
+        shutil.rmtree(work, ignore_errors=True)
+
+
+def job_upload_backgrounds(job, p):
+    if not APP.bg_busy.acquire(blocking=False):
+        raise RuntimeError("a backgrounds update is already running")
+    try:
+        _upload_backgrounds(job, p)
+    finally:
+        APP.bg_busy.release()
+
+
+def _upload_backgrounds(job, p):
+    zips = sorted(APP.temp_dir.glob("*.zip")) if APP.temp_dir.is_dir() else []
+    if not zips:
+        raise ValueError(f"no archives in {APP.temp_dir}")
+    data, _ = APP.load()
+    known = {fkey(ref): ref for _n, ref in bg_targets(data)}
+    upd = []
+    for z in zips:
+        ref = known.get(fkey(z.name))
+        if not ref:
+            job.log(f"skipped (not a tagged background in mods.json): {z.name}")
+        elif not APP.in_manifest("backgrounds", ref):
+            job.log(f"skipped (not in releases yet): {z.name}")
+        else:
+            upd.append((ref, z))
+    if not upd:
+        raise RuntimeError("nothing to upload")
+    job.log(f"Uploading {len(upd)} archive(s) to the releases repo...")
+    stage_and_upload(job, "backgrounds", upd, update=True)
+
+    if p.get("markUpdated", True):
+        with APP.lock:
+            data, _ = APP.load()
+            for ref, _z in upd:
+                m = find_bg_mod(data, ref)
+                if not m:
+                    continue
+                meta = m.get("meta") if isinstance(m.get("meta"), dict) else {}
+                meta["date"] = now_ts()
+                meta["commit-sha"] = ""
+                m["meta"] = meta
+                touch_recent(data, "backgrounds", m["name"])
+            APP.save(data)
+        job.log("meta.date updated, backgrounds moved to 'recently added'.")
+    job.log("")
+    job.log(
+        f"Uploaded {len(upd)} background(s). Press 'Publish' to push mods.json (that starts the Pipeline)."
+    )
 
 
 def job_validate(job, _p):
@@ -2201,6 +2476,7 @@ def api_state(_q):
         "undo": len(list((APP.work / "backups").glob("mods-*.json"))),
         "pillow": _has_pillow(),
         "terrains": terrains_state(data),
+        "backgrounds": backgrounds_state(data),
     }
 
 
@@ -3787,6 +4063,8 @@ JOB_ROUTES = {
     "/api/mod/replace-file": job_replace_file,
     "/api/validate": job_validate,
     "/api/terrains/update": job_update_terrains,
+    "/api/backgrounds/build": job_build_backgrounds,
+    "/api/backgrounds/upload": job_upload_backgrounds,
     "/api/sync": job_sync,
     "/api/pipeline": job_pipeline,
     "/api/publish": job_publish,
@@ -4428,6 +4706,7 @@ dialog input[type=text],dialog input[type=search]{background:var(--sc-highest)}
   <div class="group" role="group" aria-label="Tools">
     <button class="tonal" id="bSync" title="Pull the latest changes (git pull)"><span class="ms">sync</span><span class="lbl">Sync</span></button>
     <button class="tonal" id="bTerrains" title="Update terrains"><span class="ms">landscape</span><span class="lbl">Terrains</span></button>
+    <button class="tonal" id="bBackgrounds" title="Update backgrounds"><span class="ms">wallpaper</span><span class="lbl">Backgrounds</span></button>
     <button class="tonal" id="bValidate" title="Validate the data"><span class="ms">task_alt</span><span class="lbl">Validate</span></button>
     <button class="tonal" id="bUndo" title="Restore the previous mods.json"><span class="ms">undo</span><span class="lbl">Undo</span></button>
   </div>
@@ -4794,6 +5073,21 @@ $('#bTerrains').onclick=()=>{const d=$('#dlg'),T=S.terrains||{items:[]};
  $('#tzAll').onclick=()=>{const b=[...d.querySelectorAll('.tz:not(:disabled)')],on=b.some(x=>!x.checked);b.forEach(x=>x.checked=on)};
  $('#tzGo').onclick=()=>{const only=[...d.querySelectorAll('.tz:checked')].map(x=>x.value);if(!only.length)return toast('Select at least one terrain');const mark=$('#tzMark').checked;d.close();
   runJob(api('/api/terrains/update',{only,markUpdated:mark}),'Update terrains ('+only.length+')')}};
+$('#bBackgrounds').onclick=()=>{const d=$('#dlg'),B=S.backgrounds||{};
+ const ready=B.panoramaFiles>0&&B.count>0;
+ d.innerHTML=`<h2>Update backgrounds</h2>
+ <div class="note">${ic('info')}<span>Downloads every background tagged <b>image</b> or <b>video</b> (${B.count||0}, ${B.inReleases||0} found in releases), keeps only the webm inside each vpk as <b>dota2pornfx/d2pfx_bg.webm</b>, adds your new panorama files to the vpk root, repacks vpk and zip under the old name and puts the result into <b>${esc(B.tempDir||'')}</b>. Nothing is uploaded until you confirm.</span></div>
+ ${B.panoramaFiles?`<p class="muted">Panorama folder: <b>${esc(B.panoramaDir||'')}</b> (${B.panoramaFiles} file(s))</p>`:`<p class="bad">Panorama folder is empty: ${esc(B.panoramaDir||'')}</p>`}
+ ${B.venvReady?'':'<p class="muted">First run: a Python venv with the “vpk” package will be created automatically (needs internet).</p>'}
+ <label class="chk"><input type="checkbox" id="bgMark" checked><span>Mark as updated after the upload (meta.date and “recently added”)</span></label>
+ <div class="row" style="margin-top:20px;justify-content:flex-end"><button class="fit" onclick="dlg.close()">Cancel</button><button class="filled fit" id="bgGo" ${ready?'':'disabled'}>${ic('wallpaper')}Download and build</button></div>`;
+ d.showModal();
+ $('#bgGo').onclick=async()=>{const mark=$('#bgMark').checked;d.close();
+  const ok=await runJob(api('/api/backgrounds/build',{}),'Update backgrounds: build');
+  if(!ok)return;
+  const dir=(S.backgrounds||{}).tempDir||'';
+  if(!await ask('Continue upload?','Check the archives in '+dir+' and delete the ones you do not want. Everything left in that folder will be uploaded to releases.','Upload'))return;
+  runJob(api('/api/backgrounds/upload',{markUpdated:mark}),'Update backgrounds: upload')}};
 $('#bValidate').onclick=()=>runJob(api('/api/validate',{}),'Validate');
 $('#bUndo').onclick=async()=>{if(!await ask('Undo last change?','Restores the previous version of mods.json. Previews and release files are not reverted.','Undo'))return;try{await api('/api/undo',{});await refresh();SEL&&openMod(SEL.c,SEL.n)}catch(e){toast(e.message)}};
 
@@ -5196,6 +5490,175 @@ folder: dota_german
 launch options: -language german"""
 
 
+BG_SCRIPT = r'''import argparse
+import gc
+import logging
+import re
+import shutil
+import sys
+import zipfile
+from pathlib import Path
+
+
+log = logging.getLogger("backgrounds")
+BG_DIR = "dota2pornfx"
+BG_NAME = "d2pfx_bg.webm"
+CHUNK_RE = re.compile(r"_\d{3}\.vpk$", re.I)
+
+
+def extract_vpk(vpk_path, dest_dir):
+    import vpk
+
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    pak = vpk.open(str(vpk_path))
+    count = 0
+    for file_path in pak:
+        try:
+            entry = pak.get_file(file_path)
+            out = dest_dir / file_path
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(entry.read())
+            count += 1
+        except Exception as exc:
+            log.warning("    skipped %s: %s", file_path, exc)
+    gc.collect()
+    return count
+
+
+def build_vpk(source_dir, output_vpk):
+    import vpk
+
+    output_vpk.parent.mkdir(parents=True, exist_ok=True)
+    new_pak = vpk.new(str(output_vpk))
+    new_pak.read_dir(str(source_dir))
+    new_pak.save(str(output_vpk))
+
+
+def copy_panorama(src, dest_root):
+    if (src / "panorama").is_dir():
+        shutil.copytree(src, dest_root, dirs_exist_ok=True)
+    else:
+        shutil.copytree(src, dest_root / "panorama", dirs_exist_ok=True)
+
+
+def prepare_content(extracted, panorama_dir):
+    webms = sorted(
+        (f for f in extracted.rglob("*") if f.is_file() and f.suffix.lower() == ".webm"),
+        key=lambda f: f.stat().st_size,
+        reverse=True,
+    )
+    if not webms:
+        return None
+    if len(webms) > 1:
+        log.warning("  %d webm files, using the largest: %s", len(webms), webms[0].name)
+    content = extracted.parent / (extracted.name + "_content")
+    shutil.rmtree(content, ignore_errors=True)
+    content.mkdir(parents=True)
+    copy_panorama(panorama_dir, content)
+    target = content / BG_DIR / BG_NAME
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(webms[0], target)
+    return content
+
+
+def pack_zip(root, zip_path):
+    zip_path.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
+        for f in sorted(root.rglob("*")):
+            if f.is_file():
+                zf.write(f, arcname=f.relative_to(root).as_posix())
+
+
+def process_zip(zip_path, out_dir, work_dir, panorama_dir):
+    stem = zip_path.stem
+    root = work_dir / "zips" / stem
+    vroot = work_dir / "vpk" / stem
+    log.info("")
+    log.info("Processing: %s", zip_path.name)
+    try:
+        with zipfile.ZipFile(zip_path) as zf:
+            zf.extractall(root)
+        vpks = sorted(f for f in root.rglob("*") if f.is_file() and f.suffix.lower() == ".vpk")
+        mains = [f for f in vpks if not CHUNK_RE.search(f.name)]
+        chunks = [f for f in vpks if CHUNK_RE.search(f.name)]
+        if not mains:
+            log.warning("  no vpk inside, skipped")
+            return False
+        rebuilt = 0
+        for i, v in enumerate(mains):
+            extracted = vroot / f"{i}_{v.stem}"
+            extract_vpk(v, extracted)
+            content = prepare_content(extracted, panorama_dir)
+            if content is None:
+                log.warning("  no webm in %s, skipped", v.name)
+                continue
+            v.unlink()
+            build_vpk(content, v)
+            rebuilt += 1
+            if v.stem.lower().endswith("_dir"):
+                base = v.stem[:-4].lower() + "_"
+                for c in chunks:
+                    if c.parent == v.parent and c.name.lower().startswith(base):
+                        c.unlink(missing_ok=True)
+            log.info("  rebuilt %s", v.name)
+        if not rebuilt:
+            return False
+        pack_zip(root, out_dir / zip_path.name)
+        log.info("  archive ready: %s", zip_path.name)
+        return True
+    finally:
+        shutil.rmtree(root, ignore_errors=True)
+        shutil.rmtree(vroot, ignore_errors=True)
+
+
+def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
+    logging.basicConfig(level=logging.INFO, format="%(message)s", handlers=[logging.StreamHandler(sys.stdout)])
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--zip-dir", type=Path, required=True)
+    ap.add_argument("--out-dir", type=Path, required=True)
+    ap.add_argument("--work-dir", type=Path, required=True)
+    ap.add_argument("--panorama-dir", type=Path, required=True)
+    a = ap.parse_args()
+
+    errors = []
+    if not a.zip_dir.is_dir():
+        errors.append(f"zip folder not found: {a.zip_dir}")
+    if not a.panorama_dir.is_dir():
+        errors.append(f"panorama folder not found: {a.panorama_dir}")
+    try:
+        import vpk
+    except ImportError:
+        errors.append("Python package 'vpk' is missing: pip install vpk")
+    if errors:
+        for m in errors:
+            log.error(m)
+        sys.exit(1)
+
+    a.out_dir.mkdir(parents=True, exist_ok=True)
+    a.work_dir.mkdir(parents=True, exist_ok=True)
+    zips = sorted(a.zip_dir.glob("*.zip"))
+    ok, bad = [], []
+    for z in zips:
+        try:
+            res = process_zip(z, a.out_dir, a.work_dir, a.panorama_dir)
+        except Exception as exc:
+            log.error("  error: %s", exc)
+            res = False
+        (ok if res else bad).append(z.name)
+    log.info("")
+    log.info("Built: %d, skipped/failed: %d", len(ok), len(bad))
+    for n in bad:
+        log.warning("  not built: %s", n)
+    sys.exit(2 if bad else 0)
+
+
+if __name__ == "__main__":
+    main()
+'''
+
+
 # main
 def main():
     global APP
@@ -5209,6 +5672,16 @@ def main():
         default=os.environ.get("D2PFX_DOTA_MAPS")
         or "/home/hrdq/.local/share/Steam/steamapps/common/dota 2 beta/game/dota/maps",
         help="game folder with dota.vpk and the custom dota_*.vpk (for Update terrains)",
+    )
+    ap.add_argument(
+        "--temp-dir",
+        default=os.environ.get("D2PFX_TEMP") or "",
+        help="where rebuilt backgrounds wait for your check (default: ~/.d2pfx-admin/temp)",
+    )
+    ap.add_argument(
+        "--panorama-dir",
+        default=os.environ.get("D2PFX_PANORAMA") or "",
+        help="folder with the new panorama files (default: ~/.d2pfx-admin/panorama)",
     )
     ap.add_argument("--port", type=int, default=8765)
     ap.add_argument("--no-browser", action="store_true")

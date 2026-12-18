@@ -11,7 +11,7 @@
     'panorama/layout/hero_loadout_background_images.vxml_c',
     'panorama/layout/dashboard_background_last_match.vxml_c'
   ];
-  const WEBM_PATH_IN_VPK = 'zxc/zxc.webm';
+  const WEBM_PATH_IN_VPK = 'dota2pornfx/d2pfx_bg.webm';
 
   const ASPECTS = { '16:9': [16, 9], '16:10': [16, 10], '21:9': [21, 9], '4:3': [4, 3] };
   const BITRATE_BY_QUALITY = { low: 2.5e6, medium: 4.5e6, high: 6.5e6 };
