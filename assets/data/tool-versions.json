@@ -1,0 +1,85 @@
+{
+  "Egezenn/dota2-minify": {
+    "version": "Minify-v2.0.2",
+    "hashes": {
+      "Minify-Portable-v2.0.2.exe": "4ccbaa6e35f8899a2c81952b0d495b6c3e2e6629894fdee7a8e3bea0f1b2133b",
+      "Minify-Setup-v2.0.2.exe": "f846c4b7c7c0722f96e1a90734bc61ea83b4108057e3b0e39364c9a304a4f87d",
+      "Minify-v2.0.2-linux.zip": "9423060cd5c1d1f2a8c1be6fabbff6e85bbd260315b9418f46ebf96b472fb0fc"
+    }
+  },
+  "TheFleece/dota2-mod-manager": {
+    "version": "v5.1.0",
+    "hashes": {
+      "beta-linux.yml": "8c069a91130ddebb055be59fb331721a32c55568bb4e058302ca68cba6eb2c48",
+      "beta.json": "8696fbda8a0bfd85405df90ffe68320ec1ddc9526246e4a80228c54eb7aeb742",
+      "beta.yml": "ad080801ecf2d853ae0cbeb3d22f891a98d770e40a43f9534c9822d8852db4e3",
+      "Dota-2-Mod-Manager-amd64.deb": "5fb7d92ad347c62e1d0a361df72c6afb1af088833919bcf3c25145ba4653e437",
+      "Dota-2-Mod-Manager-amd64.deb.sig": "e61ae5b708a60b5fbde925690edcf1653c5475ffaedeecd728a9add3dd9a7388",
+      "Dota-2-Mod-Manager-macOS-arm64.dmg": "778f520c29967904677d8eb7f9651f05793a3d43f89b0fc84e7714d9d7152b50",
+      "Dota-2-Mod-Manager-macOS-x64.dmg": "30e7401cbcecf9cb51d4f08fbc448ab18a51d28dc8cefb648f784f688e5170ff",
+      "Dota-2-Mod-Manager-Portable.exe": "9189f14c57a5f479eb5e643249633f0d41331984a0984598c8a6054c1e85891a",
+      "Dota-2-Mod-Manager-Setup.exe": "a34a75cd6493214ec7ae086019efc9fad0508119f051bf0db3b5b6c94ee892f8",
+      "Dota-2-Mod-Manager-Setup.exe.blockmap": "a9d84fb68816b72ddb315353f1fc485360691ed5e6fad50c6db4ff88e418ef19",
+      "Dota-2-Mod-Manager-Setup.exe.sig": "8a6c15deabd40ab0e5a3f62652078e86fcaa6b1b905e56a780b642ea162956fc",
+      "Dota-2-Mod-Manager-x86_64.rpm": "61c294097696943cca48be183e040b3796b2bea4b9357c2e5358d5956be86c73",
+      "Dota-2-Mod-Manager-x86_64.rpm.sig": "b0956c9ab9d77379062a11db0596dc87bb9072edacc4a1ec929de97456c42d5f",
+      "Dota-2-Mod-Manager.AppImage": "9366e40c191f18a5aa64fe446bbb09d4d0c90ef7564d93235b5770aacc899222",
+      "Dota-2-Mod-Manager.AppImage.sig": "efee672e9a5f89859154b3c530e7e7b3d9088988c151163a4ecb31f512c5f826",
+      "dota2-mod-manager.cdx.json": "caae671892c065d99b5b342f30f3fab48795b66028bd0707569ee418ac112c17",
+      "latest-linux.yml": "8c069a91130ddebb055be59fb331721a32c55568bb4e058302ca68cba6eb2c48",
+      "latest.json": "8696fbda8a0bfd85405df90ffe68320ec1ddc9526246e4a80228c54eb7aeb742",
+      "latest.yml": "ad080801ecf2d853ae0cbeb3d22f891a98d770e40a43f9534c9822d8852db4e3",
+      "portable.yml": "37b16f1c2a5b39b7aea83a368f024f3cb3040a0973ce4c9c28536400ac59063e",
+      "SHA256SUMS": "2834ec921762f6664b3f9d8a3ff4481e58b5cf3ad759c65603791f77c164a447",
+      "SHA256SUMS.intoto.jsonl": "70c2cddeb1f19553b04fd8b98e87a0f25598b02dd64ffe45466f75b9bbc68860"
+    }
+  },
+  "h6rd/VPKTool": {
+    "version": "v3.5",
+    "hashes": {
+      "VPKTool-Linux.zip": "eecfb56276293149294eeb169a6776390f9fa861f89a5676de70d930c6ba878c",
+      "VPKTool-Win.zip": "5ab50fdf0ded9e1e93263f9813704f2e48392f885caffa0d0bfd2e962353ddd2"
+    }
+  },
+  "h6rd/VPKMerge": {
+    "version": "v2.3",
+    "hashes": {
+      "VPKMerge-Linux.zip": "cdc0cc8ee65716e28b4a8617045ae10327a710f609e5152ca9b5cb854d268cf2",
+      "VPKMerge-Win.zip": "fefe641543fbe5f4cb0cc2aa8234350ee01d6796c86183f08ef6e11086146066"
+    }
+  },
+  "h6rd/Compiler": {
+    "version": "v1.6",
+    "hashes": {
+      "Compiler-Linux.zip": "abefc1f7fc8e5a004b5072394f744aa6b5e192d8962528a50d4d380b19ec7db2",
+      "Compiler-Win.zip": "5a838b517df52898e9ed4a91aad5aae389015962d316c4a98bf7016e6af54ea8"
+    }
+  },
+  "h6rd/VPCF-Editor": {
+    "version": "v2.0",
+    "hashes": {
+      "VPCF-Editor-Linux.zip": "3ec0f2684e075ef7d647c38cace2d741bb3fae3538592a2b3d852751eee9b12c",
+      "VPCF-Editor-Win.zip": "79ed35cd6a40e9b880377075a283132710c8694b2449c674c30e4d52d996f405"
+    }
+  },
+  "h6rd/Patcher": {
+    "version": "v1.3",
+    "hashes": {
+      "Patcher-Linux.zip": "8c177fb54743a03923dcc25109da7a7c1bda816f200715c7505edbddb2213ad5",
+      "Patcher-Win.zip": "b6db5ca213ca8aec7ac40bccb66326cf8f8e44652e2efb6688eddaca9573f9ef"
+    }
+  },
+  "J0nathan550/BetterSource2Viewer": {
+    "version": "build-45",
+    "hashes": {
+      "cli-linux-x64.zip": "41b83c8ca5d9ce0e2268ad05c5988210af8326eb71ba92c691ce0dee73ccb891",
+      "cli-windows-x64.zip": "0715c36a1ff1be8831efd4f488348b635116df4c497cb9cb4e3a851a5b005225",
+      "gui-avalonia-windows-x64.zip": "63ffcec4020889e01d63f7cabd87f9beb9ad99d3da303d45d2b23a3ab37d88df",
+      "gui-windows-x64.zip": "528d5af8bf8587bd5a73078a83959a4296a1740fab68c17be11ea9709d6ee68a",
+      "latest.json": "36d7404315d9de1b639f74066cd3badcc37dff128376d8d5907bd902d27d0a0a",
+      "Source2Viewer-x86_64.AppImage": "c1aa61af06454bc106bfaa33b1552c89c5cc9a227c89d806c61037573879b8c1",
+      "Source2Viewer.Avalonia.exe": "3d02826cdb77abf15c08dec25a6b9dcc41b7b89a2a39f84e755024a0dc2c4ee2",
+      "Source2Viewer.exe": "0b0bde6556b93a32c8a942a09efb72730b4d647c44030f15a7aae21e21fa6892"
+    }
+  }
+}

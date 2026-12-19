@@ -1,0 +1,79 @@
+.tool-panel.bn-modal.lg-modal {
+  max-width: 1100px;
+}
+
+.bn-modal.lg-modal .bn-body {
+  grid-template-columns: minmax(300px, 1fr) minmax(380px, 580px);
+}
+
+.lg-modal .lg-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.lg-modal .bn-preview-panel .lg-note {
+  margin-top: 8px;
+}
+
+.lg-modal .lg-pick {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.lg-modal .lg-pick-title {
+  grid-column: 1 / -1;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.lg-modal .lg-tag {
+  position: absolute;
+  bottom: 12px;
+  padding: 4px 14px;
+  border-radius: 100px;
+  font-size: 13px;
+  font-weight: 600;
+  pointer-events: none;
+  background: color-mix(in srgb, #000 55%, transparent);
+  color: #fff;
+}
+
+.lg-modal .lg-tag-l {
+  left: 25%;
+  transform: translateX(-50%);
+}
+
+.lg-modal .lg-tag-r {
+  left: 75%;
+  transform: translateX(-50%);
+}
+
+.lg-modal .lg-adjust {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 4px;
+}
+
+.lg-modal .lg-adjust[hidden] {
+  display: none;
+}
+
+.lg-modal .lg-adjust label {
+  display: grid;
+  grid-template-columns: 90px 1fr;
+  align-items: center;
+  font-size: 13px;
+}
+
+.lg-modal .lg-adjust input {
+  width: 100%;
+  accent-color: var(--md-sys-color-primary);
+}
+
+.lg-modal .lg-adjust button {
+  justify-self: end;
+}
