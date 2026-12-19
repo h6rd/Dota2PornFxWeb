@@ -1,6 +1,18 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Ringmaster Prosti Ya Siyau",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Troll Warlord Ded Oret",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Material You Interface",
+      "category": "parts"
+    },
+    {
       "name": "Compiler",
       "category": "tools"
     },
@@ -2967,10 +2979,6 @@
     {
       "name": "Largo By Pirat",
       "category": "hero-sounds"
-    },
-    {
-      "name": "Material You Interface",
-      "category": "parts"
     },
     {
       "name": "Better Source2Viewer",
@@ -39255,7 +39263,8 @@
                 }
               ],
               "meta": {
-                "date": 1796400654
+                "date": 1797670085,
+                "commit-sha": ""
               }
             }
           ]
@@ -50122,6 +50131,40 @@
         ],
         "meta": {
           "date": 1797498245
+        }
+      },
+      {
+        "name": "Troll Warlord Ded Oret",
+        "preview": "Troll Warlord Ded Oret.webp",
+        "file": "Troll Warlord Ded Oret.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Шарбек Гульвижинов"
+          }
+        ],
+        "meta": {
+          "date": 1797670085,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Ringmaster Prosti Ya Siyau",
+        "preview": "Ringmaster Prosti Ya Siyau.webp",
+        "file": "Ringmaster Prosti Ya Siyau.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "WhyVermut"
+          },
+          {
+            "type": "preview",
+            "url": "https://youtu.be/uAigMuftrTc"
+          }
+        ],
+        "meta": {
+          "date": 1797670085,
+          "commit-sha": ""
         }
       }
     ],
