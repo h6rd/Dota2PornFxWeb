@@ -45065,8 +45065,8 @@
       {
         "name": "Background Changer",
         "preview": "Background Changer.webp",
-        "file": "Background Changer.zip",
-        "guideId": "background-changer",
+        "file": "https://h6rd.github.io/Dota2PornFxWeb/tools.html#wallpaper",
+        "linkType": "guide",
         "meta": {
           "date": 1768838028,
           "commit-sha": "511b0b7c964e15af8b7683895a3018d188ef9bc0"
@@ -45118,16 +45118,6 @@
         "meta": {
           "date": 1768838028,
           "commit-sha": "511b0b7c964e15af8b7683895a3018d188ef9bc0"
-        }
-      },
-      {
-        "name": "Background Changer Linux",
-        "preview": "Background Changer Linux.webp",
-        "file": "Background Changer Linux.zip",
-        "guideId": "background-changer-linux",
-        "meta": {
-          "date": 1773844775,
-          "commit-sha": "5331d0f5a4ba3641b13ae05f72bed9ad77301e60"
         }
       },
       {
