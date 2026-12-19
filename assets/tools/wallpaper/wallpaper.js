@@ -1,7 +1,15 @@
 (function () {
   'use strict';
-  const TEMPLATE_BASE = 'assets/tools/wallpaper/template/';
-  const TEMPLATE_FILES = [
+  const TEMPLATE_ROOT = 'assets/tools/wallpaper/';
+  const VARIANT_KEY = 'd2pfx_wp_variant';
+  const LASTMATCH_REPO = 'h6rd/LastMatch';
+  const LASTMATCH_REPO_URL = 'https://github.com/' + LASTMATCH_REPO;
+  const LASTMATCH_RELEASES = LASTMATCH_REPO_URL + '/releases';
+  const LASTMATCH_TAG_KEY = 'd2pfx_wp_lastmatch_tag';
+  const LASTMATCH_TAG_TTL = 60 * 60 * 1000;
+  const DEFAULT_VARIANT = 'classic';
+
+  const PANORAMA_FILES = [
     'panorama/styles/dashboard_background_manager.vcss_c',
     'panorama/styles/hero_loadout_background_images.vcss_c',
     'panorama/styles/dashboard_background_last_match.vcss_c',
@@ -11,7 +19,48 @@
     'panorama/layout/hero_loadout_background_images.vxml_c',
     'panorama/layout/dashboard_background_last_match.vxml_c'
   ];
-  const WEBM_PATH_IN_VPK = 'dota2pornfx/d2pfx_bg.webm';
+
+  const LASTMATCH_FILES = [
+    'panorama/layout/dashboard.vxml_c',
+    'panorama/layout/dashboard_background_last_match.vxml_c',
+    'panorama/layout/dashboard_background_manager.vxml_c',
+    'panorama/layout/dashboard_page_home.vxml_c',
+    'panorama/layout/hero_loadout_background_images.vxml_c',
+    'panorama/scripts/d2pfx_stats.vjs_c',
+    'panorama/styles/dashboard_background_last_match.vcss_c'
+  ];
+
+  const VARIANTS = {
+    classic: {
+      label: 'Classic',
+      icon: 'wallpaper',
+      description: 'Standard background, works on its own',
+      templateBase: TEMPLATE_ROOT + 'template/',
+      files: PANORAMA_FILES,
+      webmPath: 'dota2pornfx/d2pfx_bg.webm',
+      preview: null,
+      script: null
+    },
+    lastmatch: {
+      label: 'LastMatch',
+      icon: 'history',
+      description: 'LastMatch background, requires the `lastmatch-np` script',
+      templateBase: TEMPLATE_ROOT + 'lastmatch/',
+      inherit: 'classic',
+      files: LASTMATCH_FILES,
+      webmPath: 'dota2pornfx/d2pfx_bg.webm',
+      preview: TEMPLATE_ROOT + 'preview-lastmatch.png',
+      script: {
+        title: 'Requires the LastMatch script',
+        text: 'This version only works while the script `lastmatch-np` is running.',
+        links: [
+          { label: 'Windows', icon: 'desktop_windows', href: LASTMATCH_RELEASES + '/latest', template: LASTMATCH_RELEASES + '/download/{tag}/LastMatch-{tag}-windows-x86_64.zip' },
+          { label: 'Linux', icon: 'terminal', href: LASTMATCH_RELEASES + '/latest', template: LASTMATCH_RELEASES + '/download/{tag}/LastMatch-{tag}-linux-x86_64.tar.gz' },
+          { label: 'Source code', icon: 'code', href: LASTMATCH_REPO_URL, outlined: true }
+        ]
+      }
+    }
+  };
 
   const ASPECTS = { '16:9': [16, 9], '16:10': [16, 10], '21:9': [21, 9], '4:3': [4, 3] };
   const BITRATE_BY_QUALITY = { low: 2.5e6, medium: 4.5e6, high: 6.5e6 };
@@ -43,6 +92,8 @@
     zoom: 1, cx: 0.5, cy: 0.5,
     trimStart: 0, trimEnd: 0,
     pakNum: DEFAULT_PAK,
+    variant: DEFAULT_VARIANT,
+    defaultPreview: null,
     busy: false,
     cancel: false,
     rafId: 0,
@@ -54,6 +105,7 @@
 
   const $ = (id) => document.getElementById(id);
   let el = {};
+  let ui = {};
 
   function toast(msg) {
     if (typeof window.showToast === 'function') window.showToast(msg);
@@ -564,6 +616,49 @@
     el.stage.style.aspectRatio = w + ' / ' + h;
     renderPreview();
     updateInfo();
+    scheduleFit();
+  }
+
+  let fitQueued = false;
+  function scheduleFit() {
+    if (fitQueued) return;
+    fitQueued = true;
+    requestAnimationFrame(() => { fitQueued = false; fitStage(); });
+  }
+
+  function fitStage() {
+    const stage = el.stage;
+    const panel = stage && stage.closest('.upload-preview-panel');
+    if (!panel) return;
+    stage.style.width = '';
+    stage.style.marginLeft = '';
+    stage.style.marginRight = '';
+    if (window.matchMedia('(max-width: 760px)').matches) return;
+    const fullW = stage.offsetWidth;
+    const fullH = stage.offsetHeight;
+    if (!fullW || !fullH) return;
+    const overflow = panel.scrollHeight - panel.clientHeight;
+    if (overflow <= 1) return;
+    const target = Math.max(240, Math.floor(fullW * (fullH - overflow) / fullH));
+    if (target >= fullW) return;
+    stage.style.width = target + 'px';
+    stage.style.marginLeft = 'auto';
+    stage.style.marginRight = 'auto';
+  }
+
+  function initStageFit() {
+    const panel = el.stage.closest('.upload-preview-panel');
+    if (!panel) return;
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(scheduleFit);
+      ro.observe(panel);
+      if (panel.firstElementChild) ro.observe(panel.firstElementChild);
+    }
+    new MutationObserver((records) => {
+      if (records.some((r) => r.target !== el.stage)) scheduleFit();
+    }).observe(panel, { subtree: true, childList: true, attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+    window.addEventListener('resize', scheduleFit);
+    scheduleFit();
   }
 
   let realToken = 0;
@@ -1151,6 +1246,170 @@
     }
   }
 
+  function currentVariant() {
+    return VARIANTS[S.variant] || VARIANTS[DEFAULT_VARIANT];
+  }
+
+  let latestTagPromise = null;
+  function resolveLatestTag() {
+    if (latestTagPromise) return latestTagPromise;
+    try {
+      const cached = JSON.parse(localStorage.getItem(LASTMATCH_TAG_KEY) || 'null');
+      if (cached && cached.tag && Date.now() - cached.at < LASTMATCH_TAG_TTL) {
+        latestTagPromise = Promise.resolve(cached.tag);
+        return latestTagPromise;
+      }
+    } catch { }
+    latestTagPromise = fetch('https://api.github.com/repos/' + LASTMATCH_REPO + '/releases/latest', {
+      headers: { Accept: 'application/vnd.github+json' }
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then((data) => {
+        const tag = data && typeof data.tag_name === 'string' ? data.tag_name : null;
+        if (!tag || !/^[\w.\-]+$/.test(tag)) throw new Error('Bad tag');
+        try { localStorage.setItem(LASTMATCH_TAG_KEY, JSON.stringify({ tag, at: Date.now() })); } catch { }
+        return tag;
+      })
+      .catch(() => {
+        latestTagPromise = null;
+        return null;
+      });
+    return latestTagPromise;
+  }
+
+  function renderScriptNotice(v) {
+    const n = ui.notice;
+    n.textContent = '';
+    if (!v.script) { n.hidden = true; return; }
+    n.hidden = false;
+
+    const icon = document.createElement('span');
+    icon.className = 'material-symbols-rounded wp-script-notice-icon';
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = 'warning';
+
+    const body = document.createElement('div');
+    body.className = 'wp-script-notice-body';
+    const title = document.createElement('strong');
+    title.className = 'wp-script-notice-title';
+    title.textContent = v.script.title;
+    const text = document.createElement('p');
+    text.className = 'wp-script-notice-text';
+    text.textContent = v.script.text;
+
+    const actions = document.createElement('div');
+    actions.className = 'wp-script-notice-actions';
+    v.script.links.forEach((l) => {
+      const a = document.createElement('a');
+      a.className = 'wp-notice-btn' + (l.outlined ? ' is-outlined' : '');
+      a.href = l.href;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      if (l.template) {
+        resolveLatestTag().then((tag) => {
+          if (tag) a.href = l.template.replace(/\{tag\}/g, tag);
+        });
+      }
+      const ic = document.createElement('span');
+      ic.className = 'material-symbols-rounded';
+      ic.setAttribute('aria-hidden', 'true');
+      ic.textContent = l.icon;
+      const t = document.createElement('span');
+      t.textContent = l.label;
+      a.append(ic, t);
+      actions.appendChild(a);
+    });
+
+    body.append(title, text, actions);
+    n.append(icon, body);
+    n.classList.remove('is-pop');
+    void n.offsetWidth;
+    n.classList.add('is-pop');
+  }
+
+  function applyVariant(id, byUser) {
+    if (!VARIANTS[id]) id = DEFAULT_VARIANT;
+    S.variant = id;
+    const v = VARIANTS[id];
+
+    ui.buttons.forEach((b) => {
+      const on = b.dataset.variant === id;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+
+    const uiImg = $('wpUiOverlay');
+    const uiBtn = $('wpUiToggle');
+    const next = v.preview || S.defaultPreview;
+    if (uiImg && next && uiImg.getAttribute('src') !== next) {
+      uiImg.classList.remove('missing');
+      if (uiBtn) uiBtn.classList.remove('missing');
+      uiImg.src = next;
+    }
+
+    renderScriptNotice(v);
+
+    if (byUser) {
+      try { localStorage.setItem(VARIANT_KEY, id); } catch { }
+      setResult(null);
+      if (v.script) toast('LastMatch needs the script to work.');
+    }
+  }
+
+  function initVariants() {
+    const host = el.workspace && el.workspace.parentNode;
+    if (!host) return;
+    const uiImg = $('wpUiOverlay');
+    S.defaultPreview = uiImg ? uiImg.getAttribute('src') : null;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'wp-variant';
+    const label = document.createElement('div');
+    label.className = 'wp-variant-label';
+    label.textContent = 'Background version';
+    const seg = document.createElement('div');
+    seg.className = 'wp-seg wp-variant-seg';
+    seg.setAttribute('role', 'group');
+    seg.setAttribute('aria-label', 'Background version');
+
+    ui.buttons = Object.keys(VARIANTS).map((id) => {
+      const v = VARIANTS[id];
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.dataset.variant = id;
+      b.title = v.description;
+      const icon = document.createElement('span');
+      icon.className = 'material-symbols-rounded';
+      icon.setAttribute('aria-hidden', 'true');
+      icon.textContent = v.icon;
+      const text = document.createElement('span');
+      text.textContent = v.label;
+      b.append(icon, text);
+      b.addEventListener('click', () => {
+        if (S.busy || id === S.variant) return;
+        applyVariant(id, true);
+      });
+      seg.appendChild(b);
+      return b;
+    });
+
+    wrap.append(label, seg);
+    ui.notice = document.createElement('div');
+    ui.notice.className = 'wp-script-notice';
+    ui.notice.setAttribute('role', 'status');
+    ui.notice.hidden = true;
+
+    host.insertBefore(wrap, el.workspace);
+    host.insertBefore(ui.notice, el.workspace);
+
+    let saved = DEFAULT_VARIANT;
+    try { saved = localStorage.getItem(VARIANT_KEY) || DEFAULT_VARIANT; } catch { }
+    applyVariant(saved, false);
+  }
+
   function checkSupport() {
     if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') {
       return 'WebCodecs is not available in this browser. Use a recent Chrome, Edge, Opera or Firefox (130+).';
@@ -1248,15 +1507,24 @@
     return new Uint8Array(output.target.buffer);
   }
 
-  async function fetchTemplate() {
-    const out = [];
-    for (const rel of TEMPLATE_FILES) {
-      checkCancel();
-      const res = await fetch(TEMPLATE_BASE + rel, { cache: 'no-cache' });
-      if (!res.ok) throw new Error(`Template file missing: ${TEMPLATE_BASE}${rel} (HTTP ${res.status})`);
-      out.push({ path: rel, data: new Uint8Array(await res.arrayBuffer()) });
+  async function fetchVariantFiles(v, depth) {
+    const map = new Map();
+    const parent = v.inherit && depth < 4 ? VARIANTS[v.inherit] : null;
+    if (parent) {
+      const base = await fetchVariantFiles(parent, depth + 1);
+      base.forEach((f) => map.set(f.path, f));
     }
-    return out;
+    for (const rel of v.files) {
+      checkCancel();
+      const res = await fetch(v.templateBase + rel, { cache: 'no-cache' });
+      if (!res.ok) throw new Error(`Template file missing: ${v.templateBase}${rel} (HTTP ${res.status})`);
+      map.set(rel, { path: rel, data: new Uint8Array(await res.arrayBuffer()) });
+    }
+    return [...map.values()];
+  }
+
+  async function fetchTemplate() {
+    return fetchVariantFiles(currentVariant(), 0);
   }
 
   async function generate() {
@@ -1272,6 +1540,7 @@
     setBusy(true);
     setProgress(0, true);
     const t0 = performance.now();
+    if (currentVariant().script) logLine('LastMatch selected: this background needs the script to work.', 'warn');
 
     try {
       const timed = isTimed();
@@ -1327,7 +1596,7 @@
 
       setProgress(96);
       setStatus('Building VPK…');
-      files.push({ path: WEBM_PATH_IN_VPK, data: webm });
+      files.push({ path: currentVariant().webmPath, data: webm });
       const vpk = VPKBuilder.build(files);
 
       const name = `pak${pad2(S.pakNum)}_dir.vpk`;
@@ -1478,6 +1747,10 @@
     const rqBtn = $('wpRealToggle');
     if (rqBtn) rqBtn.addEventListener('click', openRealView);
 
+    initVariants();
+    const logCard = el.logBody.closest('.upload-preview-log');
+    if (logCard) logCard.style.display = 'none';
+    initStageFit();
     setAspect('16:9');
     setBusy(false);
     el.progressWrap.style.display = 'none';
