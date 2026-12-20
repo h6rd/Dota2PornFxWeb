@@ -52,7 +52,7 @@
       preview: TEMPLATE_ROOT + 'preview-lastmatch.png',
       script: {
         title: 'Requires the LastMatch script',
-        text: 'This version only works while the script `lastmatch-np` is running.',
+        text: 'The Now Playing status only works while the script is running. Download the version for your system and run `lastmatch-np`, see github for usage instructions.',
         links: [
           { label: 'Windows', icon: 'desktop_windows', href: LASTMATCH_RELEASES + '/latest', template: LASTMATCH_RELEASES + '/download/{tag}/LastMatch-{tag}-windows-x86_64.zip' },
           { label: 'Linux', icon: 'terminal', href: LASTMATCH_RELEASES + '/latest', template: LASTMATCH_RELEASES + '/download/{tag}/LastMatch-{tag}-linux-x86_64.tar.gz' },
