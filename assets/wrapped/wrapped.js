@@ -86,7 +86,7 @@
 
   function createGlobe(slide, countries, onFocus) {
     const stage = slide.querySelector('.wr-globe'), canvas = stage.querySelector('canvas'), ctx = canvas.getContext('2d');
-    const DEG = Math.PI / 180, TAU = Math.PI * 2, reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const DEG = Math.PI / 180, TAU = Math.PI * 2;
     const pre = (lat, lon) => [Math.sin(lon * DEG), Math.cos(lon * DEG), Math.cos(lat * DEG), Math.sin(lat * DEG)];
     const dots = new Float32Array((LAND.length / 2) * 4);
     for (let i = 0, j = 0; i < LAND.length; i += 2, j += 4) dots.set(pre(LAND[i], LAND[i + 1]), j);
@@ -121,7 +121,7 @@
         if (onFocus) onFocus(idx);
       }
       if (target) { spring(lon, target.lon, dt, 5.5); spring(tilt, target.tilt, dt, 5.5); spring(zoom, 1.1, dt, 4); }
-      else if (!reduce) lon.x += dt * 12;
+      else lon.x += dt * 12;
       const k = 1 - Math.exp(-dt * 8);
       hot.forEach((o, i) => { o.hl += ((i === cur ? 1 : 0) - o.hl) * k; });
     }
@@ -156,7 +156,7 @@
         ctx.fillStyle = col.ac; ctx.strokeStyle = col.ac;
         ctx.globalAlpha = .09 * al; circle(x, y, r * 1.8); ctx.fill();
         ctx.globalAlpha = .9 * al; circle(x, y, r); ctx.fill();
-        if (o.hl > .3 && !reduce) {
+        if (o.hl > .3) {
           const ph = (time / 1.8 + i * .33) % 1;
           ctx.globalAlpha = (1 - ph) * .45 * al * o.hl; ctx.lineWidth = 1.4;
           circle(x, y, r + ph * r * 1.8); ctx.stroke();

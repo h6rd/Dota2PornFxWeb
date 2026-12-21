@@ -1026,13 +1026,6 @@
     }
 }
 
-@media (prefers-reduced-motion:reduce) {
-    .wr *:not(.wr-bars b) {
-        animation-duration: .01s !important;
-        animation-delay: 0s !important;
-        animation-iteration-count: 1 !important
-    }
-}
 
 .wrapped-page {
     overflow: hidden;
@@ -2062,13 +2055,6 @@
     }
 }
 
-@media (prefers-reduced-motion:reduce) {
-    .wr *:not(.wr-bars b) {
-        animation-duration: .01s !important;
-        animation-delay: 0s !important;
-        animation-iteration-count: 1 !important
-    }
-}
 .wr-a {
     color: inherit;
     text-decoration: underline;
