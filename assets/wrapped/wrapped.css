@@ -1027,9 +1027,10 @@
 }
 
 @media (prefers-reduced-motion:reduce) {
-    .wr * {
+    .wr *:not(.wr-bars b) {
         animation-duration: .01s !important;
-        animation-delay: 0s !important
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important
     }
 }
 
@@ -2062,12 +2063,12 @@
 }
 
 @media (prefers-reduced-motion:reduce) {
-    .wr * {
+    .wr *:not(.wr-bars b) {
         animation-duration: .01s !important;
-        animation-delay: 0s !important
+        animation-delay: 0s !important;
+        animation-iteration-count: 1 !important
     }
 }
-
 .wr-a {
     color: inherit;
     text-decoration: underline;
