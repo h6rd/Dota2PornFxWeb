@@ -1,6 +1,10 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Yearly Recap",
+      "category": "news"
+    },
+    {
       "name": "Invoker Adidas Red",
       "category": "heroes"
     },
@@ -55559,6 +55563,12 @@
         "meta": {
           "imageMissing": true
         }
+      },
+      {
+        "name": "Yearly Recap",
+        "url": "https://h6rd.github.io/Dota2PornFxWeb/wrapped.html",
+        "description": "Year in mods",
+        "preview": "assets/previews/news/wrapped.webp"
       }
     ]
   }
