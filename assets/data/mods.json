@@ -1,6 +1,10 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Invoker Adidas Red",
+      "category": "heroes"
+    },
+    {
       "name": "Void Spirit Ghoul",
       "category": "heroes"
     },
@@ -31073,6 +31077,21 @@
         "meta": {
           "date": 1797880241
         }
+      },
+      {
+        "name": "Invoker Adidas Red",
+        "preview": "Invoker Adidas Red.webp",
+        "file": "Invoker Adidas Red.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "XIIIpsiblade"
+          }
+        ],
+        "meta": {
+          "date": 1797880605,
+          "commit-sha": ""
+        }
       }
     ],
     "shaders": [
@@ -40542,6 +40561,10 @@
           {
             "type": "preview",
             "url": "https://youtu.be/wX4PKnpf-is"
+          },
+          {
+            "type": "source",
+            "url": "https://vpkgod.github.io/dota-hud-studio/"
           }
         ],
         "meta": {
@@ -40556,6 +40579,10 @@
           {
             "type": "author",
             "url": "gbc"
+          },
+          {
+            "type": "source",
+            "url": "https://vpkgod.github.io/dota-hud-studio/"
           }
         ],
         "meta": {
