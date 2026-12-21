@@ -1,6 +1,18 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "LImbus Music Pack",
+      "category": "music"
+    },
+    {
+      "name": "Zeus Electro",
+      "category": "heroes"
+    },
+    {
+      "name": "Any Hero Dotaplus Phrases",
+      "category": "other"
+    },
+    {
       "name": "Anti Mage Serega Chapalov",
       "category": "hero-sounds"
     },
@@ -30934,6 +30946,21 @@
         "meta": {
           "date": 1797762246
         }
+      },
+      {
+        "name": "Zeus Electro",
+        "preview": "Zeus Electro.webp",
+        "file": "Zeus Electro.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "deathrun"
+          }
+        ],
+        "meta": {
+          "date": 1797842866,
+          "commit-sha": ""
+        }
       }
     ],
     "shaders": [
@@ -40968,6 +40995,21 @@
         "meta": {
           "date": 1797403831
         }
+      },
+      {
+        "name": "Any Hero Dotaplus Phrases",
+        "preview": "Any Hero Dotaplus Phrases.webp",
+        "file": "Any Hero Dotaplus Phrases.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "NahuiToSay"
+          }
+        ],
+        "meta": {
+          "date": 1797842730,
+          "commit-sha": ""
+        }
       }
     ],
     "river": [
@@ -48263,6 +48305,21 @@
         ],
         "meta": {
           "date": 1795595197
+        }
+      },
+      {
+        "name": "LImbus Music Pack",
+        "preview": "LImbus Music Pack.webp",
+        "file": "LImbus Music Pack.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "S0med2y"
+          }
+        ],
+        "meta": {
+          "date": 1797843061,
+          "commit-sha": ""
         }
       }
     ],
