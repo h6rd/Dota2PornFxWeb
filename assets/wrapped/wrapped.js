@@ -194,6 +194,18 @@
     };
   }
 
+  const AUTHOR_URLS = new Map();
+  const linked = (name, html = esc(name)) => AUTHOR_URLS.has(name.toLowerCase())
+    ? `<a class="wr-a" href="${esc(AUTHOR_URLS.get(name.toLowerCase()))}" target="_blank" rel="noopener noreferrer">${html}</a>`
+    : html;
+  const chip = (name) => {
+    const inner = `<span class="material-symbols-rounded">person</span><span class="n">${esc(name)}</span>`;
+    return AUTHOR_URLS.has(name.toLowerCase())
+      ? `<a class="wr-who" href="${esc(AUTHOR_URLS.get(name.toLowerCase()))}" target="_blank" rel="noopener noreferrer">${inner}</a>`
+      : `<span class="wr-who off">${inner}</span>`;
+  };
+  const byline = (x) => x.authors.length ? `<span class="wr-bys">${x.authors.map(chip).join('')}</span>` : '';
+
   function flatten(modsData, labels) {
     const out = [];
     for (const [cat, raw] of Object.entries(modsData)) {
@@ -203,7 +215,11 @@
         out.push({
           cat, group, mod: m, label: labels[cat] || cat,
           ts: m.meta && m.meta.date ? m.meta.date * 1000 : 0,
-          authors: links.filter((l) => l.type === 'author').map((l) => l.name || l.url).filter(Boolean),
+          authors: links.filter((l) => l.type === 'author').map((l) => {
+            const name = l.name || l.url;
+            if (name && /^https?:\/\//i.test(l.url || '') && !AUTHOR_URLS.has(name.toLowerCase())) AUTHOR_URLS.set(name.toLowerCase(), l.url);
+            return name;
+          }).filter(Boolean),
         });
       };
       if (raw && Array.isArray(raw.groups)) raw.groups.forEach((g) => (g.mods || []).forEach((m) => add(g.id, m)));
@@ -279,7 +295,7 @@
     y.forEach((x) => new Set((x.mod.name.toLowerCase().match(/[a-z]+/g) || []).filter((w) => w.length > 2 && !STOP.has(w) && !heroTok.has(w))).forEach((w) => bump(words, w)));
     const byCat = new Map();
     y.forEach((x) => { if (!x.dl) return; const c = byCat.get(x.label) || { label: x.label, dl: 0, best: null }; c.dl += x.dl; if (!c.best || x.dl > c.best.dl) c.best = x; byCat.set(x.label, c); });
-    const topCats = [...byCat.values()].sort((a, b) => b.dl - a.dl).slice(0, 4).map((c) => ({ label: c.label, dl: c.dl, mod: c.best.mod.name, modDl: c.best.dl }));
+    const topCats = [...byCat.values()].sort((a, b) => b.dl - a.dl).slice(0, 4).map((c) => ({ label: c.label, dl: c.dl, mod: c.best.mod.name, authors: c.best.authors, modDl: c.best.dl }));
     const byDl = heroDl.size > 0;
     const heroTop = [...heroes.keys()].map((name) => ({ name, n: heroes.get(name), dl: heroDl.get(name) || 0 })).sort((a, b) => (byDl ? b.dl - a.dl : b.n - a.n)).slice(0, 3);
     return { heroTop, words: top(words, 9), topCats };
@@ -314,7 +330,7 @@
 
   const K = (ic, t) => `<div class="wr-k"><span class="material-symbols-rounded">${ic}</span>${t}</div>`;
   const W = (t) => esc(t).split(' ').map((w, i) => `<span class="w" style="--i:${i}">${w}</span>`).join(' ');
-  const LIST = (rows, cls = '') => `<ol class="wr-list ${cls}">${rows.map((r) => `<li${r[2] != null ? ` style="--p:${r[2]}%"` : ''}><b>${r[0]}</b><em>${r[1]}</em></li>`).join('')}</ol>`;
+  const LIST = (rows, cls = '') => `<ol class="wr-list ${cls}">${rows.map((r) => `<li${r[2] != null ? ` style="--p:${r[2]}%"` : ''}><b>${r[0]}</b>${r[3] || ''}<em>${r[1]}</em></li>`).join('')}</ol>`;
   const compact = (n) => new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
   const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
   function buildSlides(s) {
@@ -327,8 +343,8 @@
     <div class="wr-sub">${fmt(s.bestMonthCount)} mods landed that month.</div>`);
     if (s.mods.length) {
       const m = s.mods[0];
-      L.push(`${K('emoji_events', 'Mod of the year')}<div class="wr-title">${W(m.mod.name)}</div><div class="wr-big" data-count="${m.dl}" style="--ch:${fmt(m.dl).length}">0</div><div class="wr-sub">downloads · ${esc(m.label)}</div>`);
-      if (s.mods.length > 1) L.push(`${K('trending_up', 'New releases people loved most')}<div class="wr-title">${W('Top 5 of ' + YEAR)}</div>${LIST(s.mods.map((x) => [esc(x.mod.name), fmt(x.dl)]))}`);
+      L.push(`${K('emoji_events', 'Mod of the year')}<div class="wr-title">${W(m.mod.name)}</div>${byline(m)}<div class="wr-big" data-count="${m.dl}" style="--ch:${fmt(m.dl).length}">0</div><div class="wr-sub">downloads · ${esc(m.label)}</div>`);
+      if (s.mods.length > 1) L.push(`${K('trending_up', 'New releases people loved most')}<div class="wr-title">${W('Top 5 of ' + YEAR)}</div>${LIST(s.mods.map((x) => [esc(x.mod.name), fmt(x.dl), null, byline(x)]), 'mods')}`);
     }
     if (s.heroTop.length) {
       const h = s.heroTop[0], byDl = h.dl > 0, v = (x) => (byDl ? x.dl : x.n);
@@ -342,21 +358,21 @@
       <div class="wr-cloud">${s.words.slice(1).map(([w, n]) => `<span class="wr-chip" style="--z:${(.9 + 1.1 * n / mx).toFixed(2)}">${esc(cap(w))}</span>`).join('')}</div>`);
     }
     if (s.topCats.length >= 3) {
-      L.push(`${K('category', 'Most downloaded categories')}<div class="wr-title">${W('Champions')}</div><div class="wr-bento">${s.topCats.map((c) => `<div class="wr-tile"><div class="th"><span class="tc">${esc(c.label)}</span><span class="tt">${compact(c.dl)} total</span></div><b class="tn">${esc(c.mod)}</b><div class="tb"><span class="tv" data-count="${c.modDl}">0</span><span class="tl">downloads</span></div></div>`).join('')}</div>`);
+      L.push(`${K('category', 'Most downloaded categories')}<div class="wr-title">${W('Champions')}</div><div class="wr-bento">${s.topCats.map((c) => `<div class="wr-tile"><div class="th"><span class="tc">${esc(c.label)}</span><span class="tt">${compact(c.dl)} total</span></div><b class="tn">${esc(c.mod)}</b>${byline(c)}<div class="tb"><span class="tv" data-count="${c.modDl}">0</span><span class="tl">downloads</span></div></div>`).join('')}</div>`);
     }
     if (s.authors.length) {
-      L.push(`${K('person', 'Author of the year')}<div class="wr-title">${W(s.authors[0][0])}</div><div class="wr-big" data-count="${s.authors[0][1]}" style="--ch:${fmt(s.authors[0][1]).length}">0</div><div class="wr-sub">mods released in ${YEAR}.</div>`);
+      L.push(`${K('person', 'Author of the year')}<div class="wr-title">${linked(s.authors[0][0], W(s.authors[0][0]))}</div><div class="wr-big" data-count="${s.authors[0][1]}" style="--ch:${fmt(s.authors[0][1]).length}">0</div><div class="wr-sub">mods released in ${YEAR}.</div>`);
       const A = s.authors.slice(0, 5), rest = Math.max(0, s.authorSum - A.reduce((a, x) => a + x[1], 0));
       const parts = [...A, ...(rest > 0 ? [['Others', rest]] : [])], R0 = 84, C = 2 * Math.PI * R0;
       let off = 0;
       const segs = parts.map(([, v], i) => { const len = v / s.authorSum * C, o = off; off += len; return `<circle class="seg" r="${R0}" cx="100" cy="100" style="--C:${C.toFixed(1)};--i:${i}" stroke-dasharray="${Math.max(len - 3, 1).toFixed(1)} ${C.toFixed(1)}" stroke-dashoffset="${(-o).toFixed(1)}"/>`; });
-      L.push(`${K('groups', 'Who built the year')}<div class="wr-title">${W('A team effort')}</div><div class="wr-split"><div class="wr-donut"><svg viewBox="0 0 200 200"><g><circle class="trk" r="${R0}" cx="100" cy="100"/>${segs.join('')}</g></svg><div class="wr-donut-c"><b>${Math.round(A[0][1] / s.authorSum * 100)}%</b><span>${esc(A[0][0])}</span></div></div>${LIST(parts.map((p) => [esc(p[0]), fmt(p[1]) + ' mods']))}</div>`);
+      L.push(`${K('groups', 'Who built the year')}<div class="wr-title">${W('A team effort')}</div><div class="wr-split"><div class="wr-donut"><svg viewBox="0 0 200 200"><g><circle class="trk" r="${R0}" cx="100" cy="100"/>${segs.join('')}</g></svg><div class="wr-donut-c"><b>${Math.round(A[0][1] / s.authorSum * 100)}%</b><span>${linked(A[0][0])}</span></div></div>${LIST(parts.map((p, i) => [i < A.length ? linked(p[0]) : esc(p[0]), fmt(p[1]) + ' mods']))}</div>`);
     }
     if (s.reach.length) {
       const mx = s.reach[0][1];
-      L.push(`${K('campaign', 'Biggest reach')}<div class="wr-title">${W('Most downloaded authors')}</div><div class="wr-sub">Downloads of mods released in ${YEAR}.</div>${LIST(s.reach.map(([a, n]) => [esc(a), fmt(n), Math.round(n / mx * 100)]), 'bars')}`);
+      L.push(`${K('campaign', 'Biggest reach')}<div class="wr-title">${W('Most downloaded authors')}</div><div class="wr-sub">Downloads of mods released in ${YEAR}.</div>${LIST(s.reach.map(([a, n]) => [linked(a), fmt(n), Math.round(n / mx * 100)]), 'bars')}`);
     }
-    if (s.rookie) L.push(`${K('rocket_launch', 'Newcomer of the year')}<div class="wr-title">${W(s.rookie[0])}</div><div class="wr-sub">Joined in ${YEAR} and already shipped ${s.rookie[1]} mods.</div>`);
+    if (s.rookie) L.push(`${K('rocket_launch', 'Newcomer of the year')}<div class="wr-title">${linked(s.rookie[0], W(s.rookie[0]))}</div><div class="wr-sub">Joined in ${YEAR} and already shipped ${s.rookie[1]} mods.</div>`);
     if (LAND && GLOBE_C.length >= 3) {
       const g5 = GLOBE_C.slice(0, 5), mx = g5[0].count;
       L.push(`${K('public', 'Where downloads came from')}<div class="wr-title">${W('Around the world')}</div><div class="wr-sub">${fmt(s.geoTotal)} downloads with a known location.</div>${LIST(g5.map((c) => [`${c.flag} ${esc(c.name)}`, fmt(c.count), Math.round(c.count / mx * 100)]), 'bars globe-list')}<i data-globe hidden></i>`);
@@ -365,7 +381,7 @@
     }
     if (s.total) L.push(`${K('download', 'All time')}<div class="wr-big" data-count="${s.total}" style="--ch:${fmt(s.total).length}">0</div><div class="wr-title">${W('downloads')}</div><div class="wr-sub">Thank you for being here.</div>`);
     L.push(`${K('celebration', "That's a wrap")}<div class="wr-title">${W(YEAR + ', in one card')}</div><div class="wr-sub">Save it and send it to a friend.</div>
-    <div class="wr-btns"><button class="wr-btn" id="wrShare"><span class="material-symbols-rounded">ios_share</span>Share card</button><button class="wr-btn alt" id="wrAgain"><span class="material-symbols-rounded">replay</span>Watch again</button></div>`);
+    <div class="wr-btns"><button class="wr-btn" id="wrDownload"><span class="material-symbols-rounded">download</span>Download card</button><button class="wr-btn alt" id="wrAgain"><span class="material-symbols-rounded">replay</span>Watch again</button></div>`);
     return L;
   }
 
@@ -388,14 +404,19 @@
     ['Author of the year', s.authors[0] ? s.authors[0][0] : '-'], ['Mod of the year', s.mods[0] ? s.mods[0].mod.name : '-'],
     ['Hero of the year', s.heroTop[0] ? s.heroTop[0].name : '-'], ['Word of the year', s.words[0] ? cap(s.words[0][0]) : '-'], ['All-time downloads', s.total ? fmt(s.total) : '-']];
     rows.forEach(([k, v], i) => { const y = 560 + i * 160; t(k, 80, y, 34, 500, .65); t(v, 80, y + 72, 64, 750); });
-    t('d2pfx · tap to see yours', 80, H - 90, 36, 500, .5);
+    t('d2pfx', 80, H - 90, 36, 500, .5);
     return c;
   }
-  function share(s) {
-    drawCard(s).toBlob(async (blob) => {
-      const file = new File([blob], `Dota2PornFx-${YEAR}.png`, { type: 'image/png' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (_) { /* fall through */ } }
-      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+  function downloadCard(s) {
+    drawCard(s).toBlob((blob) => {
+      if (!blob) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Dota2PornFx-${YEAR}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     });
   }
 
@@ -521,29 +542,47 @@
     });
     document.getElementById('wrPrev').addEventListener('click', () => go(i - 1));
     document.getElementById('wrNext').addEventListener('click', () => go(i + 1));
-    document.getElementById('wrShare').addEventListener('click', () => share(s));
+    document.getElementById('wrDownload').addEventListener('click', () => downloadCard(s));
     document.getElementById('wrAgain').addEventListener('click', () => go(0));
     go(0);
   }
 
-  (async () => {
-    const dataBase = DATA_BASE;
+  const getJson = (url) => fetch(url).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const addUrls = (map) => Object.entries(map || {}).forEach(([name, url]) => { if (url) AUTHOR_URLS.set(name.toLowerCase(), url); });
+  const slim = (x) => ({ mod: { name: x.mod.name }, label: x.label, authors: x.authors, dl: x.dl });
+
+  async function collect() {
+    const [mf, cf] = await Promise.all([fetch(`${DATA_BASE}/mods.json`).then((r) => r.json()), fetch(`${DATA_BASE}/constants.json`).then((r) => r.json())]);
+    const tr = cf.translations || {}, labels = {};
+    (cf.categories || []).forEach((c) => { labels[c.id] = tr[c.key] || c.id; });
+    addUrls(cf.MOD_AUTHOR);
+    const all = flatten(mf.modsData, labels);
+    const [counts, countries] = await Promise.all([loadCounts(), geo()]);
+    COUNTS = counts;
+    const globe = countries.filter((c) => c.lat != null).map((c) => ({ code: c.code, name: c.name, flag: c.flag, count: c.n, lat: c.lat, lon: c.lon }));
+    const stats = compute(all, !!counts, countries, ((mf.modsData['hero-items'] || {}).groups || []).map((g) => g.name));
+    stats.geoTotal = countries.reduce((a, c) => a + c.n, 0);
+    stats.mods = stats.mods.map(slim);
+    return { year: YEAR, created: new Date().toISOString(), stats, globe, authorUrls: Object.fromEntries(AUTHOR_URLS), raw: { downloads: counts, countries } };
+  }
+
+  async function init() {
     try {
-      const [mf, cf] = await Promise.all([fetch(`${dataBase}/mods.json`).then((r) => r.json()), fetch(`${dataBase}/constants.json`).then((r) => r.json())]);
-      const tr = cf.translations || {}, labels = {};
-      (cf.categories || []).forEach((c) => { labels[c.id] = tr[c.key] || c.id; });
-      const all = flatten(mf.modsData, labels);
-      const [counts, countries, land] = await Promise.all([loadCounts(), geo(), loadLand()]);
-      COUNTS = counts;
-      LAND = land;
-      GLOBE_C = countries.filter((c) => c.lat != null).map((c) => ({ code: c.code, name: c.name, flag: c.flag, count: c.n, lat: c.lat, lon: c.lon }));
-      const s = compute(all, !!counts, countries, ((mf.modsData['hero-items'] || {}).groups || []).map((g) => g.name));
-      s.geoTotal = countries.reduce((a, c) => a + c.n, 0);
+      let data = await getJson(`${DATA_BASE}/wrapped/${YEAR}.json`);
+      if (data) {
+        addUrls(data.authorUrls);
+        addUrls(((await getJson(`${DATA_BASE}/constants.json`)) || {}).MOD_AUTHOR);
+      } else data = await collect();
+      LAND = await loadLand();
+      GLOBE_C = data.globe;
       document.getElementById('wrLoad').remove();
-      play(buildSlides(s), s);
+      play(buildSlides(data.stats), data.stats);
     } catch (e) {
       console.error(e);
       document.getElementById('wrLoad').innerHTML = '<div class="wr-title" style="text-align:center">Could not load data</div>';
     }
-  })();
+  }
+
+  if (window.WRAPPED_EXPORT) window.WRAPPED_EXPORT(collect);
+  else init();
 })();

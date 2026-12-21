@@ -2067,3 +2067,104 @@
         animation-delay: 0s !important
     }
 }
+
+.wr-a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: .08em;
+    text-underline-offset: .15em
+}
+
+.wr-a:hover,
+.wr-a:focus-visible {
+    color: var(--ac)
+}
+
+.wr-bys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px
+}
+
+.wr-who {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    padding: 6px 14px 6px 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--ac) 22%, transparent);
+    color: var(--fg);
+    font-size: 15px;
+    font-weight: 650;
+    line-height: 1.2;
+    text-decoration: none;
+    transition: background .2s, color .2s, border-radius .2s
+}
+
+.wr-who .material-symbols-rounded {
+    font-size: 1.15em;
+    flex: none
+}
+
+.wr-who .n {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap
+}
+
+a.wr-who:hover,
+a.wr-who:focus-visible {
+    background: var(--ac);
+    color: var(--on-ac);
+    border-radius: 12px
+}
+
+.wr-who.off {
+    background: color-mix(in srgb, var(--fg) 10%, transparent)
+}
+
+.wr-list.mods {
+    width: min(760px, 90vw)
+}
+
+.wr-list.mods b {
+    min-width: 0;
+    flex: 0 1 auto
+}
+
+.wr-list.mods .wr-bys {
+    flex-wrap: nowrap;
+    min-width: 0;
+    flex: 0 2 auto
+}
+
+.wr-list.mods .wr-who {
+    min-width: 0;
+    padding-block: 4px
+}
+
+.wr-tile .wr-bys {
+    margin-block: 6px
+}
+
+.wr-tile .wr-who {
+    font-size: 13px;
+    padding: 3px 10px 3px 7px
+}
+
+@media (max-width:700px) {
+    .wr-who {
+        font-size: 12px;
+        gap: 4px;
+        padding: 4px 9px
+    }
+
+    .wr-list.mods .wr-who .material-symbols-rounded {
+        display: none
+    }
+
+    .wr-list.mods .wr-bys {
+        max-width: 32vw
+    }
+}

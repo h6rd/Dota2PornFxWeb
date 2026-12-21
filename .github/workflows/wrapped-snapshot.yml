@@ -1,0 +1,31 @@
+name: Wrapped snapshot
+
+on:
+  schedule:
+    - cron: '17 0 1 1 *'
+  workflow_dispatch:
+    inputs:
+      year:
+        description: Year to snapshot
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/wrapped-snapshot.mjs $YEAR
+        env:
+          YEAR: ${{ inputs.year }}
+          TZ: UTC
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/data/wrapped
+          git diff --cached --quiet || (git commit -m "wrapped: add yearly snapshot" && git push)
