@@ -1,6 +1,10 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Yearly Recap",
+      "category": "news"
+    },
+    {
       "name": "Ambient 11",
       "category": "backgrounds"
     },
@@ -47,10 +51,6 @@
     {
       "name": "Ambient",
       "category": "backgrounds"
-    },
-    {
-      "name": "Yearly Recap",
-      "category": "news"
     },
     {
       "name": "Invoker Adidas Red",
@@ -10437,6 +10437,10 @@
           "icons": true
         },
         "links": [
+          {
+            "type": "modded",
+            "url": "Darkness"
+          },
           {
             "type": "author",
             "url": "apathydxd"
