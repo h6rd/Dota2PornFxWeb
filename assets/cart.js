@@ -1986,6 +1986,24 @@ async function asyncPool(concurrency, iterable, iteratorFn) {
     return Promise.all(ret);
 }
 
+let zipLibPromise = null;
+function ensureZipLoaded() {
+    if (typeof zip !== 'undefined') return Promise.resolve(zip);
+    if (!zipLibPromise) {
+        zipLibPromise = new Promise((resolve, reject) => {
+            const script = document.createElement('script');
+            script.src = 'assets/zip.min.js';
+            script.onload = () => {
+                if (typeof zip !== 'undefined') resolve(zip);
+                else { zipLibPromise = null; reject(new Error('zip.js library not loaded')); }
+            };
+            script.onerror = () => { zipLibPromise = null; reject(new Error('Failed to load zip.js library')); };
+            document.head.appendChild(script);
+        });
+    }
+    return zipLibPromise;
+}
+
 async function packAndDownload() {
     if (cart.length === 0) return;
     const packBtn = document.getElementById('packBtn');
@@ -2102,9 +2120,7 @@ async function packAndDownload() {
         const manifestOk = await loadReleaseManifest();
         if (!manifestOk) addLog('Releases manifest unavailable, using fallback sources', 'warning');
 
-        if (typeof zip === 'undefined') {
-            throw new Error('zip.js library not loaded');
-        }
+        await ensureZipLoaded();
 
         addLog(`Creating archive for ${cart.length} mods...`, 'archive');
         statusText.textContent = 'Creating archive...';

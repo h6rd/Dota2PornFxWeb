@@ -96,6 +96,11 @@ const winterSnow = (() => {
     let rafId = null;
     let running = false;
     let color = '255,255,255';
+    let viewW = 0;
+    let viewH = 0;
+    let resizeTimer = 0;
+    const TAU = Math.PI * 2;
+    const ALPHA_BUCKETS = 5;
 
     function currentColor() {
         const theme = document.documentElement.getAttribute('data-theme');
@@ -104,9 +109,11 @@ const winterSnow = (() => {
 
     function resize() {
         if (!canvas) return;
+        viewW = window.innerWidth;
+        viewH = window.innerHeight;
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const w = Math.floor(window.innerWidth * dpr);
-        const h = Math.floor(window.innerHeight * dpr);
+        const w = Math.floor(viewW * dpr);
+        const h = Math.floor(viewH * dpr);
         if (canvas.width !== w || canvas.height !== h) {
             canvas.width = w;
             canvas.height = h;
@@ -116,22 +123,26 @@ const winterSnow = (() => {
 
     function makeFlake() {
         const c = WINTER_SNOW_CONFIG;
+        const opacity = c.minOpacity + Math.random() * (c.maxOpacity - c.minOpacity);
+        const bucket = Math.min(ALPHA_BUCKETS - 1, Math.floor((opacity - c.minOpacity) / ((c.maxOpacity - c.minOpacity) / ALPHA_BUCKETS)));
         return {
-            x: Math.random() * window.innerWidth,
-            y: Math.random() * window.innerHeight,
+            x: Math.random() * viewW,
+            y: Math.random() * viewH,
             r: c.minRadius + Math.random() * (c.maxRadius - c.minRadius),
             speedY: c.minSpeedY + Math.random() * (c.maxSpeedY - c.minSpeedY),
-            drift: Math.random() * Math.PI * 2,
-            opacity: c.minOpacity + Math.random() * (c.maxOpacity - c.minOpacity),
+            drift: Math.random() * TAU,
+            bucket,
         };
     }
 
     function tick() {
         if (!running || !ctx) return;
-        const w = window.innerWidth;
-        const h = window.innerHeight;
+        const w = viewW;
+        const h = viewH;
         ctx.clearRect(0, 0, w, h);
-        flakes.forEach((f) => {
+        ctx.fillStyle = color === '0,0,0' ? '#000' : '#fff';
+        for (let i = 0; i < flakes.length; i++) {
+            const f = flakes[i];
             f.drift += 0.01;
             f.y += f.speedY;
             f.x += Math.sin(f.drift) * 0.3;
@@ -141,11 +152,26 @@ const winterSnow = (() => {
             }
             if (f.x > w + 10) f.x = -10;
             if (f.x < -10) f.x = w + 10;
+        }
+        // Batch same-opacity flakes into one path/fill to cut draw calls.
+        const c = WINTER_SNOW_CONFIG;
+        const alphaStep = (c.maxOpacity - c.minOpacity) / ALPHA_BUCKETS;
+        for (let b = 0; b < ALPHA_BUCKETS; b++) {
+            let any = false;
             ctx.beginPath();
-            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(${color}, ${f.opacity})`;
-            ctx.fill();
-        });
+            for (let i = 0; i < flakes.length; i++) {
+                const f = flakes[i];
+                if (f.bucket !== b) continue;
+                any = true;
+                ctx.moveTo(f.x + f.r, f.y);
+                ctx.arc(f.x, f.y, f.r, 0, TAU);
+            }
+            if (any) {
+                ctx.globalAlpha = c.minOpacity + (b + 0.5) * alphaStep;
+                ctx.fill();
+            }
+        }
+        ctx.globalAlpha = 1;
         rafId = requestAnimationFrame(tick);
     }
 
@@ -180,15 +206,21 @@ const winterSnow = (() => {
         running = true;
         if (rafId) cancelAnimationFrame(rafId);
         tick();
-        window.addEventListener('resize', resize);
+        window.addEventListener('resize', scheduleResize);
         document.addEventListener('visibilitychange', handleVisibility);
+    }
+
+    function scheduleResize() {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(resize, 150);
     }
 
     function stop() {
         running = false;
         if (rafId) cancelAnimationFrame(rafId);
+        clearTimeout(resizeTimer);
         if (ctx && canvas) ctx.clearRect(0, 0, canvas.width, canvas.height);
-        window.removeEventListener('resize', resize);
+        window.removeEventListener('resize', scheduleResize);
         document.removeEventListener('visibilitychange', handleVisibility);
     }
 
@@ -357,14 +389,18 @@ const winterSnowballs = (() => {
         '.info-modal, .info-overlay, .fab, .fab-menu, .nav-rail-wrapper, m3e-nav-rail, .carousel-controls';
 
     let cv = null, ctx = null, ps = [], raf = 0, lastBall = 0;
+    let viewW = 0, viewH = 0;
+    const TAU = Math.PI * 2;
 
     const active = () => html.classList.contains('winter-revealed') && !prefersReducedMotion();
 
     function size() {
         if (!cv) return;
+        viewW = innerWidth;
+        viewH = innerHeight;
         const d = Math.min(window.devicePixelRatio || 1, 2);
-        cv.width = Math.floor(innerWidth * d);
-        cv.height = Math.floor(innerHeight * d);
+        cv.width = Math.floor(viewW * d);
+        cv.height = Math.floor(viewH * d);
         ctx.setTransform(d, 0, 0, d, 0, 0);
     }
 
@@ -395,21 +431,29 @@ const winterSnowballs = (() => {
     function tick() {
         raf = 0;
         if (!ctx) return;
-        ctx.clearRect(0, 0, innerWidth, innerHeight);
-        ps = ps.filter(p => p.life < p.max && p.y < innerHeight + 20);
-        for (const p of ps) {
+        ctx.clearRect(0, 0, viewW, viewH);
+        let alive = 0;
+        const limitY = viewH + 20;
+        for (let i = 0; i < ps.length; i++) {
+            const p = ps[i];
+            if (p.life < p.max && p.y < limitY) ps[alive++] = p;
+        }
+        ps.length = alive;
+        ctx.fillStyle = '#fff';
+        for (let i = 0; i < ps.length; i++) {
+            const p = ps[i];
             p.life++;
             p.vy = Math.min(p.vy + p.g, 3.2);
             p.vx *= 0.985;
             p.ph += 0.12;
             p.x += p.vx + Math.sin(p.ph) * 0.35;
             p.y += p.vy;
-            const a = Math.min(1, (p.max - p.life) / 25) * 0.8;
+            ctx.globalAlpha = Math.min(1, (p.max - p.life) / 25) * 0.8;
             ctx.beginPath();
-            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(255,255,255,${a})`;
+            ctx.arc(p.x, p.y, p.r, 0, TAU);
             ctx.fill();
         }
+        ctx.globalAlpha = 1;
         if (ps.length) raf = requestAnimationFrame(tick);
     }
 

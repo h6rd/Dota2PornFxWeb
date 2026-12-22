@@ -90,6 +90,9 @@
     const pre = (lat, lon) => [Math.sin(lon * DEG), Math.cos(lon * DEG), Math.cos(lat * DEG), Math.sin(lat * DEG)];
     const dots = new Float32Array((LAND.length / 2) * 4);
     for (let i = 0, j = 0; i < LAND.length; i += 2, j += 4) dots.set(pre(LAND[i], LAND[i + 1]), j);
+    const dotCount = dots.length / 4;
+    const dotX = new Float32Array(dotCount), dotY = new Float32Array(dotCount), dotZ = new Float32Array(dotCount);
+    const DOT_BUCKETS = 6;
     const hot = countries.slice(0, 5).map((c) => ({ ...c, p: pre(c.lat, c.lon), hl: 0 }));
     const tour = hot;
     const wrap = (d) => ((d + 540) % 360) - 180, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -138,13 +141,32 @@
       ctx.globalAlpha = .14; ctx.lineWidth = 3; circle(cx, cy, R + 1.5); ctx.stroke();
 
       const s = Math.max(1.3, R / 150);
-      ctx.fillStyle = col.fg;
-      for (let i = 0; i < dots.length; i += 4) {
+      let visibleDots = 0;
+      for (let i = 0, j = 0; i < dots.length; i += 4, j++) {
         const sl = dots[i], cl = dots[i + 1], cp = dots[i + 2], sp = dots[i + 3];
         const z0 = cp * (cl * cc + sl * sc), z = sp * st + z0 * ct;
         if (z <= 0) continue;
-        ctx.globalAlpha = .12 + .55 * z;
-        ctx.fillRect(cx + R * cp * (sl * cc - cl * sc) - s / 2, cy - R * (sp * ct - z0 * st) - s / 2, s, s);
+        dotX[visibleDots] = cx + R * cp * (sl * cc - cl * sc) - s / 2;
+        dotY[visibleDots] = cy - R * (sp * ct - z0 * st) - s / 2;
+        dotZ[visibleDots] = z;
+        visibleDots++;
+      }
+      // Batch dots into a few opacity buckets to reduce per-dot fill calls.
+      ctx.fillStyle = col.fg;
+      for (let b = 0; b < DOT_BUCKETS; b++) {
+        const lo = b / DOT_BUCKETS, hi = (b + 1) / DOT_BUCKETS;
+        let any = false;
+        ctx.beginPath();
+        for (let i = 0; i < visibleDots; i++) {
+          const z = dotZ[i];
+          if (z < lo || (b < DOT_BUCKETS - 1 && z >= hi)) continue;
+          ctx.rect(dotX[i], dotY[i], s, s);
+          any = true;
+        }
+        if (any) {
+          ctx.globalAlpha = .12 + .55 * (lo + (hi - lo) * .5);
+          ctx.fill();
+        }
       }
 
       let label = null;

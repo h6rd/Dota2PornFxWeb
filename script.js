@@ -261,34 +261,37 @@ document.fonts.ready.then(() => {
 
 window.addEventListener('DOMContentLoaded', () => {
     document.body.classList.add('loaded');
+    const NO_TRANSLATE_SELECTOR = '.material-symbols-rounded, .material-symbols-outlined, .material-symbols-sharp';
     const markNoTranslate = (root) => {
-        root.querySelectorAll('.material-symbols-rounded, .material-symbols-outlined, .material-symbols-sharp').forEach(el => {
-            el.setAttribute('translate', 'no');
-        });
+        const icons = root.querySelectorAll(NO_TRANSLATE_SELECTOR);
+        for (let i = 0; i < icons.length; i++) {
+            icons[i].setAttribute('translate', 'no');
+        }
     };
 
     markNoTranslate(document);
 
     new MutationObserver(mutations => {
-        mutations.forEach(mutation => {
-            mutation.addedNodes.forEach(node => {
-                if (node.nodeType === 1) {
-                    if (node.matches?.('.material-symbols-rounded, .material-symbols-outlined, .material-symbols-sharp')) {
-                        node.setAttribute('translate', 'no');
-                    }
-                    markNoTranslate(node);
+        for (let m = 0; m < mutations.length; m++) {
+            const added = mutations[m].addedNodes;
+            for (let i = 0; i < added.length; i++) {
+                const node = added[i];
+                if (node.nodeType !== 1) continue;
+                if (node.matches(NO_TRANSLATE_SELECTOR)) {
+                    node.setAttribute('translate', 'no');
                 }
-            });
-        });
+                markNoTranslate(node);
+            }
+        }
     }).observe(document.body, { childList: true, subtree: true });
 });
 
 function _preventScrollWheel(e) {
     let el = e.target;
     while (el && el !== document.documentElement) {
-        const oy = window.getComputedStyle(el).overflowY;
-        if ((oy === 'scroll' || oy === 'auto') && el.scrollHeight > el.clientHeight) {
-            return;
+        if (el.scrollHeight > el.clientHeight + 1) {
+            const oy = window.getComputedStyle(el).overflowY;
+            if (oy === 'scroll' || oy === 'auto') return;
         }
         el = el.parentElement;
     }
@@ -566,25 +569,43 @@ const SEARCH_RANK_ALIAS = 1;
 const SEARCH_RANK_SUBSTRING = 2;
 const SEARCH_RANK_NONE = -1;
 
-const getSearchMatchRank = (text, query) => {
-    if (!text || !query) return SEARCH_RANK_NONE;
-    const lower = text.toLowerCase();
+const _searchQueryCache = new Map();
+const getSearchQueryInfo = (query) => {
+    let info = _searchQueryCache.get(query);
+    if (info) return info;
     const q = query.toLowerCase();
-
-    const wordRegex = new RegExp(`\\b${escapeRegExp(q)}\\b`, 'i');
-    if (wordRegex.test(lower)) return SEARCH_RANK_WORD;
-
     const alias = HERO_SEARCH_ALIASES[q];
-    if (alias && lower.includes(alias.toLowerCase())) return SEARCH_RANK_ALIAS;
+    info = {
+        q,
+        alias: alias ? alias.toLowerCase() : null,
+        wordRegex: new RegExp(`\\b${escapeRegExp(q)}\\b`, 'i')
+    };
+    if (_searchQueryCache.size >= 64) _searchQueryCache.clear();
+    _searchQueryCache.set(query, info);
+    return info;
+};
 
-    if (lower.includes(q)) return SEARCH_RANK_SUBSTRING;
+const getSearchMatchRank = (text, query, queryInfo) => {
+    if (!text || !query) return SEARCH_RANK_NONE;
+    const info = queryInfo || getSearchQueryInfo(query);
+    const lower = text.toLowerCase();
+
+    if (info.wordRegex.test(lower)) return SEARCH_RANK_WORD;
+
+    if (info.alias && lower.includes(info.alias)) return SEARCH_RANK_ALIAS;
+
+    if (lower.includes(info.q)) return SEARCH_RANK_SUBSTRING;
 
     return SEARCH_RANK_NONE;
 };
 
 const bestSearchRank = (...ranks) => {
-    const valid = ranks.filter(r => r !== SEARCH_RANK_NONE);
-    return valid.length ? Math.min(...valid) : SEARCH_RANK_NONE;
+    let best = SEARCH_RANK_NONE;
+    for (let i = 0; i < ranks.length; i++) {
+        const r = ranks[i];
+        if (r !== SEARCH_RANK_NONE && (best === SEARCH_RANK_NONE || r < best)) best = r;
+    }
+    return best;
 };
 
 const matchesSearchQuery = (text, query) => {
@@ -764,7 +785,15 @@ function setupScrollToTop() {
         scrollFab.classList.toggle('visible', window.scrollY > 300 && !isFabActive);
     };
 
-    window.addEventListener('scroll', debounce(updateScrollButton, 100));
+    let scrollRaf = 0;
+    const onScroll = () => {
+        if (scrollRaf) return;
+        scrollRaf = requestAnimationFrame(() => {
+            scrollRaf = 0;
+            updateScrollButton();
+        });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
 
     if (fab) {
         const observer = new MutationObserver(updateScrollButton);
@@ -2642,15 +2671,20 @@ function pinCardInView(card, duration = 1500) {
     const stop = () => { active = false; };
     events.forEach(ev => window.addEventListener(ev, stop, { once: true, passive: true }));
     const t0 = performance.now();
+    let frame = 0;
+    let want = 0;
 
     (function tick() {
         if (!active || !card.isConnected || performance.now() - t0 > duration) {
             events.forEach(ev => window.removeEventListener(ev, stop));
             return;
         }
-        let y = 0;
-        for (let el = card; el; el = el.offsetParent) y += el.offsetTop;
-        const want = Math.max(0, y - (window.innerHeight - card.offsetHeight) / 2);
+        // Layout can settle while images/fonts load; measure periodically instead of every frame.
+        if (frame++ % 6 === 0) {
+            let y = 0;
+            for (let el = card; el; el = el.offsetParent) y += el.offsetTop;
+            want = Math.max(0, y - (window.innerHeight - card.offsetHeight) / 2);
+        }
         if (Math.abs(window.scrollY - want) > 2) window.scrollTo({ top: want, behavior: 'instant' });
         requestAnimationFrame(tick);
     })();
@@ -2676,6 +2710,7 @@ openCategoryAndHighlightMod = async function (categoryId, modName) {
 };
 
 function setupEventListeners() {
+    setupModsGridEventDelegation();
     elements.backButton.addEventListener('click', showHomePage);
 
     document.addEventListener('keydown', (e) => {
@@ -3089,8 +3124,16 @@ function renderMods(categoryId) {
     if (isGroupedCategory) {
         renderGroupedMods(categoryId, mods.groups);
     } else {
-        if (state.searchQuery) {
-            mods = mods.filter(mod => matchesSearchQuery(mod.name, state.searchQuery));
+        const query = state.searchQuery;
+        const queryInfo = query ? getSearchQueryInfo(query) : null;
+        const searchRanks = query ? new Map() : null;
+        if (query) {
+            mods = mods.filter(mod => {
+                const rank = getSearchMatchRank(mod.name, query, queryInfo);
+                if (rank === SEARCH_RANK_NONE) return false;
+                searchRanks.set(mod, rank);
+                return true;
+            });
         }
 
         if (hideAnimeMods) mods = mods.filter(mod => !mod.tags?.anime);
@@ -3098,9 +3141,9 @@ function renderMods(categoryId) {
 
         mods = sortMods(mods, state.sortMode, categoryId, null);
 
-        if (state.searchQuery) {
+        if (query) {
             mods = mods
-                .map((mod, index) => ({ mod, index, rank: getSearchMatchRank(mod.name, state.searchQuery) }))
+                .map((mod, index) => ({ mod, index, rank: searchRanks.get(mod) }))
                 .sort((a, b) => a.rank - b.rank || a.index - b.index)
                 .map(entry => entry.mod);
         }
@@ -3131,15 +3174,29 @@ function renderMods(categoryId) {
 
 function renderGroupedMods(categoryId, groups) {
     const { hideAnimeMods, hideAdultMods } = loadSettings();
+    const query = state.searchQuery;
+    const queryInfo = query ? getSearchQueryInfo(query) : null;
+    const groupRankCache = new Map();
 
     groups.forEach(group => {
         let filteredMods = group.mods;
+        const searchRanks = query ? new Map() : null;
 
-        if (state.searchQuery) {
-            filteredMods = filteredMods.filter(mod =>
-                matchesSearchQuery(mod.name, state.searchQuery) ||
-                matchesSearchQuery(group.name, state.searchQuery)
-            );
+        if (query) {
+            let groupRank = groupRankCache.get(group);
+            if (groupRank === undefined) {
+                groupRank = getSearchMatchRank(group.name, query, queryInfo);
+                groupRankCache.set(group, groupRank);
+            }
+            filteredMods = filteredMods.filter(mod => {
+                const rank = bestSearchRank(
+                    getSearchMatchRank(mod.name, query, queryInfo),
+                    groupRank
+                );
+                if (rank === SEARCH_RANK_NONE) return false;
+                searchRanks.set(mod, rank);
+                return true;
+            });
         }
 
         if (hideAnimeMods) filteredMods = filteredMods.filter(mod => !mod.tags?.anime);
@@ -3161,15 +3218,12 @@ function renderGroupedMods(categoryId, groups) {
 
         let sortedMods = sortMods(filteredMods, state.sortMode, categoryId, group.id);
 
-        if (state.searchQuery) {
+        if (query) {
             sortedMods = sortedMods
                 .map((mod, index) => ({
                     mod,
                     index,
-                    rank: bestSearchRank(
-                        getSearchMatchRank(mod.name, state.searchQuery),
-                        getSearchMatchRank(group.name, state.searchQuery)
-                    )
+                    rank: searchRanks.get(mod)
                 }))
                 .sort((a, b) => a.rank - b.rank || a.index - b.index)
                 .map(entry => entry.mod);
@@ -3200,6 +3254,9 @@ function renderAllModsSearch() {
         existingGuideLink.remove();
     }
 
+    const query = state.searchQuery;
+    const queryInfo = query ? getSearchQueryInfo(query) : null;
+    const { hideAnimeMods, hideAdultMods } = loadSettings();
     let allResults = [];
 
     for (const category of categories) {
@@ -3207,40 +3264,34 @@ function renderAllModsSearch() {
         const isGroupedCategory = categoryData?.groups && Array.isArray(categoryData.groups);
 
         if (isGroupedCategory) {
-            const { hideAnimeMods, hideAdultMods } = loadSettings();
             categoryData.groups.forEach(group => {
-                const filtered = group.mods.filter(mod => {
-                    if (hideAnimeMods && mod.tags?.anime) return false;
-                    if (hideAdultMods && mod.tags?.adult) return false;
-                    return matchesSearchQuery(mod.name, state.searchQuery) ||
-                        matchesSearchQuery(group.name, state.searchQuery);
-                });
-                filtered.forEach(mod => {
+                const groupRank = getSearchMatchRank(group.name, query, queryInfo);
+                group.mods.forEach(mod => {
+                    if (hideAnimeMods && mod.tags?.anime) return;
+                    if (hideAdultMods && mod.tags?.adult) return;
+                    const rank = bestSearchRank(
+                        getSearchMatchRank(mod.name, query, queryInfo),
+                        groupRank
+                    );
+                    if (rank === SEARCH_RANK_NONE) return;
                     allResults.push({
                         mod,
                         category,
                         groupId: group.id,
                         groupName: group.name,
-                        rank: bestSearchRank(
-                            getSearchMatchRank(mod.name, state.searchQuery),
-                            getSearchMatchRank(group.name, state.searchQuery)
-                        )
+                        rank
                     });
                 });
             });
         } else {
-            const { hideAnimeMods, hideAdultMods } = loadSettings();
             const mods = categoryData || [];
-            const filtered = mods.filter(mod => {
-                if (hideAnimeMods && mod.tags?.anime) return false;
-                if (hideAdultMods && mod.tags?.adult) return false;
-                return matchesSearchQuery(mod.name, state.searchQuery);
+            mods.forEach(mod => {
+                if (hideAnimeMods && mod.tags?.anime) return;
+                if (hideAdultMods && mod.tags?.adult) return;
+                const rank = getSearchMatchRank(mod.name, query, queryInfo);
+                if (rank === SEARCH_RANK_NONE) return;
+                allResults.push({ mod, category, rank });
             });
-            filtered.forEach(mod => allResults.push({
-                mod,
-                category,
-                rank: getSearchMatchRank(mod.name, state.searchQuery)
-            }));
         }
     }
 
@@ -3276,14 +3327,16 @@ function renderAllModsSearch() {
     elements.categoryTitle.textContent = 'Search results';
     elements.categoryDescription.textContent = `Found ${allResults.length} mods`;
 
+    const fragment = document.createDocumentFragment();
     allResults.forEach(({ mod, category, groupId }) => {
-        elements.modsGrid.appendChild(createLazyCard(mod, category.id, groupId, card => {
+        fragment.appendChild(createLazyCard(mod, category.id, groupId, card => {
             const subtitleElement = card.querySelector('.card-subtitle');
             if (subtitleElement && mod.type !== 'guide') {
                 subtitleElement.textContent = translations[category.key];
             }
         }));
     });
+    elements.modsGrid.appendChild(fragment);
     syncStubHeight();
 
     if (typeof updateCartButtons === 'function') {
@@ -3308,6 +3361,7 @@ function renderFileSearch(filename) {
     }
 
     const resultsByCategory = {};
+    const filenameLower = filename.toLowerCase();
 
     for (const category of categories) {
         const categoryData = modsData[category.id];
@@ -3316,7 +3370,7 @@ function renderFileSearch(filename) {
         if (isGroupedCategory) {
             categoryData.groups.forEach(group => {
                 const matchingMods = group.mods.filter(mod =>
-                    mod.file && mod.file.toLowerCase().includes(filename.toLowerCase())
+                    mod.file && mod.file.toLowerCase().includes(filenameLower)
                 );
 
                 if (matchingMods.length > 0) {
@@ -3338,7 +3392,7 @@ function renderFileSearch(filename) {
         } else {
             const mods = categoryData || [];
             const matchingMods = mods.filter(mod =>
-                mod.file && mod.file.toLowerCase().includes(filename.toLowerCase())
+                mod.file && mod.file.toLowerCase().includes(filenameLower)
             );
 
             if (matchingMods.length > 0) {
@@ -3383,12 +3437,12 @@ function renderFileSearch(filename) {
         categoryContainer.setAttribute('data-category-id', category.id);
 
         mods.forEach(({ mod, groupId }) => {
-            const card = createModCard(mod, category.id, groupId);
-            categoryContainer.appendChild(card);
+            categoryContainer.appendChild(createLazyCard(mod, category.id, groupId));
         });
 
         elements.modsGrid.appendChild(categoryContainer);
     });
+    syncStubHeight();
 
     if (typeof updateCartButtons === 'function') {
         updateCartButtons();
@@ -3409,6 +3463,8 @@ function renderAuthorSearch(nickname) {
     const existingGuideLink = document.querySelector(".category-guide-link");
     if (existingGuideLink) existingGuideLink.remove();
 
+    const nicknameLower = nickname.toLowerCase();
+    const authorKeys = Object.keys(MOD_AUTHOR);
     function modMatchesAuthor(mod) {
         const links =
             mod.links ||
@@ -3417,12 +3473,12 @@ function renderAuthorSearch(nickname) {
                 : []);
         return links.some((link) => {
             if (link.type !== "author") return false;
-            if (link.url.toLowerCase().includes(nickname.toLowerCase())) return true;
+            if (link.url.toLowerCase().includes(nicknameLower)) return true;
             const matchedNickname =
                 MOD_AUTHOR[link.url] ||
-                Object.keys(MOD_AUTHOR).find((nick) => MOD_AUTHOR[nick] === link.url);
+                authorKeys.find((nick) => MOD_AUTHOR[nick] === link.url);
             return matchedNickname
-                ? matchedNickname.toLowerCase().includes(nickname.toLowerCase())
+                ? matchedNickname.toLowerCase().includes(nicknameLower)
                 : false;
         });
     }
@@ -3494,12 +3550,12 @@ function renderAuthorSearch(nickname) {
         categoryContainer.setAttribute("data-category-id", category.id);
 
         mods.forEach(({ mod, groupId }) => {
-            const card = createModCard(mod, category.id, groupId);
-            categoryContainer.appendChild(card);
+            categoryContainer.appendChild(createLazyCard(mod, category.id, groupId));
         });
 
         elements.modsGrid.appendChild(categoryContainer);
     });
+    syncStubHeight();
 
     if (typeof updateCartButtons === "function") {
         updateCartButtons();
@@ -3631,7 +3687,19 @@ function createModCard(mod, categoryId, groupId = null) {
     const autoVideo = card.querySelector('video[data-autoplay]');
     if (autoVideo) getCardVideoObserver().observe(autoVideo);
 
-    attachCardEventListeners(card, mod, categoryId, groupId);
+    cardEventData.set(card, { mod, categoryId, groupId });
+    if (categoryId === 'backgrounds' && mod.preview && mod.preview.endsWith('.mp4')) {
+        const video = card.querySelector('video');
+        if (video) {
+            card.addEventListener('mouseenter', () => {
+                video.play().catch(err => console.log('Play failed:', err));
+            });
+            card.addEventListener('mouseleave', () => {
+                video.pause();
+                video.currentTime = 0;
+            });
+        }
+    }
     return card;
 }
 
@@ -3904,153 +3972,149 @@ function shouldHideAddToCart(mod, categoryId) {
     return false;
 }
 
-function attachCardEventListeners(card, mod, categoryId, groupId = null) {
-    const copyLinkBtn = card.querySelector('.copy-link-btn');
-    if (copyLinkBtn) {
-        copyLinkBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const link = generateModLink(categoryId, mod.name, groupId);
-            copyToClipboard(link, 'Mod link copied!');
+const cardEventData = new WeakMap();
+let modsGridDelegated = false;
+
+function applyCardStyleSelection(mod, categoryId, groupId, idx) {
+    mod._styleIndex = idx;
+    saveStyleIndex(mod.name, idx);
+
+    const newName = mod.name + ' ' + mod.styles[idx].label.replace('Style ', '');
+    const newId = groupId ? `${categoryId}-${groupId}-${newName}` : `${categoryId}-${newName}`;
+
+    document.querySelectorAll(`.card[data-mod-name="${CSS.escape(mod.name)}"]`).forEach(otherCard => {
+        const otherImg = otherCard.querySelector('.card-media img, .card-media video');
+        if (otherImg) otherImg.src = resolvePreviewUrl(`${categoryId}/${mod.styles[idx].preview}`);
+
+        const otherCartBtn = otherCard.querySelector('.add-to-cart-btn');
+        if (otherCartBtn) {
+            otherCartBtn.setAttribute('data-mod', JSON.stringify({
+                name: newName,
+                file: mod.styles[idx].file,
+                preview: mod.styles[idx].preview
+            }));
+        }
+
+        otherCard.querySelectorAll('.style-circle').forEach(c => {
+            c.classList.toggle('active', +c.dataset.styleIndex === idx);
         });
-    }
 
-    if (categoryId === 'backgrounds' && mod.preview && mod.preview.endsWith('.mp4')) {
-        const video = card.querySelector('video');
-        if (video) {
-            card.addEventListener('mouseenter', () => {
-                video.play().catch(err => console.log('Play failed:', err));
-            });
-            card.addEventListener('mouseleave', () => {
-                video.pause();
-                video.currentTime = 0;
-            });
+        const otherBadge = otherCard.querySelector('.dl-count');
+        if (otherBadge) otherBadge.dataset.stat = modStatKey(categoryId, groupId, mod, idx);
+    });
+    if (typeof refreshDownloadBadges === 'function') refreshDownloadBadges();
+
+    for (let si = 0; si < mod.styles.length; si++) {
+        const sName = mod.name + ' ' + mod.styles[si].label.replace('Style ', '');
+        const sId = groupId ? `${categoryId}-${groupId}-${sName}` : `${categoryId}-${sName}`;
+        const existingIdx = cart.findIndex(item => item.id === sId);
+        if (existingIdx !== -1) {
+            cart[existingIdx] = {
+                ...cart[existingIdx],
+                id: newId,
+                name: newName,
+                file: mod.styles[idx].file,
+                preview: mod.styles[idx].preview
+            };
+            saveCart();
+            updateCartBadge();
+            renderCartItems();
+            updateCartButtons();
+            break;
         }
     }
+}
 
-    card.addEventListener('click', (e) => {
-        if (e.target.classList.contains('link-button') || e.target.closest('.link-button')) {
-            return;
-        }
-        if (e.target.classList.contains('copy-link-btn') || e.target.closest('.copy-link-btn')) {
-            return;
-        }
-        if (mod.type === 'pack') {
-            loadPackToCart(mod);
-            return;
-        }
-        if (mod.multiPlatform) {
-            openOsPickerModal(mod);
-            return;
-        }
-        if (isHashModalMod(mod)) {
-            openOsPickerModal(mod);
-            return;
-        }
-        if (mod.type === 'guide') {
-            if (mod.guideId) {
-                if (!mod.file || !mod.file.startsWith('http')) {
-                    openGuideForMod({ guideId: mod.guideId });
-                } else {
-                    window.open(mod.file, '_blank');
-                }
+function handleCardAction(mod, categoryId, groupId) {
+    if (mod.type === 'pack') {
+        loadPackToCart(mod);
+        return;
+    }
+    if (mod.multiPlatform) {
+        openOsPickerModal(mod);
+        return;
+    }
+    if (isHashModalMod(mod)) {
+        openOsPickerModal(mod);
+        return;
+    }
+    if (mod.type === 'guide') {
+        if (mod.guideId) {
+            if (!mod.file || !mod.file.startsWith('http')) {
+                openGuideForMod({ guideId: mod.guideId });
             } else {
                 window.open(mod.file, '_blank');
             }
         } else {
-            const activestyle = mod.styles ? mod.styles[mod._styleIndex || 0] : mod;
-            if (typeof trackDownloads === 'function') trackDownloads([modStatKey(categoryId, groupId, mod, mod._styleIndex || 0)]);
-            downloadMod({ ...mod, ...activestyle }, categoryId);
+            window.open(mod.file, '_blank');
         }
-    });
+    } else {
+        const activestyle = mod.styles ? mod.styles[mod._styleIndex || 0] : mod;
+        if (typeof trackDownloads === 'function') trackDownloads([modStatKey(categoryId, groupId, mod, mod._styleIndex || 0)]);
+        downloadMod({ ...mod, ...activestyle }, categoryId);
+    }
+}
 
-    const linkButtonElements = card.querySelectorAll('.link-button');
-    linkButtonElements.forEach(button => {
-        button.addEventListener('click', (e) => {
+function setupModsGridEventDelegation() {
+    const grid = elements.modsGrid;
+    if (!grid || modsGridDelegated) return;
+    modsGridDelegated = true;
+
+    grid.addEventListener('click', (e) => {
+        const target = e.target;
+        if (!target || target.nodeType !== 1) return;
+        const card = target.closest('.card');
+        if (!card || !grid.contains(card)) return;
+        const data = cardEventData.get(card);
+        if (!data) return;
+        const { mod, categoryId, groupId } = data;
+
+        const styleCircle = target.closest('.style-circle');
+        if (styleCircle) {
             e.stopPropagation();
+            applyCardStyleSelection(mod, categoryId, groupId, +styleCircle.dataset.styleIndex);
+            return;
+        }
 
-            const guideId = button.getAttribute('data-guide-id');
+        const linkButton = target.closest('.link-button');
+        if (linkButton) {
+            e.stopPropagation();
+            const guideId = linkButton.getAttribute('data-guide-id');
             if (guideId) {
                 openGuideForMod({ guideId });
                 return;
             }
-            const url = button.getAttribute('data-url');
+            const url = linkButton.getAttribute('data-url');
             if (!url) {
                 goTo404();
                 return;
             }
-            const isVideo = button.getAttribute('data-video') === 'true';
+            const isVideo = linkButton.getAttribute('data-video') === 'true';
             if (isVideo) {
                 window.openVideoModal(url);
             } else {
-                openLinkWithAuthorNotice(url, button.getAttribute('data-author'));
+                openLinkWithAuthorNotice(url, linkButton.getAttribute('data-author'));
             }
-        });
-    });
+            return;
+        }
 
-    const addToCartBtn = card.querySelector('.add-to-cart-btn');
-    if (addToCartBtn) {
-        addToCartBtn.addEventListener('click', (e) => {
+        if (target.closest('.copy-link-btn')) {
+            e.stopPropagation();
+            copyToClipboard(generateModLink(categoryId, mod.name, groupId), 'Mod link copied!');
+            return;
+        }
+
+        const addToCartBtn = target.closest('.add-to-cart-btn');
+        if (addToCartBtn) {
             e.stopPropagation();
             const modData = JSON.parse(addToCartBtn.getAttribute('data-mod'));
             const category = addToCartBtn.getAttribute('data-category');
             addToCart(modData, category);
             updateCartButtons();
-        });
-    }
+            return;
+        }
 
-    const styleCircles = card.querySelectorAll('.style-circle');
-    styleCircles.forEach(circle => {
-        circle.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const idx = +circle.dataset.styleIndex;
-            mod._styleIndex = idx;
-            saveStyleIndex(mod.name, idx);
-
-            const newName = mod.name + ' ' + mod.styles[idx].label.replace('Style ', '');
-            const newId = groupId ? `${categoryId}-${groupId}-${newName}` : `${categoryId}-${newName}`;
-
-            document.querySelectorAll(`.card[data-mod-name="${CSS.escape(mod.name)}"]`).forEach(otherCard => {
-                const otherImg = otherCard.querySelector('.card-media img, .card-media video');
-                if (otherImg) otherImg.src = resolvePreviewUrl(`${categoryId}/${mod.styles[idx].preview}`);
-
-                const otherCartBtn = otherCard.querySelector('.add-to-cart-btn');
-                if (otherCartBtn) {
-                    otherCartBtn.setAttribute('data-mod', JSON.stringify({
-                        name: newName,
-                        file: mod.styles[idx].file,
-                        preview: mod.styles[idx].preview
-                    }));
-                }
-
-                otherCard.querySelectorAll('.style-circle').forEach(c => {
-                    c.classList.toggle('active', +c.dataset.styleIndex === idx);
-                });
-
-                const otherBadge = otherCard.querySelector('.dl-count');
-                if (otherBadge) otherBadge.dataset.stat = modStatKey(categoryId, groupId, mod, idx);
-            });
-            if (typeof refreshDownloadBadges === 'function') refreshDownloadBadges();
-
-            for (let si = 0; si < mod.styles.length; si++) {
-                const sName = mod.name + ' ' + mod.styles[si].label.replace('Style ', '');
-                const sId = groupId ? `${categoryId}-${groupId}-${sName}` : `${categoryId}-${sName}`;
-                const existingIdx = cart.findIndex(item => item.id === sId);
-                if (existingIdx !== -1) {
-                    cart[existingIdx] = {
-                        ...cart[existingIdx],
-                        id: newId,
-                        name: newName,
-                        file: mod.styles[idx].file,
-                        preview: mod.styles[idx].preview
-                    };
-                    saveCart();
-                    updateCartBadge();
-                    renderCartItems();
-                    updateCartButtons();
-                    break;
-                }
-            }
-        });
+        handleCardAction(mod, categoryId, groupId);
     });
 }
 

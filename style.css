@@ -996,7 +996,6 @@ m3e-nav-item .material-symbols-rounded {
   cursor: pointer;
   transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
-  will-change: transform, border-radius;
   box-shadow:
     0 1px 2px rgba(0, 0, 0, 0.18),
     0 1px 3px 1px rgba(0, 0, 0, 0.12);
@@ -1035,7 +1034,6 @@ m3e-nav-item .material-symbols-rounded {
   flex-shrink: 0;
   transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
-  will-change: transform, border-radius;
   transition:
     border-radius 0.4s var(--gh-spring),
     background-color 0.25s var(--gh-ease),
@@ -1106,7 +1104,6 @@ m3e-nav-item .material-symbols-rounded {
   display: inline-block;
   transform: translate3d(0, 0, 0);
   backface-visibility: hidden;
-  will-change: transform;
   transition: transform 0.4s var(--gh-spring);
 }
 
@@ -4922,7 +4919,6 @@ body.modal-open {
   color: var(--md-sys-color-on-surface);
   transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
     background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
-  will-change: transform;
   backface-visibility: hidden;
 }
 
@@ -8984,7 +8980,6 @@ html.has-wallpaper #wallpaper {
 }
 
 .carousel-track .card {
-  will-change: scale, opacity;
   backface-visibility: hidden;
 }
 

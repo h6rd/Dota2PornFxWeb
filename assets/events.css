@@ -162,12 +162,10 @@ html.winter-revealing .winter-snow-canvas {
     0%,
     100% {
         opacity: 1;
-        filter: brightness(1);
     }
 
     50% {
-        opacity: 0.4;
-        filter: brightness(0.6);
+        opacity: 0.3;
     }
 }
 
@@ -331,12 +329,10 @@ html.winter-outro .winter-snow-canvas {
     0%,
     100% {
         opacity: 1;
-        filter: brightness(1);
     }
 
     50% {
-        opacity: 0.8;
-        filter: brightness(0.9);
+        opacity: 0.75;
     }
 }
 

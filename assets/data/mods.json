@@ -5,6 +5,14 @@
       "category": "news"
     },
     {
+      "name": "Marci Mask",
+      "category": "heroes"
+    },
+    {
+      "name": "Marci Mikey",
+      "category": "heroes"
+    },
+    {
       "name": "Ambient 11",
       "category": "backgrounds"
     },
@@ -31181,6 +31189,44 @@
         ],
         "meta": {
           "date": 1797944432
+        }
+      },
+      {
+        "name": "Marci Mask",
+        "preview": "Marci Mask.webp",
+        "file": "Marci Mask.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "deathrun"
+          }
+        ],
+        "meta": {
+          "date": 1797948896,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Marci Mikey",
+        "preview": "Marci Mikey.webp",
+        "file": "Marci Mikey.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "deathrun"
+          }
+        ],
+        "meta": {
+          "date": 1797948857,
+          "commit-sha": ""
         }
       }
     ],

@@ -70,14 +70,18 @@ function enhanceSelect(select) {
       li.appendChild(check);
       list.appendChild(li);
       items.push({ el: li, option });
-
-      li.addEventListener('click', () => {
-        selectValue(option.value);
-        close();
-        trigger.focus();
-      });
     });
   }
+
+  list.addEventListener('click', (e) => {
+    const li = e.target && e.target.closest ? e.target.closest('.md3-select-menu-item') : null;
+    if (!li) return;
+    const entry = items.find((i) => i.el === li);
+    if (!entry) return;
+    selectValue(entry.option.value);
+    close();
+    trigger.focus();
+  });
 
   rebuildItems();
 
