@@ -1,6 +1,54 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Ambient 11",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Chrome Crown",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Ambient 4",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Church",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Ambient 23",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Santa Claus",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Unrivaled Blade",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Ash Blossom Katana",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Eyes Only For You",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Bex Bogg Chell N Wheatley",
+      "category": "heroes"
+    },
+    {
+      "name": "Shadow Fiend Harvest Red",
+      "category": "heroes"
+    },
+    {
+      "name": "Ambient",
+      "category": "backgrounds"
+    },
+    {
       "name": "Yearly Recap",
       "category": "news"
     },
@@ -31095,6 +31143,43 @@
         "meta": {
           "date": 1797880594
         }
+      },
+      {
+        "name": "Shadow Fiend Harvest Red",
+        "preview": "Shadow Fiend Harvest Red.webp",
+        "file": "Shadow Fiend Harvest Red.zip",
+        "tags": {
+          "effects": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "XIIIpsiblade"
+          }
+        ],
+        "meta": {
+          "date": 1797944431,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Bex Bogg Chell N Wheatley",
+        "preview": "Bex Bogg Chell N Wheatley.webp",
+        "file": "Bex Bogg Chell N Wheatley.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "Fr0dech"
+          }
+        ],
+        "meta": {
+          "date": 1797944431,
+          "commit-sha": ""
+        }
       }
     ],
     "shaders": [
@@ -45946,6 +46031,206 @@
         ],
         "meta": {
           "date": 1797880241
+        }
+      },
+      {
+        "name": "Ambient",
+        "preview": "Ambient.webp",
+        "file": "Ambient.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          },
+          {
+            "type": "source",
+            "url": "https://t.me/umbriferous01"
+          }
+        ],
+        "meta": {
+          "date": 1797944431,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Eyes Only For You",
+        "preview": "Eyes Only For You.webp",
+        "file": "Eyes Only For You.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "толстопузый"
+          }
+        ],
+        "meta": {
+          "date": 1797944432,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Ash Blossom Katana",
+        "preview": "Ash Blossom Katana.webp",
+        "file": "Ash Blossom Katana.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "толстопузый"
+          }
+        ],
+        "meta": {
+          "date": 1797944432,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Unrivaled Blade",
+        "preview": "Unrivaled Blade.webp",
+        "file": "Unrivaled Blade.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "толстопузый"
+          }
+        ],
+        "meta": {
+          "date": 1797944432,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Santa Claus",
+        "preview": "Santa Claus.webp",
+        "file": "Santa Claus.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "красивое уебище"
+          }
+        ],
+        "meta": {
+          "date": 1797944432,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Ambient 23",
+        "preview": "Ambient 23.webp",
+        "file": "Ambient 23.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          },
+          {
+            "type": "source",
+            "url": "https://t.me/umbriferous01"
+          }
+        ],
+        "meta": {
+          "date": 1797944432,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Church",
+        "preview": "Church.webp",
+        "file": "Church.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          },
+          {
+            "type": "source",
+            "url": "https://t.me/umbriferous01"
+          }
+        ],
+        "meta": {
+          "date": 1797944432,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Ambient 4",
+        "preview": "Ambient 4.webp",
+        "file": "Ambient 4.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          },
+          {
+            "type": "source",
+            "url": "https://t.me/umbriferous01"
+          }
+        ],
+        "meta": {
+          "date": 1797944432,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Chrome Crown",
+        "preview": "Chrome Crown.webp",
+        "file": "Chrome Crown.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "толстопузый"
+          }
+        ],
+        "meta": {
+          "date": 1797944432,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Ambient 11",
+        "preview": "Ambient 11.webp",
+        "file": "Ambient 11.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          },
+          {
+            "type": "source",
+            "url": "https://t.me/umbriferous01"
+          }
+        ],
+        "meta": {
+          "date": 1797944432,
+          "commit-sha": ""
         }
       }
     ],
