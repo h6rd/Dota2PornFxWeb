@@ -1483,9 +1483,35 @@ document.addEventListener('click', (e) => {
     button.closest('.announcement-toast')?.remove();
 });
 
+const ANNOUNCEMENT_ACTIONS = {
+    'action:hide-recent-backgrounds': {
+        label: 'Hide backgrounds',
+        icon: 'visibility_off',
+        patch: { hideRecentBackgrounds: true },
+        message: 'Backgrounds are now hidden from Latest Updates'
+    }
+};
+
+document.addEventListener('click', (e) => {
+    const button = e.target.closest('[data-announcement-action]');
+    if (!button) return;
+    e.preventDefault();
+    const action = ANNOUNCEMENT_ACTIONS[button.dataset.announcementAction];
+    if (!action) return;
+    saveSettings(action.patch);
+    applySettings(loadSettings());
+    setupRecentlyAdded();
+    showToast(action.message);
+    button.closest('.announcement-toast')?.remove();
+});
+
 function renderAnnouncementLinks(urls) {
     if (!Array.isArray(urls) || urls.length === 0) return '';
     const chips = urls.map(url => {
+        const action = ANNOUNCEMENT_ACTIONS[url];
+        if (action) {
+            return `<a href="#" class="note-link-chip" role="button" data-announcement-action="${url}"><span class="material-symbols-rounded">${action.icon}</span><span>${action.label}</span></a>`;
+        }
         const tool = ANNOUNCEMENT_TOOLS[url];
         if (tool) {
             return `<a href="${tool.href}" class="note-link-chip" data-open-tool="${url}"><span class="material-symbols-rounded">${tool.icon}</span><span>${tool.label}</span></a>`;
@@ -2164,7 +2190,10 @@ function setupRecentlyAdded() {
     const wrapper = document.querySelector('.carousel-wrapper');
     const categoriesTitle = document.getElementById('categoriesTitle');
 
-    if (!recentlyAddedMods || recentlyAddedMods.length === 0) {
+    const { hideRecentBackgrounds } = loadSettings();
+    const visibleMods = (window.recentlyAddedMods || []).filter(m => !(hideRecentBackgrounds && m.category === 'backgrounds'));
+
+    if (visibleMods.length === 0) {
         section?.classList.add('hidden');
         categoriesTitle?.classList.add('hidden');
         return;
@@ -2201,7 +2230,7 @@ function setupRecentlyAdded() {
     }
 
     const buildTrack = (track, compact) => {
-        recentlyAddedMods.forEach(recentMod => {
+        visibleMods.forEach(recentMod => {
             if (recentMod.category === 'news') {
                 const newsItem = (modsData['news'] || []).find(n => n.name === recentMod.name);
                 if (newsItem && track) {
@@ -4893,6 +4922,9 @@ function applySettings(s) {
     const adultToggle = document.getElementById('hideAdultMods');
     if (adultToggle) adultToggle.checked = !!s.hideAdultMods;
 
+    const recentBgToggle = document.getElementById('hideRecentBackgrounds');
+    if (recentBgToggle) recentBgToggle.checked = !!s.hideRecentBackgrounds;
+
     const compactToggle = document.getElementById('compactCategoryView');
     document.body.classList.toggle('compact-category-view', !!s.compactCategoryView);
     if (compactToggle) compactToggle.checked = !!s.compactCategoryView;
@@ -4973,6 +5005,7 @@ async function buildSettingsObject() {
         dotaPath: s.dotaPath || '',
         hideAnimeMods: !!s.hideAnimeMods,
         hideAdultMods: !!s.hideAdultMods,
+        hideRecentBackgrounds: !!s.hideRecentBackgrounds,
         seasonalThemes: s.seasonalThemes !== false,
         compactCategoryView: !!s.compactCategoryView,
         wallpaper: s.wallpaper || null,
@@ -5038,6 +5071,7 @@ async function applySettingsObject(rawObj, opts = {}) {
     }
     patch.hideAnimeMods = !!obj.hideAnimeMods;
     patch.hideAdultMods = !!obj.hideAdultMods;
+    patch.hideRecentBackgrounds = !!obj.hideRecentBackgrounds;
     patch.seasonalThemes = obj.seasonalThemes !== false;
     const compactChanged = obj.compactCategoryView !== undefined &&
         !!obj.compactCategoryView !== !!loadSettings().compactCategoryView;
@@ -5046,6 +5080,7 @@ async function applySettingsObject(rawObj, opts = {}) {
     else if (opts.cloud && 'wallpaper' in obj) patch.wallpaper = null;
     saveSettings(patch);
     applySettings(loadSettings());
+    setupRecentlyAdded();
     if (window.setSeasonalThemes) window.setSeasonalThemes(patch.seasonalThemes);
     if (compactChanged && typeof applyCompactView === 'function') applyCompactView();
 
@@ -5353,6 +5388,12 @@ function setupSettingsModal() {
     document.getElementById('hideAnimeMods')?.addEventListener('change', function () {
         saveSettings({ hideAnimeMods: this.checked });
         if (state.currentCategory) renderMods(state.currentCategory);
+        vibrate(10);
+    });
+
+    document.getElementById('hideRecentBackgrounds')?.addEventListener('change', function () {
+        saveSettings({ hideRecentBackgrounds: this.checked });
+        setupRecentlyAdded();
         vibrate(10);
     });
 

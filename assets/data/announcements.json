@@ -81,5 +81,13 @@
     "urls": [
       "tool:logos"
     ]
+  },
+  {
+    "time": "",
+    "type": "info",
+    "text": "Tired of background mods in Latest Updates? Turn them off.",
+    "urls": [
+      "action:hide-recent-backgrounds"
+    ]
   }
 ]
