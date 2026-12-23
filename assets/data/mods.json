@@ -1,6 +1,10 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Yearly Recap",
+      "category": "news"
+    },
+    {
       "name": "Kez Guts",
       "category": "heroes"
     },
@@ -29,10 +33,6 @@
       "category": "mega-kill"
     },
     {
-      "name": "Io Yuno Gasai",
-      "category": "heroes"
-    },
-    {
       "name": "Don Quixote Limbus Mega-Kill",
       "category": "mega-kill"
     },
@@ -43,10 +43,6 @@
     {
       "name": "Meepo Zxc",
       "category": "heroes"
-    },
-    {
-      "name": "Yearly Recap",
-      "category": "news"
     },
     {
       "name": "Marci Mask",
@@ -31288,24 +31284,6 @@
         "name": "Io Yuno Gasai",
         "preview": "Io Yuno Gasai.webp",
         "file": "Io Yuno Gasai.zip",
-        "tags": {
-          "effects": true,
-          "icons": true
-        },
-        "links": [
-          {
-            "type": "author",
-            "url": "GJSTUB"
-          }
-        ],
-        "meta": {
-          "date": 1798008939
-        }
-      },
-      {
-        "name": "Io Yuno Gasai",
-        "preview": "Io Yuno Gasai-a91dcd.webp",
-        "file": "Io Yuno Gasai-a91dcd.zip",
         "tags": {
           "effects": true,
           "icons": true
