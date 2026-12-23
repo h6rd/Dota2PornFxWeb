@@ -31302,10 +31302,6 @@
         "name": "Phantom Lancer Chef",
         "preview": "Phantom Lancer Chef.webp",
         "file": "Phantom Lancer Chef.zip",
-        "tags": {
-          "effects": true,
-          "icons": true
-        },
         "links": [
           {
             "type": "author",
@@ -31320,10 +31316,6 @@
         "name": "Ursa Nevesta",
         "preview": "Ursa Nevesta.webp",
         "file": "Ursa Nevesta.zip",
-        "tags": {
-          "effects": true,
-          "icons": true
-        },
         "links": [
           {
             "type": "author",
