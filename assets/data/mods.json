@@ -1,6 +1,30 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Io Yuno Gasai",
+      "category": "heroes"
+    },
+    {
+      "name": "Mld8Nk Megakill",
+      "category": "mega-kill"
+    },
+    {
+      "name": "Io Yuno Gasai",
+      "category": "heroes"
+    },
+    {
+      "name": "Don Quixote Limbus Mega-Kill",
+      "category": "mega-kill"
+    },
+    {
+      "name": "Centipedes Wards Zxc 1000-7",
+      "category": "wards"
+    },
+    {
+      "name": "Meepo Zxc",
+      "category": "heroes"
+    },
+    {
       "name": "Yearly Recap",
       "category": "news"
     },
@@ -31226,6 +31250,62 @@
         "meta": {
           "date": 1797948825
         }
+      },
+      {
+        "name": "Meepo Zxc",
+        "preview": "Meepo Zxc.webp",
+        "file": "Meepo Zxc.zip",
+        "tags": {
+          "effects": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "Mirik522"
+          }
+        ],
+        "meta": {
+          "date": 1798008939,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Io Yuno Gasai",
+        "preview": "Io Yuno Gasai.webp",
+        "file": "Io Yuno Gasai.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "GJSTUB"
+          }
+        ],
+        "meta": {
+          "date": 1798008939,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Io Yuno Gasai",
+        "preview": "Io Yuno Gasai-a91dcd.webp",
+        "file": "Io Yuno Gasai-a91dcd.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "GJSTUB"
+          }
+        ],
+        "meta": {
+          "date": 1798008939,
+          "commit-sha": ""
+        }
       }
     ],
     "shaders": [
@@ -38312,6 +38392,36 @@
         ],
         "meta": {
           "date": 1797762246
+        }
+      },
+      {
+        "name": "Don Quixote Limbus Mega-Kill",
+        "preview": "Don Quixote Limbus Mega-Kill.webp",
+        "file": "Don Quixote Limbus Mega-Kill.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "S0med2y"
+          }
+        ],
+        "meta": {
+          "date": 1798008939,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Mld8Nk Megakill",
+        "preview": "Mld8Nk Megakill.webp",
+        "file": "Mld8Nk Megakill.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "templestdouble"
+          }
+        ],
+        "meta": {
+          "date": 1798008939,
+          "commit-sha": ""
         }
       }
     ],
@@ -47723,6 +47833,21 @@
         ],
         "meta": {
           "date": 1797762246
+        }
+      },
+      {
+        "name": "Centipedes Wards Zxc 1000-7",
+        "preview": "Centipedes Wards Zxc 1000-7.webp",
+        "file": "Centipedes Wards Zxc 1000-7.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "XIIIpsiblade"
+          }
+        ],
+        "meta": {
+          "date": 1798008939,
+          "commit-sha": ""
         }
       }
     ],
