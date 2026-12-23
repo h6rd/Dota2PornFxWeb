@@ -1,6 +1,10 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Dota 2 Mod Manager",
+      "category": "tools"
+    },
+    {
       "name": "Io Yuno Gasai",
       "category": "heroes"
     },
@@ -479,10 +483,6 @@
     {
       "name": "Sssnake V3",
       "category": "backgrounds"
-    },
-    {
-      "name": "Dota 2 Mod Manager",
-      "category": "tools"
     },
     {
       "name": "Vizor Hud",
