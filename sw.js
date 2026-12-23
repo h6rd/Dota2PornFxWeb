@@ -25,18 +25,16 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(event.request.url);
 
     if (isPreviewRequest(url)) {
-
         event.respondWith(
             caches.open(CACHE_NAME).then((cache) => {
                 return cache.match(event.request).then((cachedResponse) => {
-                    const fetchPromise = fetch(event.request).then((networkResponse) => {
+                    if (cachedResponse) return cachedResponse;
+                    return fetch(event.request).then((networkResponse) => {
                         if (networkResponse && networkResponse.status === 200 && networkResponse.type !== 'opaque') {
-                            cache.put(event.request, networkResponse.clone());
+                            event.waitUntil(cache.put(event.request, networkResponse.clone()));
                         }
                         return networkResponse;
-                    }).catch(() => cachedResponse);
-
-                    return cachedResponse || fetchPromise;
+                    });
                 });
             })
         );

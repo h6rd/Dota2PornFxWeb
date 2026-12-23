@@ -36128,6 +36128,26 @@
                 "date": 1780692007,
                 "commit-sha": "8d6fe123dcfca13ac4d2a7609e8748c40b941996"
               }
+            },
+            {
+              "name": "Shadow Fiend Harvest Red",
+              "preview": "Shadow Fiend Harvest Red.webp",
+              "file": "Shadow Fiend Harvest Red.zip",
+              "tags": {
+                "effects": false,
+                "icons": false,
+                "shoulders": true
+              },
+              "links": [
+                {
+                  "type": "author",
+                  "url": "XIIIpsiblade"
+                }
+              ],
+              "meta": {
+                "date": 1798058279,
+                "commit-sha": ""
+              }
             }
           ]
         },

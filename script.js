@@ -3108,7 +3108,7 @@ function getCardHydrator() {
                 if (isIntersecting && hydrateStub(target)) any = true;
             });
             if (any && typeof updateCartButtons === 'function') updateCartButtons();
-        }, { rootMargin: '1200px 0px' });
+        }, { rootMargin: '500px 0px' });
     }
     return cardHydrator;
 }

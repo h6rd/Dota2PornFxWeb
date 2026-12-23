@@ -179,6 +179,7 @@ const winterSnow = (() => {
         if (document.hidden) {
             running = false;
             if (rafId) cancelAnimationFrame(rafId);
+            rafId = null;
         } else if (canvas && !running) {
             running = true;
             tick();
