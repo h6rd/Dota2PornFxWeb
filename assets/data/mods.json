@@ -1,6 +1,22 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Kez Guts",
+      "category": "heroes"
+    },
+    {
+      "name": "Storm Spirit Raiden",
+      "category": "heroes"
+    },
+    {
+      "name": "Ursa Nevesta",
+      "category": "heroes"
+    },
+    {
+      "name": "Phantom Lancer Chef",
+      "category": "heroes"
+    },
+    {
       "name": "Dota 2 Mod Manager",
       "category": "tools"
     },
@@ -31302,6 +31318,83 @@
         ],
         "meta": {
           "date": 1798008939
+        }
+      },
+      {
+        "name": "Phantom Lancer Chef",
+        "preview": "Phantom Lancer Chef.webp",
+        "file": "Phantom Lancer Chef.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "Harlord"
+          }
+        ],
+        "meta": {
+          "date": 1798059559,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Ursa Nevesta",
+        "preview": "Ursa Nevesta.webp",
+        "file": "Ursa Nevesta.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "Harlord"
+          }
+        ],
+        "meta": {
+          "date": 1798059559,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Storm Spirit Raiden",
+        "preview": "Storm Spirit Raiden.webp",
+        "file": "Storm Spirit Raiden.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "Harlord"
+          }
+        ],
+        "meta": {
+          "date": 1798059597,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Kez Guts",
+        "preview": "Kez Guts.webp",
+        "file": "Kez Guts.zip",
+        "tags": {
+          "anime": true,
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "NahuiToSay"
+          }
+        ],
+        "meta": {
+          "date": 1798059705,
+          "commit-sha": ""
         }
       }
     ],
