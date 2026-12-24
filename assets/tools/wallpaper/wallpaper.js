@@ -29,6 +29,9 @@
     'panorama/scripts/d2pfx_stats.vjs_c',
     'panorama/styles/dashboard_background_last_match.vcss_c'
   ];
+  const TEMPLATE_FALLBACK_URLS = {
+    'panorama/scripts/d2pfx_stats.vjs_c': 'https://raw.githubusercontent.com/h6rd/Dota2PornFxWeb/main/assets/tools/wallpaper/lastmatch/panorama/scripts/d2pfx_stats.vjs_c'
+  };
 
   const VARIANTS = {
     classic: {
@@ -1520,8 +1523,18 @@
     }
     for (const rel of v.files) {
       checkCancel();
-      const res = await fetch(v.templateBase + rel, { cache: 'no-cache' });
-      if (!res.ok) throw new Error(`Template file missing: ${v.templateBase}${rel} (HTTP ${res.status})`);
+      const url = v.templateBase + rel;
+      const fallbackUrl = v === VARIANTS.lastmatch ? TEMPLATE_FALLBACK_URLS[rel] : null;
+      let res;
+      try {
+        res = await fetch(url, { cache: 'no-cache' });
+      } catch (err) {
+        if (!fallbackUrl) throw err;
+      }
+      if ((!res || !res.ok) && fallbackUrl) {
+        res = await fetch(fallbackUrl, { cache: 'no-cache' });
+      }
+      if (!res || !res.ok) throw new Error(`Template file missing: ${url} (HTTP ${res ? res.status : 'network error'})`);
       map.set(rel, { path: rel, data: new Uint8Array(await res.arrayBuffer()) });
     }
     return [...map.values()];
