@@ -1026,6 +1026,7 @@
   }
 
   function logLine(msg, kind) {
+    const raw = msg || '';
     if (msg && window.t) msg = window.t(msg, msg);
     const row = document.createElement('div');
     row.className = 'upload-preview-log-entry ' + (kind || '');
