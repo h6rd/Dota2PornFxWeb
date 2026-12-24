@@ -134,7 +134,7 @@
   let el;
   let searchTimer;
 
-  const setStatus = (msg, kind) => { el.status.textContent = msg || ''; el.status.dataset.kind = kind || ''; };
+  const setStatus = (msg, kind) => { if (msg && window.t) msg = window.t(msg, msg); el.status.textContent = msg || ''; el.status.dataset.kind = kind || ''; };
 
   function updateCount() {
     el.count.textContent = S.loaded
@@ -168,7 +168,7 @@
     const frag = document.createDocumentFragment();
     for (; S.shown < end; S.shown++) frag.appendChild(buildRow(S.entries[S.view[S.shown]]));
     el.list.appendChild(frag);
-    if (!S.view.length) el.list.innerHTML = '<div class="lc-empty">Nothing found</div>';
+    if (!S.view.length) el.list.innerHTML = '<div class="lc-empty">' + (window.t ? window.t('Nothing found', 'Nothing found') : 'Nothing found') + '</div>';
   }
 
   function fit(ta) { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight + 2, 260) + 'px'; }
@@ -199,7 +199,7 @@
     const revert = document.createElement('button');
     revert.type = 'button';
     revert.className = 'lc-revert';
-    revert.title = 'Revert to original';
+    revert.title = window.t ? window.t('Revert to original', 'Revert to original') : 'Revert to original';
     revert.setAttribute('aria-label', 'Revert to original');
     revert.innerHTML = '<span class="material-symbols-rounded">undo</span>';
     head.append(key, badges);
@@ -250,7 +250,7 @@
   async function load(lang, file) {
     if (S.busy) return;
     S.busy = true;
-    el.list.innerHTML = '<div class="lc-empty">Downloading from GitHub…</div>';
+    el.list.innerHTML = '<div class="lc-empty">' + (window.t ? window.t('Downloading from GitHub…', 'Downloading from GitHub…') : 'Downloading from GitHub…') + '</div>';
     try {
       setStatus('Downloading from GitHub…');
       const f = await fetchFile(file, lang);
@@ -276,7 +276,7 @@
       filter();
     } catch (err) {
       S.loaded = false;
-      el.list.innerHTML = '<div class="lc-empty">Failed to load. Check your connection and pick the file again.</div>';
+      el.list.innerHTML = '<div class="lc-empty">' + (window.t ? window.t('Failed to load. Check your connection and pick the file again.', 'Failed to load. Check your connection and pick the file again.') : 'Failed to load. Check your connection and pick the file again.') + '</div>';
       setStatus(String(err.message || err), 'error');
     } finally {
       S.busy = false;
@@ -505,7 +505,7 @@
     });
     normalizePak(true);
     el.resetBtn.addEventListener('click', async () => {
-      if (!confirm('Reset all changes in this file? The saved copy will be removed too.')) return;
+      if (!confirm(window.t ? window.t('Reset all changes in this file? The saved copy will be removed too.', 'Reset all changes in this file? The saved copy will be removed too.') : 'Reset all changes in this file? The saved copy will be removed too.')) return;
       clearTimeout(saveTimer);
       S.edits.clear(); S.conflicts.clear(); S.stale = null;
       try { await dbDel(S.id); } catch (_) { }

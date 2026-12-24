@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" data-gif-theme="ursa">
+  <html lang="en" data-theme="dark" data-gif-theme="ursa">
 
 <head>
   <meta charset="UTF-8" />
@@ -84,7 +84,7 @@
         <div class="search-container">
           <div class="search-box">
             <span class="material-symbols-rounded search-icon">search</span>
-            <input type="text" class="search-input" id="searchInput" placeholder="Search mods...">
+            <input type="text" class="search-input" id="searchInput" placeholder="Search mods..." data-translate-placeholder="search-placeholder">
             <button class="search-clear" id="searchClear" style="display: none;">
               <span class="material-symbols-rounded">close</span>
             </button>
@@ -92,11 +92,11 @@
           <div class="search-hints" id="searchHints">
             <div class="search-hint-item">
               <span class="search-hint-prefix">#</span>
-              <span class="search-hint-text">search by file name</span>
+              <span class="search-hint-text" data-translate="search-hint-file">search by file name</span>
             </div>
             <div class="search-hint-item">
               <span class="search-hint-prefix">@</span>
-              <span class="search-hint-text">search by author</span>
+              <span class="search-hint-text" data-translate="search-hint-author">search by author</span>
             </div>
           </div>
         </div>
@@ -125,7 +125,7 @@
         <div class="mobile-menu-search">
           <div class="search-box">
             <span class="material-symbols-rounded search-icon">search</span>
-            <input type="text" class="search-input" id="mobileSearchInput" placeholder="Search mods...">
+            <input type="text" class="search-input" id="mobileSearchInput" placeholder="Search mods..." data-translate-placeholder="search-placeholder">
             <button class="search-clear" id="mobileSearchClear" style="display: none;">
               <span class="material-symbols-rounded">close</span>
             </button>
@@ -179,7 +179,7 @@
           <nav aria-label="Mod categories"><ul><li><a href="category-shaders.html">Dota 2 Shaders mods</a></li><li><a href="category-ti-bp-effects.html">Dota 2 Effect Packs</a></li><li><a href="category-heroes.html">Dota 2 Heroes mods</a></li><li><a href="category-terrains.html">Dota 2 Terrains mods</a></li><li><a href="category-trees.html">Dota 2 Trees mods</a></li><li><a href="category-creeps.html">Dota 2 Creeps mods</a></li><li><a href="category-creep-deny.html">Dota 2 Creep Deny mods</a></li><li><a href="category-emblems.html">Dota 2 Emblems mods</a></li><li><a href="category-backgrounds.html">Dota 2 Backgrounds mods</a></li><li><a href="category-hero-items.html">Dota 2 Hero Items mods</a></li><li><a href="category-herofx.html">Dota 2 Hero Spells mods</a></li><li><a href="category-hero-sounds.html">Dota 2 Hero Sounds mods</a></li><li><a href="category-sounds.html">Dota 2 Sounds mods</a></li><li><a href="category-wards.html">Dota 2 Wards mods</a></li><li><a href="category-couriers.html">Dota 2 Couriers mods</a></li><li><a href="category-river.html">Dota 2 River mods</a></li><li><a href="category-item-effects.html">Dota 2 Item Effects mods</a></li><li><a href="category-ranged-attack.html">Dota 2 Ranged Attack mods</a></li><li><a href="category-pings.html">Dota 2 Pings mods</a></li><li><a href="category-parts.html">Dota 2 Parts mods</a></li><li><a href="category-huds.html">Dota 2 Huds mods</a></li><li><a href="category-packs.html">Dota 2 Packs</a></li><li><a href="category-versus-screens.html">Dota 2 Versus Screens mods</a></li><li><a href="category-mega-kill.html">Dota 2 Mega-Kill mods</a></li><li><a href="category-announcers.html">Dota 2 Announcers mods</a></li><li><a href="category-music.html">Dota 2 Music mods</a></li><li><a href="category-roshan.html">Dota 2 Roshan mods</a></li><li><a href="category-ancient.html">Dota 2 Ancient mods</a></li><li><a href="category-tormentor.html">Dota 2 Tormentor mods</a></li><li><a href="category-towers.html">Dota 2 Towers mods</a></li><li><a href="category-pedestal.html">Dota 2 Pedestal mods</a></li><li><a href="category-high-five.html">Dota 2 High Five mods</a></li><li><a href="category-item-icons.html">Dota 2 Item Icons mods</a></li><li><a href="category-hero-icons.html">Dota 2 Hero Icons mods</a></li><li><a href="category-ranks.html">Dota 2 Rank Icons mods</a></li><li><a href="category-cursors.html">Dota 2 Cursors mods</a></li><li><a href="category-fonts.html">Dota 2 Fonts mods</a></li><li><a href="category-other.html">Dota 2 Other mods</a></li><li><a href="category-optimization.html">Dota 2 Optimization mods</a></li><li><a href="category-tools.html">Dota 2 Tools</a></li><li><a href="category-guides.html">Dota 2 Guides</a></li><li><a href="category-sites.html">Dota 2 Websites</a></li></ul></nav>
         </noscript>
         <div id="homePage">
-          <h2 class="page-title">Dota2 Mods<img class="hueta" id="clickable-gif" alt="">
+          <h2 class="page-title"><span data-translate="home-title">Dota2 Mods</span><img class="hueta" id="clickable-gif" alt="">
           <script>
             (function () {
               var img = document.getElementById('clickable-gif');
@@ -196,13 +196,13 @@
             })();
           </script>
           </h2>
-          <p class="page-description">Discover and download free mods for Dota 2</p>
+          <p class="page-description page-description-hidden" aria-hidden="true"></p>
   
           <!-- Recently Added -->
           <div id="recentlyAddedSection" class="recently-added-section hidden">
             <div class="recently-added-header">
               <div class="recently-added-title-wrapper">
-                <h3 class="recently-added-title">Latest Updates</h3>
+                <h3 class="recently-added-title" data-translate="latest-updates">Latest Updates</h3>
                 <button class="collapse-btn" id="collapseBtn">
                   <span class="material-symbols-rounded">expand_less</span>
                 </button>
@@ -223,7 +223,7 @@
             </div>
           </div>
   
-          <h3 class="categories-title hidden" id="categoriesTitle">Categories</h3>
+          <h3 class="categories-title hidden" id="categoriesTitle" data-translate="categories-title">Categories</h3>
   
           <div class="grid" id="categoriesGrid"></div>
         </div>
@@ -236,7 +236,7 @@
             </div>
             <button class="sort-toggle" id="sortToggle">
               <span class="material-symbols-rounded">sort</span>
-              <span id="sortLabel">Default</span>
+              <span id="sortLabel" data-translate="sort-default">Default</span>
             </button>
           </div>
           <div class="grid" id="modsGrid">
@@ -280,7 +280,7 @@
     </button>
 
     <div class="info-modal-content">
-      <h2 class="info-modal-title">About This Project</h2>
+      <h2 class="info-modal-title" data-translate="about-title">About This Project</h2>
 
       <div class="info-modal-section">
         <h3 class="info-modal-subtitle">Welcome!</h3>
@@ -626,7 +626,7 @@
   <div id="osPickerOverlay" class="info-overlay"></div>
   <div id="osPickerModal" class="info-modal os-picker-modal">
     <div class="info-modal-content">
-      <h2 class="info-modal-title" id="osPickerTitle">Choose your OS</h2>
+      <h2 class="info-modal-title" id="osPickerTitle" data-translate="choose-os">Choose your OS</h2>
       <div class="os-picker-buttons" id="osPickerButtons"></div>
       <div class="os-picker-hashes" id="osPickerHashes"></div>
     </div>
@@ -717,27 +717,27 @@
     </button>
 
     <nav class="st-nav" aria-label="Settings sections">
-      <h2 class="st-title" id="settingsTitle">Settings</h2>
+      <h2 class="st-title" id="settingsTitle" data-translate="settings">Settings</h2>
       <div class="st-tabs" role="tablist" aria-orientation="vertical">
         <button type="button" class="st-tab active" role="tab" id="stTab-appearance" data-st-tab="appearance"
           aria-selected="true" aria-controls="stPanel-appearance">
           <span class="material-symbols-rounded">palette</span>
-          <span>Appearance</span>
+          <span data-translate="appearance">Appearance</span>
         </button>
         <button type="button" class="st-tab" role="tab" id="stTab-interface" data-st-tab="interface"
           aria-selected="false" aria-controls="stPanel-interface" tabindex="-1">
           <span class="material-symbols-rounded">dashboard_customize</span>
-          <span>Interface</span>
+          <span data-translate="interface">Interface</span>
         </button>
         <button type="button" class="st-tab" role="tab" id="stTab-system" data-st-tab="system"
           aria-selected="false" aria-controls="stPanel-system" tabindex="-1">
           <span class="material-symbols-rounded">computer</span>
-          <span>System</span>
+          <span data-translate="system">System</span>
         </button>
         <button type="button" class="st-tab" role="tab" id="stTab-account" data-st-tab="account"
           aria-selected="false" aria-controls="stPanel-account" tabindex="-1">
           <span class="material-symbols-rounded">account_circle</span>
-          <span>Account</span>
+          <span data-translate="account">Account</span>
         </button>
       </div>
     </nav>
@@ -749,12 +749,21 @@
         <section class="st-panel active" role="tabpanel" id="stPanel-appearance" data-st-panel="appearance"
           aria-labelledby="stTab-appearance">
           <header class="st-panel-head">
-            <h3 class="st-panel-title">Appearance</h3>
-            <p class="st-panel-sub">Theme, colors and background</p>
+            <h3 class="st-panel-title" data-translate="appearance">Appearance</h3>
+            <p class="st-panel-sub" data-translate="appearance-desc">Theme, colors and background</p>
           </header>
 
           <div class="st-block">
-            <h4 class="st-block-title">Theme</h4>
+            <h4 class="st-block-title" data-translate="language">Language</h4>
+            <div class="st-seg language-settings-options" role="group" aria-label="Language">
+              <button type="button" class="st-opt" data-lang="en">English</button>
+              <button type="button" class="st-opt" data-lang="ru">Русский</button>
+              <button type="button" class="st-opt" data-lang="zh">简体中文</button>
+            </div>
+          </div>
+
+          <div class="st-block">
+            <h4 class="st-block-title" data-translate="theme">Theme</h4>
             <div class="st-tiles">
               <button type="button" class="st-opt st-tile" data-theme="auto">
                 <span class="st-preview st-preview--auto" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -772,7 +781,7 @@
           </div>
 
           <div class="st-block">
-            <h4 class="st-block-title">Color variant</h4>
+            <h4 class="st-block-title" data-translate="color-variant">Color variant</h4>
             <div class="st-tiles">
               <button type="button" class="st-opt st-tile st-tile--sm" data-variant="tonal-spot">
                 <span class="material-symbols-rounded st-tile-icon">lens_blur</span>
@@ -802,7 +811,7 @@
           </div>
 
           <div class="st-block">
-            <h4 class="st-block-title">Contrast</h4>
+            <h4 class="st-block-title" data-translate="contrast">Contrast</h4>
             <div class="st-seg" role="group" aria-label="Contrast">
               <button type="button" class="st-opt" data-contrast="standard">Standard</button>
               <button type="button" class="st-opt" data-contrast="medium">Medium</button>
@@ -811,13 +820,13 @@
           </div>
 
           <div class="st-block">
-            <h4 class="st-block-title">Wallpaper</h4>
+            <h4 class="st-block-title" data-translate="wallpaper">Wallpaper</h4>
             <div class="st-group">
               <label class="st-row">
                 <span class="st-row-icon"><span class="material-symbols-rounded">wallpaper</span></span>
                 <span class="st-row-text">
-                  <span class="st-row-title">Custom wallpaper</span>
-                  <span class="st-row-desc">Animated shapes behind the interface</span>
+                  <span class="st-row-title" data-translate="custom-wallpaper">Custom wallpaper</span>
+                  <span class="st-row-desc" data-translate="custom-wallpaper-desc">Animated shapes behind the interface</span>
                 </span>
                 <input type="checkbox" id="wpEnabled" class="st-switch-input">
                 <span class="st-switch-track"><span class="st-switch-thumb"><span class="material-symbols-rounded">check</span></span></span>
@@ -825,8 +834,8 @@
               <button type="button" class="st-row st-row--action" id="wpEdit">
                 <span class="st-row-icon"><span class="material-symbols-rounded">edit</span></span>
                 <span class="st-row-text">
-                  <span class="st-row-title">Edit wallpaper</span>
-                  <span class="st-row-desc">Add, move and recolor shapes yourself</span>
+                  <span class="st-row-title" data-translate="edit-wallpaper">Edit wallpaper</span>
+                  <span class="st-row-desc" data-translate="edit-wallpaper-desc">Add, move and recolor shapes yourself</span>
                 </span>
                 <span class="material-symbols-rounded st-row-chevron">chevron_right</span>
               </button>
@@ -856,8 +865,8 @@
         <section class="st-panel" role="tabpanel" id="stPanel-interface" data-st-panel="interface"
           aria-labelledby="stTab-interface">
           <header class="st-panel-head">
-            <h3 class="st-panel-title">Interface</h3>
-            <p class="st-panel-sub">How the catalogue looks and what it shows</p>
+            <h3 class="st-panel-title" data-translate="interface">Interface</h3>
+            <p class="st-panel-sub" data-translate="interface-desc">How the catalogue looks and what it shows</p>
           </header>
 
           <div class="st-block">
@@ -866,8 +875,8 @@
               <label class="st-row">
                 <span class="st-row-icon"><span class="material-symbols-rounded">view_agenda</span></span>
                 <span class="st-row-text">
-                  <span class="st-row-title">Compact view</span>
-                  <span class="st-row-desc">Smaller cards for categories and updates</span>
+                  <span class="st-row-title" data-translate="compact-view">Compact view</span>
+                  <span class="st-row-desc" data-translate="compact-view-desc">Smaller cards for categories and updates</span>
                 </span>
                 <input type="checkbox" id="compactCategoryView" class="st-switch-input">
                 <span class="st-switch-track"><span class="st-switch-thumb"><span class="material-symbols-rounded">check</span></span></span>
@@ -875,8 +884,8 @@
               <label class="st-row">
                 <span class="st-row-icon"><span class="material-symbols-rounded">ac_unit</span></span>
                 <span class="st-row-text">
-                  <span class="st-row-title">Seasonal themes</span>
-                  <span class="st-row-desc">Festive decorations around the holidays</span>
+                  <span class="st-row-title" data-translate="seasonal-themes">Seasonal themes</span>
+                  <span class="st-row-desc" data-translate="seasonal-themes-desc">Festive decorations around the holidays</span>
                 </span>
                 <input type="checkbox" id="seasonalThemes" class="st-switch-input" checked>
                 <span class="st-switch-track"><span class="st-switch-thumb"><span class="material-symbols-rounded">check</span></span></span>
@@ -884,8 +893,8 @@
               <label class="st-row">
                 <span class="st-row-icon"><span class="material-symbols-rounded">badge</span></span>
                 <span class="st-row-text">
-                  <span class="st-row-title">Show nickname in header</span>
-                  <span class="st-row-desc">Display your name next to the avatar</span>
+                  <span class="st-row-title" data-translate="show-nickname">Show nickname in header</span>
+                  <span class="st-row-desc" data-translate="show-nickname-desc">Display your name next to the avatar</span>
                 </span>
                 <input type="checkbox" id="showAccountNick" class="st-switch-input" checked>
                 <span class="st-switch-track"><span class="st-switch-thumb"><span class="material-symbols-rounded">check</span></span></span>
@@ -893,8 +902,8 @@
               <label class="st-row">
                 <span class="st-row-icon"><span class="material-symbols-rounded">visibility_off</span></span>
                 <span class="st-row-text">
-                  <span class="st-row-title">Hide account button</span>
-                  <span class="st-row-desc">Remove the account button from the header</span>
+                  <span class="st-row-title" data-translate="hide-account">Hide account button</span>
+                  <span class="st-row-desc" data-translate="hide-account-desc">Remove the account button from the header</span>
                 </span>
                 <input type="checkbox" id="hideAccountButton" class="st-switch-input">
                 <span class="st-switch-track"><span class="st-switch-thumb"><span class="material-symbols-rounded">check</span></span></span>
@@ -909,7 +918,7 @@
                 <span class="st-row-icon"><span class="material-symbols-rounded">animation</span></span>
                 <span class="st-row-text">
                   <span class="st-row-title">Hide Anime mods</span>
-                  <span class="st-row-desc">Remove anime-themed mods from lists</span>
+                  <span class="st-row-desc" data-translate="hide-anime-desc">Remove anime-themed mods from lists</span>
                 </span>
                 <input type="checkbox" id="hideAnimeMods" class="st-switch-input">
                 <span class="st-switch-track"><span class="st-switch-thumb"><span class="material-symbols-rounded">check</span></span></span>
@@ -918,7 +927,7 @@
                 <span class="st-row-icon"><span class="material-symbols-rounded">no_adult_content</span></span>
                 <span class="st-row-text">
                   <span class="st-row-title">Hide Adult (18+) mods</span>
-                  <span class="st-row-desc">Remove mods marked 18+ and blur their previews</span>
+                  <span class="st-row-desc" data-translate="hide-adult-desc">Remove mods marked 18+ and blur their previews</span>
                 </span>
                 <input type="checkbox" id="hideAdultMods" class="st-switch-input">
                 <span class="st-switch-track"><span class="st-switch-thumb"><span class="material-symbols-rounded">check</span></span></span>
@@ -926,8 +935,8 @@
               <label class="st-row">
                 <span class="st-row-icon"><span class="material-symbols-rounded">wallpaper</span></span>
                 <span class="st-row-text">
-                  <span class="st-row-title">Hide backgrounds in Latest Updates</span>
-                  <span class="st-row-desc">Background mods stay available in their category</span>
+                  <span class="st-row-title" data-translate="hide-backgrounds">Hide backgrounds in Latest Updates</span>
+                  <span class="st-row-desc" data-translate="hide-backgrounds-desc">Background mods stay available in their category</span>
                 </span>
                 <input type="checkbox" id="hideRecentBackgrounds" class="st-switch-input">
                 <span class="st-switch-track"><span class="st-switch-thumb"><span class="material-symbols-rounded">check</span></span></span>
@@ -940,12 +949,12 @@
         <section class="st-panel" role="tabpanel" id="stPanel-system" data-st-panel="system"
           aria-labelledby="stTab-system">
           <header class="st-panel-head">
-            <h3 class="st-panel-title">System</h3>
-            <p class="st-panel-sub">Platform and backup</p>
+            <h3 class="st-panel-title" data-translate="system">System</h3>
+            <p class="st-panel-sub" data-translate="system-desc">Platform and backup</p>
           </header>
 
           <div class="st-block">
-            <h4 class="st-block-title">Platform</h4>
+            <h4 class="st-block-title" data-translate="platform">Platform</h4>
             <div class="st-tiles st-tiles--4">
               <button type="button" class="st-opt st-tile st-tile--sm" data-os="default">
                 <span class="material-symbols-rounded st-tile-icon">devices</span>
@@ -967,21 +976,21 @@
           </div>
 
           <div class="st-block">
-            <h4 class="st-block-title">Backup</h4>
+            <h4 class="st-block-title" data-translate="backup">Backup</h4>
             <div class="st-group">
               <button type="button" class="st-row st-row--action" id="exportSettingsBtn">
                 <span class="st-row-icon"><span class="material-symbols-rounded">upload_file</span></span>
                 <span class="st-row-text">
-                  <span class="st-row-title">Export settings</span>
-                  <span class="st-row-desc">Save theme, cart, packs and edits to a file</span>
+                  <span class="st-row-title" data-translate="export-settings">Export settings</span>
+                  <span class="st-row-desc" data-translate="export-settings-desc">Save theme, cart, packs and edits to a file</span>
                 </span>
                 <span class="material-symbols-rounded st-row-chevron">chevron_right</span>
               </button>
               <button type="button" class="st-row st-row--action" id="importSettingsBtn">
                 <span class="st-row-icon"><span class="material-symbols-rounded">download</span></span>
                 <span class="st-row-text">
-                  <span class="st-row-title">Import settings</span>
-                  <span class="st-row-desc">Restore everything from a saved file</span>
+                  <span class="st-row-title" data-translate="import-settings">Import settings</span>
+                  <span class="st-row-desc" data-translate="import-settings-desc">Restore everything from a saved file</span>
                 </span>
                 <span class="material-symbols-rounded st-row-chevron">chevron_right</span>
               </button>
@@ -994,8 +1003,8 @@
         <section class="st-panel" role="tabpanel" id="stPanel-account" data-st-panel="account"
           aria-labelledby="stTab-account">
           <header class="st-panel-head">
-            <h3 class="st-panel-title">Account</h3>
-            <p class="st-panel-sub">Discord sign-in and cloud sync</p>
+            <h3 class="st-panel-title" data-translate="account">Account</h3>
+            <p class="st-panel-sub" data-translate="account-desc">Discord sign-in and cloud sync</p>
           </header>
           <div class="st-block">
             <div id="accountPanelBody" class="d2-account"></div>
@@ -1025,14 +1034,14 @@
     <div class="cart-main-content">
       <div class="info-modal-content">
         <div class="cart-header">
-          <h2 class="info-modal-title" id="cartTitle">Cart</h2>
+          <h2 class="info-modal-title" id="cartTitle" data-translate="cart-title">Cart</h2>
           <span class="cart-count" id="cartCount" hidden></span>
         </div>
 
         <div id="cartEmpty" class="cart-empty">
           <span class="material-symbols-rounded">shopping_bag</span>
-          <p class="cart-empty-title">Your cart is empty</p>
-          <p class="cart-empty-hint">Click on the «<span id="tg">+</span>» in the upper right corner of mod</p>
+          <p class="cart-empty-title" data-translate="cart-empty-title">Your cart is empty</p>
+          <p class="cart-empty-hint" data-translate="cart-empty-hint">Click on the «<span id="tg">+</span>» in the upper right corner of mod</p>
         </div>
 
         <div id="cartItems" class="cart-items" role="list" aria-label="Mods in cart" hidden></div>
@@ -1126,7 +1135,7 @@
       <svg viewBox="0 0 3240 16" preserveAspectRatio="xMinYMid slice"><path d="M0 8 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0 q10 -12 20 0 q10 12 20 0" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"></path></svg>
     </div>
     <div class="creators-ticker" id="creatorsTicker">
-      <h3 class="creators-ticker-title">Special Thanks to Content Creators</h3>
+      <h3 class="creators-ticker-title" data-translate="special-thanks">Special Thanks to Content Creators</h3>
       <div class="creators-ticker-mask">
         <div class="creators-ticker-track" id="creatorsTickerTrack"></div>
       </div>
@@ -1145,7 +1154,7 @@
             </div>
             <span><span id="footer-tg">Dota2</span>PornFx</span>
           </div>
-          <p class="footer-tagline">
+          <p class="footer-tagline" data-translate="footer-tagline">
             Community-driven Dota2 mod catalogue featuring VPK files, custom hero skins,
             visual effects, HUDs, sounds, and many other
             stuff created by community.
@@ -1155,22 +1164,22 @@
         <div class="footer-col">
           <p class="footer-col-title">
             <span class="material-symbols-rounded">help_outline</span>
-            Help
+            <span data-translate="footer-help">Help</span>
           </p>
           <ul class="footer-links">
             <li>
               <a href="https://d2pfxwiki.pages.dev/en/install.html" target="_blank" rel="noopener">
-                How to install
+                <span data-translate="footer-install">How to install</span>
               </a>
             </li>
             <li>
               <a href="https://d2pfxwiki.pages.dev/" target="_blank" rel="noopener">
-                Wiki & Guides
+                <span data-translate="footer-wiki">Wiki &amp; Guides</span>
               </a>
             </li>
             <li>
               <a href="https://discord.gg/PBvG8D9MxT" target="_blank" rel="noopener">
-                Support
+                <span data-translate="footer-support">Support</span>
               </a>
             </li>
           </ul>
@@ -1179,25 +1188,25 @@
         <div class="footer-col">
           <p class="footer-col-title">
             <span class="material-symbols-rounded">star</span>
-            Stuff
+            <span data-translate="footer-stuff">Stuff</span>
           </p>
           <ul class="footer-links">
             <li>
               <a href="stats.html">
                 <span class="material-symbols-rounded footer-link-icon">bar_chart</span>
-                Stats
+                <span data-translate="footer-stats">Stats</span>
               </a>
             </li>
             <li>
               <a href="https://egezenn.github.io/dota2-minify/" target="_blank" rel="noopener">
                 <img src="assets/previews/hueta/minify.ico" class="footer-link-icon" alt="">
-                Minify
+                <span data-translate="footer-minify">Minify</span>
               </a>
             </li>
             <li>
               <a href="https://dota2modmanager.com/" target="_blank" rel="noopener">
                 <img src="assets/previews/hueta/mod-manager.ico" class="footer-link-icon" alt="">
-                Mod Manager
+                <span data-translate="footer-manager">Mod Manager</span>
               </a>
             </li>
           </ul>
@@ -1206,31 +1215,31 @@
         <div class="footer-col">
           <p class="footer-col-title">
             <span class="material-symbols-rounded">link</span>
-            Links
+            <span data-translate="footer-links">Links</span>
           </p>
           <ul class="footer-links footer-links-social">
             <li>
               <a href="https://github.com/h6rd/Dota2PornFxWeb" target="_blank" rel="noopener">
                 <i class="bi bi-github"></i>
-                Source Code
+                <span data-translate="footer-source">Source Code</span>
               </a>
             </li>
             <li>
               <a href="https://discord.gg/PBvG8D9MxT" target="_blank" rel="noopener">
                 <i class="bi bi-discord"></i>
-                Discord Server
+                <span data-translate="footer-discord">Discord Server</span>
               </a>
             </li>
             <li>
               <a href="#" onclick="openModAuthorsModal(); return false;">
                 <i class="bi bi-person"></i>
-                Mod authors
+                <span data-translate="footer-authors">Mod authors</span>
               </a>
             </li>
             <li>
               <a href="#" onclick="openSourcesModal(); return false;">
                 <i class="bi bi-globe"></i>
-                Sources
+                <span data-translate="footer-sources">Sources</span>
               </a>
             </li>
           </ul>
@@ -1240,17 +1249,16 @@
       <!-- GitHub Stars -->
       <div class="footer-star-cta">
         <div class="footer-star-cta-text">
-          <p class="footer-star-cta-title">Enjoying the mods?</p>
-          <p class="footer-star-cta-sub">
-            Drop a <span class="footer-star-emoji">⭐</span> on GitHub — it helps other Dota&nbsp;2
-            players discover this project and motivates us to keep it updated.
+          <p class="footer-star-cta-title" data-translate="footer-star-title">Enjoying the mods?</p>
+          <p class="footer-star-cta-sub" data-translate="footer-star-sub">
+            Star us on GitHub — it helps other Dota 2 players discover the project and motivates us to keep it updated.
           </p>
         </div>
       
         <a href="https://github.com/h6rd/Dota2PornFxWeb" target="_blank" rel="noopener" class="footer-github-btn"
           id="footerGithubBtn" aria-label="Star Dota2PornFx on GitHub">
           <span class="gh-icon-wrapper"><i class="bi bi-github"></i></span>
-          <span class="gh-btn-label">Star on GitHub</span>
+          <span class="gh-btn-label" data-translate="footer-star-button">Star on GitHub</span>
           <span class="gh-star-count is-empty" aria-live="polite" aria-atomic="true">
             <i class="bi bi-star-fill" aria-hidden="true"></i>
             <span id="ghStarCountNum"></span>
@@ -1259,12 +1267,12 @@
       </div>
 
       <div class="footer-note">
-        <p class="footer-fact">
+        <p class="footer-fact" data-translate="footer-fact">
           If you sell mods from this site or don't credit the authors - you're a faggot😘
         </p>
         <button type="button" class="footer-donate-btn" id="footerDonateButton">
           <span class="material-symbols-rounded">volunteer_activism</span>
-          <span>Support &amp; Donate</span>
+          <span data-translate="support-donate">Support &amp; Donate</span>
         </button>
       </div>
   
@@ -1298,6 +1306,7 @@
       });
     }
   </script>
+  <script src="assets/i18n.js" defer></script>
   <script src="assets/stats.js" defer></script>
   <script src="assets/cart.js" defer></script>
   <script src="script.js" defer></script>

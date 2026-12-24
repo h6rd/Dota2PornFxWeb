@@ -1904,6 +1904,7 @@ function setupMobileMenu() {
 
     mobileMenuToggle.addEventListener('click', () => {
         mobileMenu.classList.toggle('active');
+        document.querySelectorAll('.language-menu.open').forEach(menu => menu.classList.remove('open'));
         vibrate(10);
     });
 
@@ -2509,6 +2510,27 @@ function init() {
     setupMobileMenu();
     setupSettingsModal();
     setupCategoryNavRail();
+    document.addEventListener('i18n:change', () => {
+        renderCategories();
+        if (state.currentCategory) showCategoryPage(state.currentCategory);
+        document.querySelectorAll('.card[data-category-id] .card-subtitle').forEach(subtitle => {
+            const category = categories.find(entry => entry.id === subtitle.closest('.card')?.dataset.categoryId);
+            if (category) subtitle.textContent = window.t(category.key, category.key);
+        });
+        document.querySelectorAll('.mod-group-title[data-category-id]').forEach(title => {
+            const category = categories.find(entry => entry.id === title.dataset.categoryId);
+            if (category) title.textContent = window.t(category.key, category.key);
+        });
+        const rail = document.getElementById('categoryNavRail');
+        rail?.querySelectorAll('m3e-nav-item[data-category-id]').forEach(item => {
+            const category = categories.find(entry => entry.id === item.dataset.categoryId);
+            if (category) item.childNodes[item.childNodes.length - 1].textContent = translations[category.key] || category.key;
+        });
+        const sortLabel = document.getElementById('sortLabel');
+        if (sortLabel) sortLabel.textContent = window.t(`sort-${state.sortMode}`, 'Default');
+        if (typeof renderCartItems === 'function') renderCartItems();
+        if (typeof updateCartButtons === 'function') updateCartButtons();
+    });
     handleUrlParams();
     //setupWelcomeModal();
     setupCreatorsTicker();
@@ -4395,6 +4417,7 @@ async function loadData() {
         window.guidesData = data.guides;
 
         Object.assign(window, data.constants);
+        if (window.i18n) window.i18n.ready(data.constants);
         rewritePreviewPathsInData();
 
         window.ANNOUNCEMENTS_DATA = [];

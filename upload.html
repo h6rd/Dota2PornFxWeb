@@ -34,7 +34,7 @@
     </h1>
     <button type="button" class="up-chip-btn" id="upHistoryBtn">
       <span class="material-symbols-rounded">history</span>
-      <span>History</span>
+      <span data-translate="history">History</span>
     </button>
   </header>
 
@@ -44,13 +44,13 @@
         <circle class="up-spinner-track" cx="24" cy="24" r="20" />
         <circle class="up-spinner-arc" cx="24" cy="24" r="20" />
       </svg>
-      <p id="upLoadingText">Loading catalog…</p>
+      <p id="upLoadingText" data-translate="up-loading">Loading catalog…</p>
     </div>
 
     <div class="up-load-error" id="upLoadError" hidden>
       <span class="material-symbols-rounded">cloud_off</span>
-      <p>Could not load the catalog. Check your connection and try again.</p>
-      <button type="button" class="up-btn up-btn-tonal" id="upRetry">Retry</button>
+      <p data-translate="up-load-error">Could not load the catalog. Check your connection and try again.</p>
+      <button type="button" class="up-btn up-btn-tonal" id="upRetry" data-translate="retry">Retry</button>
     </div>
 
     <div class="up-layout" id="upLayout" hidden>
@@ -72,7 +72,7 @@
           <section class="up-step" data-step="0">
             <div class="up-step-head">
               <div class="up-step-head-text">
-                <h2 class="up-step-title" id="upArchiveTitle">Choose your archive</h2>
+                <h2 class="up-step-title" id="upArchiveTitle" data-translate="up-step-archive">Choose your archive</h2>
                 <p class="up-step-desc" id="upArchiveDesc">Pack the mod with
                   <a href="https://github.com/h6rd/PreMod/releases/latest/" target="_blank" rel="noopener">PreMod</a>
                   and drop the resulting <code>.zip</code> here.
@@ -95,8 +95,8 @@
               <label class="up-drop" id="upDrop" for="upArchive">
                 <input type="file" id="upArchive" accept=".zip">
                 <span class="material-symbols-rounded up-drop-icon">upload_file</span>
-                <span class="up-drop-title" id="upArchiveLabel">Drop archive here or click to browse</span>
-                <span class="up-drop-sub" id="upArchiveSub">ZIP made with PreMod · up to 100 MB</span>
+                <span class="up-drop-title" id="upArchiveLabel" data-translate="up-archive-label">Drop archive here or click to browse</span>
+                <span class="up-drop-sub" id="upArchiveSub" data-translate="up-archive-sub">ZIP made with PreMod · up to 100 MB</span>
               </label>
 
               <ul class="up-checks" id="upChecks"></ul>
@@ -128,8 +128,8 @@
               <label class="up-drop" id="upDrop2" for="upArchive2">
                 <input type="file" id="upArchive2" accept=".zip">
                 <span class="material-symbols-rounded up-drop-icon">upload_file</span>
-                <span class="up-drop-title" id="upArchiveLabel2">Drop archive here or click to browse</span>
-                <span class="up-drop-sub" id="upArchiveSub2">ZIP made with PreMod · up to 100 MB</span>
+                <span class="up-drop-title" id="upArchiveLabel2" data-translate="up-archive-label">Drop archive here or click to browse</span>
+                <span class="up-drop-sub" id="upArchiveSub2" data-translate="up-archive-sub">ZIP made with PreMod · up to 100 MB</span>
               </label>
 
               <ul class="up-checks" id="upChecks2"></ul>
@@ -161,8 +161,8 @@
                 <label class="up-drop" id="upDrop3" for="upArchive3">
                   <input type="file" id="upArchive3" accept=".zip">
                   <span class="material-symbols-rounded up-drop-icon">upload_file</span>
-                  <span class="up-drop-title" id="upArchiveLabel3">Drop archive here or click to browse</span>
-                  <span class="up-drop-sub" id="upArchiveSub3">ZIP made with PreMod · up to 100 MB</span>
+                  <span class="up-drop-title" id="upArchiveLabel3" data-translate="up-archive-label">Drop archive here or click to browse</span>
+                  <span class="up-drop-sub" id="upArchiveSub3" data-translate="up-archive-sub">ZIP made with PreMod · up to 100 MB</span>
                 </label>
 
                 <ul class="up-checks" id="upChecks3"></ul>
@@ -205,27 +205,27 @@
 
           <!-- step 2: what is it -->
           <section class="up-step" data-step="1" hidden>
-            <h2 class="up-step-title">What is it?</h2>
-            <p class="up-step-desc">Pick a category and name your mod. Type the name of an existing mod to update it
+            <h2 class="up-step-title" data-translate="up-step-mod">What is it?</h2>
+            <p class="up-step-desc" data-translate="up-mod-desc">Pick a category and name your mod. Type the name of an existing mod to update it
               instead.</p>
 
             <div class="up-field-group">
-              <label for="upCategory">Category</label>
+              <label for="upCategory" data-translate="up-category-label">Category</label>
               <select id="upCategory" class="settings-select" required></select>
             </div>
 
             <div class="up-field-group" id="upHeroGroup" hidden>
-              <label for="upHero">Hero</label>
+              <label for="upHero" data-translate="up-hero-label">Hero</label>
               <select id="upHero" class="settings-select"></select>
             </div>
 
             <div class="up-field-group" id="upSubcatGroup" hidden>
-              <label for="upSubcat">Subcategory</label>
+              <label for="upSubcat" data-translate="up-subcategory-label">Subcategory</label>
               <select id="upSubcat" class="settings-select"></select>
             </div>
 
             <div class="up-field-group">
-              <label for="upName">Mod name</label>
+              <label for="upName" data-translate="up-name-label">Mod name</label>
               <div class="up-combo">
                 <input type="text" id="upName" class="up-field" placeholder="e.g. Bane Origin" autocomplete="off"
                   maxlength="80">
@@ -254,8 +254,8 @@
 
           <!-- step 3: details -->
           <section class="up-step" data-step="2" hidden>
-            <h2 class="up-step-title">Details</h2>
-            <p class="up-step-desc">Tags help users understand what the mod includes.</p>
+            <h2 class="up-step-title" data-translate="up-step-details">Details</h2>
+            <p class="up-step-desc" data-translate="up-details-desc">Tags help users understand what the mod includes.</p>
 
             <div class="up-field-group" id="upTagsGroup" hidden>
               <div id="upSlotGroup" hidden>
@@ -267,7 +267,7 @@
                 <div class="up-chips" id="upEffectsTags"></div>
               </div>
               <div id="upGenericGroup" hidden>
-                <p class="up-sublabel">Tags</p>
+                <p class="up-sublabel" data-translate="up-tags-label">Tags</p>
                 <div class="up-chips" id="upGenericTags"></div>
               </div>
             </div>
@@ -282,8 +282,8 @@
 
           <!-- step 4: credits -->
           <section class="up-step" data-step="3" hidden>
-            <h2 class="up-step-title">Credits</h2>
-            <p class="up-step-desc" id="upCreditsDesc">Who made this mod?</p>
+            <h2 class="up-step-title" data-translate="up-step-credits">Credits</h2>
+            <p class="up-step-desc" id="upCreditsDesc" data-translate="up-credits-desc">Who made this mod?</p>
 
             <div class="up-locked" id="upAuthorLocked" hidden>
               <span class="material-symbols-rounded">lock</span>
@@ -296,7 +296,7 @@
 
             <div id="upCreditsEditable">
               <div class="up-field-group">
-                <label>Author</label>
+                <label data-translate="up-author-label">Author</label>
                 <div class="up-segmented" id="upAuthorSeg">
                   <label><input type="radio" name="authorMode" value="existing" checked><span>Existing</span></label>
                   <label><input type="radio" name="authorMode" value="new"><span>New</span></label>
@@ -337,8 +337,8 @@
 
           <!-- step 5: review -->
           <section class="up-step" data-step="4" hidden>
-            <h2 class="up-step-title">Review &amp; submit</h2>
-            <p class="up-step-desc" id="upReviewDesc">Check everything below, then send it for moderation.</p>
+            <h2 class="up-step-title" data-translate="up-step-review">Review &amp; submit</h2>
+            <p class="up-step-desc" id="upReviewDesc" data-translate="up-review-desc">Check everything below, then send it for moderation.</p>
 
             <dl class="up-summary" id="upSummary"></dl>
 
@@ -354,7 +354,7 @@
 
           <div class="up-nav">
             <button type="button" class="up-btn up-btn-tonal" id="upPrev">
-              <span class="material-symbols-rounded">arrow_back</span> Back
+              <span class="material-symbols-rounded">arrow_back</span> <span data-translate="up-prev">Back</span>
             </button>
             <div class="up-cooldown" id="upCooldown" hidden>
               <span class="material-symbols-rounded">schedule</span>
@@ -363,14 +363,14 @@
 
             <div class="up-nav-end">
               <button type="button" class="up-btn up-btn-tonal" id="upSkipStyle3" hidden>
-                <span class="material-symbols-rounded">skip_next</span> Skip Style
+                <span class="material-symbols-rounded">skip_next</span> <span data-translate="up-skip-style">Skip Style</span>
               </button>
               <button type="button" class="up-btn up-btn-primary" id="upNext">
-                Next <span class="material-symbols-rounded">arrow_forward</span>
+                <span data-translate="up-next">Next</span> <span class="material-symbols-rounded">arrow_forward</span>
               </button>
               <button type="submit" class="up-btn up-btn-primary" id="upSubmit" hidden>
                 <span class="material-symbols-rounded" id="upSubmitIcon">send</span>
-                <span id="upSubmitText">Submit for review</span>
+                <span id="upSubmitText" data-translate="up-submit-review">Submit for review</span>
               </button>
             </div>
           </div>
@@ -408,7 +408,7 @@
   <div class="up-scrim" id="upScrim" hidden></div>
   <aside class="up-history" id="upHistory" hidden aria-label="Submission history">
     <div class="up-history-head">
-      <h2>Submission history</h2>
+      <h2 data-translate="up-history-title">Submission history</h2>
       <button type="button" class="up-icon-btn" id="upHistoryRefresh" aria-label="Refresh"><span
           class="material-symbols-rounded">refresh</span></button>
       <button type="button" class="up-icon-btn" id="upHistoryClose" aria-label="Close"><span
@@ -423,9 +423,9 @@
       aria-describedby="upConsentIntro">
       <div class="up-consent-head">
         <div class="up-consent-icon"><span class="material-symbols-rounded">gavel</span></div>
-        <h2 class="up-consent-title" id="upConsentTitle">Before you upload</h2>
+        <h2 class="up-consent-title" id="upConsentTitle" data-translate="up-consent-title">Before you upload</h2>
       </div>
-      <p class="up-consent-intro" id="upConsentIntro">
+      <p class="up-consent-intro" id="upConsentIntro" data-translate="up-consent-intro">
         Mods sent through this form are published in the Dota2PornFx catalog under the
         <a href="https://github.com/h6rd/Dota2PornFxWeb/blob/main/LICENSE-CONTENT.md" target="_blank"
           rel="noopener noreferrer" id="license">Content License</a>. By submitting a mod you confirm that:
@@ -442,27 +442,28 @@
           within 7 days on the website, in the repository and on the official mirrors.</li>
         <li>Valve assets inside your mod remain Valve's property.</li>
       </ol>
-      <p class="up-consent-note">Your nickname, the date and a technical fingerprint of each submission are recorded
+      <p class="up-consent-note" data-translate="up-consent-note">Your nickname, the date and a technical fingerprint of each submission are recorded
         publicly in pull requests.</p>
       <label class="up-consent-check" for="upConsentCheck">
         <span class="up-cb">
           <input type="checkbox" id="upConsentCheck">
           <span class="up-cb-box" aria-hidden="true"></span>
         </span>
-        <span>I have read and agree to these terms for every mod I submit from this browser.</span>
+        <span data-translate="up-consent-agree">I have read and agree to these terms for every mod I submit from this browser.</span>
       </label>
       <p class="up-consent-note" id="upConsentError" role="alert" hidden></p>
       <div class="up-consent-actions">
         <a class="up-btn up-btn-outline" href="index.html">
-          <span class="material-symbols-rounded">arrow_back</span> Back to catalog
+          <span class="material-symbols-rounded">arrow_back</span> <span data-translate="up-back-catalog">Back to catalog</span>
         </a>
         <button type="button" class="up-btn up-btn-primary" id="upConsentAccept" disabled>
-          Continue <span class="material-symbols-rounded">arrow_forward</span>
+          <span data-translate="up-continue">Continue</span> <span class="material-symbols-rounded">arrow_forward</span>
         </button>
       </div>
     </div>
   </div>
 
+  <script src="assets/i18n.js"></script>
   <script src="upload.js"></script>
 </body>
 

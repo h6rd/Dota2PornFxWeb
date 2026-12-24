@@ -245,6 +245,7 @@
         const [mods, constants] = await Promise.all([fetchJson(DATA_SOURCES[i], 'mods.json', timeout), fetchJson(DATA_SOURCES[i], 'constants.json', timeout)]);
         window.modsData = mods.modsData || {};
         Object.assign(window, constants);
+        if (window.i18n) window.i18n.ready(constants);
         return;
       } catch (err) { lastError = err; }
     }
@@ -476,8 +477,8 @@
     st.archiveFile = null;
     st.reading = false;
     $('upDrop' + sfx).classList.remove('has-file', 'is-error');
-    $('upArchiveLabel' + sfx).textContent = 'Drop archive here or click to browse';
-    $('upArchiveSub' + sfx).textContent = 'ZIP made with PreMod · up to 100 MB';
+    $('upArchiveLabel' + sfx).textContent = tr('up-archive-label', 'Drop archive here or click to browse');
+    $('upArchiveSub' + sfx).textContent = tr('up-archive-sub', 'ZIP made with PreMod · up to 100 MB');
     $('upChecks' + sfx).textContent = '';
   }
 
@@ -618,7 +619,7 @@
     show($('upSkipNote'), S.skip3);
     show($('upStyledToggle').closest('.up-switch'), !on || sub === 0);
     const titleEl = $('upArchiveTitle');
-    const titleText = on ? `Style ${sub + 1}${sub === 2 ? ' (optional)' : ''}` : 'Choose your archive';
+    const titleText = on ? `${tr('up-style-n', 'Style {n}').replace('{n}', sub + 1)}${sub === 2 ? ` (${tr('optional', 'optional')})` : ''}` : tr('up-step-archive', 'Choose your archive');
     if (titleEl.textContent !== titleText) {
       titleEl.textContent = titleText;
       titleEl.classList.remove('up-swap');
@@ -637,7 +638,7 @@
       li.querySelector('.up-step-dot').textContent = String(num++);
     });
     const first = document.querySelector('#upStepper li[data-step="0"] .up-step-label');
-    if (first) first.textContent = on ? 'Style 1' : 'Archive';
+    if (first) first.textContent = on ? tr('up-style-n', 'Style {n}').replace('{n}', 1) : tr('up-step-archive', 'Archive');
   }
   function skipStyle3() {
     if (!S.styled || S.skip3) return;
@@ -758,7 +759,7 @@
   }
 
   function fillHeroSelect() {
-    fillSelect(heroSelect, S.allHeroes, 'Select hero…');
+    fillSelect(heroSelect, S.allHeroes, tr('up-select-hero', 'Select hero…'));
   }
 
   function heroNameRegex(hero) {
@@ -793,7 +794,7 @@
 
   function renderCategorySelect() {
     categorySelect.textContent = '';
-    const ph = el('option', '', 'Select category…');
+    const ph = el('option', '', tr('up-select-category', 'Select category…'));
     ph.value = '';
     categorySelect.appendChild(ph);
     for (const c of (window.categories || []).filter(c => !BLACKLISTED_CATEGORIES.includes(c.id))) {
@@ -948,11 +949,11 @@
       for (const l of locked) names.appendChild(el('span', '', l.type === 'sender' && l.name ? l.name : l.url));
       $('upCreditsDesc').textContent = 'The author is fixed for updates. You can add or change a source / "modded by" link and the video below.';
       $('upReviewDesc').textContent = 'This will open a pull request that replaces the existing files of this mod once approved.';
-      $('upSubmitText').textContent = S.busy ? 'Uploading…' : 'Submit update';
+      $('upSubmitText').textContent = S.busy ? tr('up-uploading', 'Uploading…') : tr('up-submit-update', 'Submit update');
     } else {
-      $('upCreditsDesc').textContent = 'Who made this mod?';
-      $('upReviewDesc').textContent = 'Check everything below, then send it for moderation.';
-      $('upSubmitText').textContent = S.busy ? 'Uploading…' : 'Submit for review';
+      $('upCreditsDesc').textContent = tr('up-credits-desc', 'Who made this mod?');
+      $('upReviewDesc').textContent = tr('up-review-desc', 'Check everything below, then send it for moderation.');
+      $('upSubmitText').textContent = S.busy ? tr('up-uploading', 'Uploading…') : tr('up-submit-review', 'Submit for review');
     }
     $('upNext').parentElement;
   }
@@ -1362,6 +1363,7 @@
     $('upSubmit').disabled = S.busy || S.cooldown > 0;
     $('upSubmitIcon').textContent = S.busy ? 'progress_activity' : 'send';
     $('upSubmitIcon').classList.toggle('is-busy', S.busy);
+    $('upSubmitText').textContent = S.busy ? tr('up-uploading', 'Uploading…') : (S.update ? tr('up-submit-update', 'Submit update') : tr('up-submit-review', 'Submit for review'));
 
     applySubUi();
     show($('upCooldown'), S.cooldown > 0 && S.step === STEP_COUNT - 1);
@@ -1629,7 +1631,7 @@
 
   function setBusy(busy) {
     S.busy = busy;
-    $('upSubmitText').textContent = busy ? 'Uploading…' : (S.update ? 'Submit update' : 'Submit for review');
+    $('upSubmitText').textContent = busy ? tr('up-uploading', 'Uploading…') : (S.update ? tr('up-submit-update', 'Submit update') : tr('up-submit-review', 'Submit for review'));
     form.querySelectorAll('input, select, button').forEach(c => {
       if (c.id === 'upSubmit') return;
       if (busy) { c.dataset.wasDisabled = c.disabled ? '1' : ''; c.disabled = true; }
@@ -2017,6 +2019,15 @@
     show($('upLoading'), false);
     show($('upLayout'), true);
     if (!boot.done) { boot.done = true; setupUi(); }
+    if (!boot.languageListener) {
+      boot.languageListener = true;
+      document.addEventListener('i18n:change', () => {
+        if (!boot.done) return;
+        refreshAll();
+        renderCategorySelect();
+        fillHeroSelect();
+      });
+    }
   }
 
   wireConsent();

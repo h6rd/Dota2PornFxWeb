@@ -35,7 +35,8 @@
     { re: /wall|misc/i, normal: 'wall_miscdetails_normal_psd_bf68eeac.png', spec: 'wall_miscdetails_refl_psd_59f9b86f.png' }
   ];
   const isLogoMat = (n) => /team_?logo|^logo$/i.test(n);
-  const MASK_URL = (s) => BASE + 'template/' + s + '_trans.png';
+  // Mask files are optional and are not shipped with the current template set.
+  const MASK_URL = () => null;
   const MODEL_URL = (s) => BASE + 'template/' + s + '.glb';
 
   const newSide = () => ({
@@ -55,8 +56,9 @@
   const iw = (img) => img.naturalWidth || img.width;
   const ih = (img) => img.naturalHeight || img.height;
 
-  function toast(msg) { if (typeof window.showToast === 'function') window.showToast(msg); else console.warn(msg); }
-  function setStatus(msg, kind) { el.status.textContent = msg || ''; el.status.className = 'upload-status bn-status' + (kind ? ' upload-status-' + kind : ''); }
+  function toast(msg) { if (window.t) msg = window.t(msg, msg); if (typeof window.showToast === 'function') window.showToast(msg); else console.warn(msg); }
+  function setStatus(msg, kind) {
+    const raw = msg || ''; if (el.status) el.status.dataset.i18nRaw = raw; if (msg && window.t) msg = window.t(msg, msg); el.status.textContent = msg || ''; el.status.className = 'upload-status bn-status' + (kind ? ' upload-status-' + kind : ''); }
 
   function loadImageUrl(url) {
     return new Promise((resolve) => {
@@ -77,7 +79,10 @@
     await Promise.all(SIDES.map(async (s) => {
       const sd = S.sides[s];
       if (!sd.base) sd.base = await loadImageUrl(PREVIEW_URL(s));
-      if (!sd.mask) sd.mask = await loadImageUrl(MASK_URL(s));
+      if (!sd.mask) {
+        const maskUrl = MASK_URL(s);
+        if (maskUrl) sd.mask = await loadImageUrl(maskUrl);
+      }
       if (!sd.model) sd.model = await loadModel(MODEL_URL(s));
     }));
   }
@@ -400,15 +405,15 @@ void main() {
     f.adjust.hidden = !sd.img;
     if (!sd.img) return;
     const W = iw(sd.img), H = ih(sd.img);
-    CTRL.forEach(([id, key]) => { f[key].value = sd[key] * 100; });
-    f.ox.disabled = sd.zoom <= 1 && W <= H;
-    f.oy.disabled = sd.zoom <= 1 && H <= W;
+    CTRL.forEach(([, key]) => { if (f[key]) f[key].value = sd[key] * 100; });
+    if (f.ox) f.ox.disabled = sd.zoom <= 1 && W <= H;
+    if (f.oy) f.oy.disabled = sd.zoom <= 1 && H <= W;
   }
 
   function syncUI() {
     for (const s of SIDES) {
       const sd = S.sides[s], f = el.fields[s];
-      f.label.textContent = sd.name || 'Choose image…';
+      f.label.textContent = sd.name || (window.t ? window.t('Choose image…', 'Choose image…') : 'Choose image…');
       f.clear.disabled = !sd.img;
       syncControls(s);
     }
@@ -427,7 +432,7 @@ void main() {
     const any = SIDES.some(s => used(S.sides[s])), b = S.busy;
     el.generate.classList.toggle('is-cancel', b);
     el.genIcon.textContent = b ? 'close' : 'flag';
-    el.genText.textContent = b ? (S.cancel ? 'Cancelling…' : 'Cancel') : 'Create VPK';
+    el.genText.textContent = window.t ? window.t(b ? (S.cancel ? 'Cancelling…' : 'Cancel') : 'Create VPK', b ? (S.cancel ? 'Cancelling…' : 'Cancel') : 'Create VPK') : (b ? (S.cancel ? 'Cancelling…' : 'Cancel') : 'Create VPK');
     el.generate.disabled = b ? S.cancel : !any;
   }
 
@@ -684,11 +689,12 @@ void main() {
       f.clear.addEventListener('click', () => clearSide(s));
       const name = LABEL[s], sd = S.sides[s];
       f.adjust = $('lgAdjust' + name);
-      CTRL.forEach(([id, key]) => {
-        f[key] = $('lg' + id + name);
-        f[key].addEventListener('input', () => { sd[key] = f[key].value / 100; syncControls(s); adjust(s); });
+      const controlIds = { zoom: 'Zoom', ox: 'X', oy: 'Y', relief: 'Relief', glow: 'Glow' };
+      CTRL.forEach(([, key]) => {
+        f[key] = $('lg' + controlIds[key] + name);
+        if (f[key]) f[key].addEventListener('input', () => { sd[key] = f[key].value / 100; syncControls(s); adjust(s); });
       });
-      $('lgReset' + name).addEventListener('click', () => { sd.zoom = 1; sd.ox = 0; sd.oy = 0; sd.relief = 1; sd.glow = 1; syncControls(s); adjust(s); });
+      $('lgReset' + name)?.addEventListener('click', () => { sd.zoom = 1; sd.ox = 0; sd.oy = 0; sd.relief = 1; sd.glow = 1; syncControls(s); adjust(s); });
     });
 
     const canScroll = (node, dy) => {
@@ -707,6 +713,11 @@ void main() {
 
     window.openLogoModal = open;
   }
+
+  document.addEventListener('i18n:change', () => {
+    document.querySelectorAll('[data-i18n-raw]').forEach((node) => { node.textContent = window.t ? window.t(node.dataset.i18nRaw, node.dataset.i18nRaw) : node.dataset.i18nRaw; });
+    document.querySelectorAll('[data-i18nRaw]').forEach((node) => { node.textContent = window.t ? window.t(node.dataset.i18nRaw, node.dataset.i18nRaw) : node.dataset.i18nRaw; });
+  });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

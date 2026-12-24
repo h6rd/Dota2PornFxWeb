@@ -539,6 +539,10 @@ m3e-nav-item .material-symbols-rounded {
   max-width: 600px;
 }
 
+.page-description-hidden {
+  visibility: hidden;
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -10456,3 +10460,12 @@ body.hide-account-button #accountButton,
 body.hide-account-button #mobileAccountButton {
   display: none !important;
 }
+.language-switcher { position: relative; display: inline-flex; align-items: center; }
+.language-button { gap: 5px; }
+.language-button-code { font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+.language-menu { display: none; position: absolute; z-index: 1200; top: calc(100% + 8px); right: 0; min-width: 150px; padding: 6px; border: 1px solid var(--md-sys-color-outline-variant, rgba(255,255,255,.16)); border-radius: 12px; background: var(--md-sys-color-surface-container-high, #29252f); box-shadow: 0 12px 32px rgba(0,0,0,.32); }
+.language-menu.open { display: grid; }
+.language-menu-item { border: 0; border-radius: 8px; padding: 10px 12px; color: inherit; background: transparent; text-align: left; cursor: pointer; font: inherit; }
+.language-menu-item:hover, .language-menu-item.active { background: var(--md-sys-color-secondary-container, rgba(180,150,255,.18)); }
+.language-menu-item.active::after { content: '✓'; float: right; }
+.language-menu-mobile { position: static; width: 100%; box-sizing: border-box; }

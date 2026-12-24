@@ -108,6 +108,7 @@
   let ui = {};
 
   function toast(msg) {
+    if (window.t) msg = window.t(msg, msg);
     if (typeof window.showToast === 'function') window.showToast(msg);
   }
 
@@ -1019,17 +1020,19 @@
   }
 
   function setStatus(msg, kind) {
+    const raw = msg || ''; if (el.status) el.status.dataset.i18nRaw = raw; if (msg && window.t) msg = window.t(msg, msg);
     el.status.textContent = msg || '';
     el.status.className = 'upload-status wp-status' + (kind ? ' upload-status-' + kind : '');
   }
 
   function logLine(msg, kind) {
+    if (msg && window.t) msg = window.t(msg, msg);
     const row = document.createElement('div');
     row.className = 'upload-preview-log-entry ' + (kind || '');
     row.innerHTML = '<span class="material-symbols-rounded">' +
       ({ info: 'info', success: 'check_circle', error: 'error', warn: 'warning' }[kind] || 'chevron_right') +
       '</span><span></span>';
-    row.lastChild.textContent = msg;
+    row.lastChild.textContent = msg; row.lastChild.dataset.i18nRaw = raw;
     el.logBody.appendChild(row);
     el.logBody.scrollTop = el.logBody.scrollHeight;
   }
@@ -1369,7 +1372,7 @@
     wrap.className = 'wp-variant';
     const label = document.createElement('div');
     label.className = 'wp-variant-label';
-    label.textContent = 'Background version';
+    label.textContent = window.t ? window.t('Background version', 'Background version') : 'Background version';
     const seg = document.createElement('div');
     seg.className = 'wp-seg wp-variant-seg';
     seg.setAttribute('role', 'group');
@@ -1756,6 +1759,11 @@
     el.progressWrap.style.display = 'none';
     resizePreview();
   }
+
+  document.addEventListener('i18n:change', () => {
+    document.querySelectorAll('[data-i18n-raw]').forEach((node) => { node.textContent = window.t ? window.t(node.dataset.i18nRaw, node.dataset.i18nRaw) : node.dataset.i18nRaw; });
+    document.querySelectorAll('[data-i18nRaw]').forEach((node) => { node.textContent = window.t ? window.t(node.dataset.i18nRaw, node.dataset.i18nRaw) : node.dataset.i18nRaw; });
+  });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

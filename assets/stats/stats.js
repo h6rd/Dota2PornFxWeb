@@ -222,7 +222,7 @@ function observeAndAnimate(el, target) {
 
 /* ui */
 function renderHero(stats) {
-  document.getElementById('heroTotalLabel').textContent = 'Total mods on the site';
+  document.getElementById('heroTotalLabel').textContent = window.t('stats-total-mods', 'Total mods on the site');
   const numEl = document.getElementById('heroTotalNumber');
   observeAndAnimate(numEl, stats.totalMods);
 
@@ -230,31 +230,31 @@ function renderHero(stats) {
     <span class="material-symbols-rounded">category</span>
     <span>
       <span class="stats-hero-chip-value">${stats.categoriesCount}</span><br>
-      <span class="stats-hero-chip-label">categories</span>
+      <span class="stats-hero-chip-label">${window.t('categories-lower', 'categories')}</span>
     </span>`;
 
   document.getElementById('heroAuthorsChip').innerHTML = `
     <span class="material-symbols-rounded">person</span>
     <span>
       <span class="stats-hero-chip-value">${stats.authors.length}</span><br>
-      <span class="stats-hero-chip-label">authors</span>
+      <span class="stats-hero-chip-label">${window.t('stats-authors', 'authors')}</span>
     </span>`;
 
   document.getElementById('heroSendersChip').innerHTML = `
     <span class="material-symbols-rounded">send</span>
     <span>
       <span class="stats-hero-chip-value">${stats.senders.length}</span><br>
-      <span class="stats-hero-chip-label">submitters</span>
+      <span class="stats-hero-chip-label">${window.t('stats-submitters', 'submitters')}</span>
     </span>`;
 }
 
 function renderOverviewCards(stats) {
   const grid = document.getElementById('overviewGrid');
   const cards = [
-    { icon: 'person', value: stats.withAuthor, label: 'Mods with credited author' },
-    { icon: 'captive_portal', value: stats.withSource, label: 'Mods with original source link' },
-    { icon: 'send', value: stats.withSender, label: 'Mods with sender submitter' },
-    { icon: 'star', value: stats.withNothing, label: 'Self-made mods' },
+    { icon: 'person', value: stats.withAuthor, label: window.t('stats-credited-author', 'Mods with credited author') },
+    { icon: 'captive_portal', value: stats.withSource, label: window.t('stats-source-link', 'Mods with original source link') },
+    { icon: 'send', value: stats.withSender, label: window.t('stats-submitter', 'Mods with a listed submitter') },
+    { icon: 'star', value: stats.withNothing, label: window.t('stats-self-made', 'Self-made mods') },
   ];
 
   grid.innerHTML = cards.map((c, i) => {
@@ -311,7 +311,7 @@ function renderCategoryBars(stats) {
   if (stats.categoryCounts.length > VISIBLE_LIMIT) {
     toggleWrap.innerHTML = `
       <button class="category-bars-toggle" id="categoryBarsToggle">
-        <span>Show all categories (${stats.categoryCounts.length})</span>
+        <span>${window.t('stats-show-categories', 'Show all categories ({count})').replace('{count}', stats.categoryCounts.length)}</span>
         <span class="material-symbols-rounded">expand_more</span>
       </button>`;
     const btn = document.getElementById('categoryBarsToggle');
@@ -322,8 +322,8 @@ function renderCategoryBars(stats) {
         if (idx >= VISIBLE_LIMIT) row.classList.toggle('category-bar-hidden', !expanded);
       });
       btn.querySelector('span').textContent = expanded
-        ? 'Hide'
-        : `Show all categories (${stats.categoryCounts.length})`;
+        ? window.t('hide', 'Hide')
+        : window.t('stats-show-categories', 'Show all categories ({count})').replace('{count}', stats.categoryCounts.length);
     });
   } else {
     toggleWrap.innerHTML = '';
@@ -1288,9 +1288,11 @@ async function loadStatsData() {
 
     const modsFile = await modsRes.json();
     const constants = await constantsRes.json();
+    if (window.i18n) window.i18n.ready(constants);
     const modsData = modsFile.modsData;
 
     const stats = buildStats(modsData, constants);
+    window.__d2pfxStatsData = { stats, modsData, constants };
 
     renderHero(stats);
     renderOverviewCards(stats);
@@ -1335,5 +1337,16 @@ async function loadStatsData() {
       </div>`;
   }
 }
+
+document.addEventListener('i18n:change', () => {
+  if (!window.__d2pfxStatsData) return;
+  const { stats, modsData, constants } = window.__d2pfxStatsData;
+  renderHero(stats);
+  renderOverviewCards(stats);
+  renderCategoryBars(stats);
+  renderLeaderboard('authorsLeaderboard', 'authorsCount', 'authorsToggleWrap', stats.authors, window.t('stats-no-author-data', 'No author data available yet'), 'authors');
+  renderLeaderboard('sendersLeaderboard', 'sendersCount', 'sendersToggleWrap', stats.senders, window.t('stats-no-submitter-data', 'No submitter data available yet'), 'submitters');
+  renderPopularMods(modsData, constants);
+});
 
 document.addEventListener('DOMContentLoaded', loadStatsData);

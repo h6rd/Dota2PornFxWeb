@@ -19,6 +19,7 @@
   <script type="module" src="assets/m3e/theme.bundle.js"></script>
   <script src="assets/m3e/select.js"></script>
   <script src="assets/theme.js"></script>
+  <script src="assets/i18n.js"></script>
   <link rel="stylesheet" href="assets/tools/tools-page.css" />
   <link rel="stylesheet" href="assets/tools/tool-base.css" />
 </head>
@@ -30,40 +31,40 @@
   <div class="tools-shell">
     <main class="tools-main">
       <div class="tools-nav">
-        <a class="tools-back" href="./" aria-label="Back to catalog" title="Back to catalog">
+        <a class="tools-back" href="./" aria-label="Back to catalog" title="Back to catalog" data-translate-aria-label="tool-back" data-translate-title="tool-back">
           <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
         </a>
         <nav class="tools-tabs" role="tablist" aria-label="Mod tools">
-          <button type="button" class="tools-tab" id="tab-wallpaper" role="tab" aria-label="Wallpaper creator"
+          <button type="button" class="tools-tab" id="tab-wallpaper" role="tab" aria-label="Tool" data-translate-aria-label="tool-wallpaper-title" title="Tool" data-translate-title="tool-wallpaper-title"
             aria-controls="wallpaperModal" aria-selected="false" data-tool="wallpaper" tabindex="-1">
             <span class="tools-tab-icon material-symbols-rounded" aria-hidden="true">wallpaper</span>
-            <span class="tools-tab-label">Wallpaper</span>
+            <span class="tools-tab-label" data-translate="tool-wallpaper-title">Wallpaper</span>
           </button>
-          <button type="button" class="tools-tab" id="tab-cursors" role="tab" aria-label="Cursor creator"
+          <button type="button" class="tools-tab" id="tab-cursors" role="tab" aria-label="Tool" data-translate-aria-label="tool-cursors-title" title="Tool" data-translate-title="tool-cursors-title"
             aria-controls="cursorModal" aria-selected="false" data-tool="cursors" tabindex="-1">
             <span class="tools-tab-icon material-symbols-rounded" aria-hidden="true">mouse</span>
-            <span class="tools-tab-label">Cursors</span>
+            <span class="tools-tab-label" data-translate="tool-cursors-title">Cursors</span>
           </button>
-          <button type="button" class="tools-tab" id="tab-localization" role="tab" aria-label="Localization editor"
+          <button type="button" class="tools-tab" id="tab-localization" role="tab" aria-label="Tool" data-translate-aria-label="tool-localization-title" title="Tool" data-translate-title="tool-localization-title"
             aria-controls="localeModal" aria-selected="false" data-tool="localization" tabindex="-1">
             <span class="tools-tab-icon material-symbols-rounded" aria-hidden="true">translate</span>
-            <span class="tools-tab-label">Localization</span>
+            <span class="tools-tab-label" data-translate="tool-localization-title">Localization</span>
           </button>
-          <button type="button" class="tools-tab" id="tab-fonts" role="tab" aria-label="Font changer"
+          <button type="button" class="tools-tab" id="tab-fonts" role="tab" aria-label="Tool" data-translate-aria-label="tool-fonts-title" title="Tool" data-translate-title="tool-fonts-title"
             aria-controls="fontModal" aria-selected="false" data-tool="fonts" tabindex="-1">
             <span class="tools-tab-icon material-symbols-rounded" aria-hidden="true">text_fields</span>
-            <span class="tools-tab-label">Fonts</span>
+            <span class="tools-tab-label" data-translate="tool-fonts-title">Fonts</span>
           </button>
-          <button type="button" class="tools-tab" id="tab-banners" role="tab" aria-label="Banner editor"
+          <button type="button" class="tools-tab" id="tab-banners" role="tab" aria-label="Tool" data-translate-aria-label="tool-banners-title" title="Tool" data-translate-title="tool-banners-title"
             aria-controls="bannersModal" aria-selected="false" data-tool="banners" tabindex="-1">
             <span class="tools-tab-icon material-symbols-rounded" aria-hidden="true">flag</span>
-            <span class="tools-tab-label">Banners</span>
+            <span class="tools-tab-label" data-translate="tool-banners-title">Banners</span>
             <span class="tools-tab-badge">BETA</span>
           </button>
-          <button type="button" class="tools-tab" id="tab-logos" role="tab" aria-label="Logo editor"
+          <button type="button" class="tools-tab" id="tab-logos" role="tab" aria-label="Tool" data-translate-aria-label="tool-logos-title" title="Tool" data-translate-title="tool-logos-title"
             aria-controls="logosModal" aria-selected="false" data-tool="logos" tabindex="-1">
             <span class="tools-tab-icon material-symbols-rounded" aria-hidden="true">shield</span>
-            <span class="tools-tab-label">Logos</span>
+            <span class="tools-tab-label" data-translate="tool-logos-title">Logos</span>
             <span class="tools-tab-badge">BETA</span>
           </button>
         </nav>
@@ -76,33 +77,33 @@
 
             <div class="upload-form-panel">
               <div class="upload-form-panel-inner wp-form">
-                <h2 class="info-modal-title upload-form-title">
+                <h2 class="info-modal-title upload-form-title" data-translate="tool-wallpaper-title">
                   Wallpaper Creator
                 </h2>
 
                 <div class="upload-form-group">
-                  <label for="wpFile">Image or video</label>
+                  <label for="wpFile" data-translate="tool-image-video">Image or video</label>
                   <div class="md3-file-field">
                     <input type="file" id="wpFile" accept="image/*,.gif,video/*,.webm,.mp4,.mov,.mkv">
                     <label for="wpFile" class="md3-file-field-btn">
                       <span class="material-symbols-rounded">upload_file</span>
-                      <span id="wpFileLabel">Choose file…</span>
+                      <span id="wpFileLabel" data-translate="tool-choose-file">Choose file…</span>
                     </label>
                   </div>
-                  <p class="upload-form-hint">PNG / JPG / WebP image, GIF or WebM / MP4 video. Everything is processed
+                  <p class="upload-form-hint" data-translate="tool-image-hint">PNG / JPG / WebP image, GIF or WebM / MP4 video. Everything is processed
                     in your
                     browser.</p>
                 </div>
 
                 <div class="wp-aspect-zoom">
                   <div class="upload-form-group wp-aspect-group">
-                    <label>Aspect ratio</label>
+                    <label data-translate="tool-aspect-ratio">Aspect ratio</label>
                     <div class="wp-seg" id="wpAspect">
                       <button type="button" data-aspect="16:9" class="active">16:9</button>
                       <button type="button" data-aspect="16:10">16:10</button>
                       <button type="button" data-aspect="21:9">21:9</button>
                       <button type="button" data-aspect="4:3">4:3</button>
-                      <button type="button" data-aspect="custom">Custom</button>
+                      <button type="button" data-aspect="custom" data-translate="tool-custom">Custom</button>
                     </div>
                     <div class="wp-custom-aspect" id="wpCustomAspect" style="display:none;">
                       <input type="number" id="wpCustomW" class="md3-field" min="1" max="100" value="16">
@@ -156,12 +157,12 @@
                       </button>
                     </div>
                     <div class="wp-trim-stats">
-                      <div><span>Start</span><strong id="wpTrimStartTxt">0:00.0</strong></div>
-                      <div><span>Length</span><strong id="wpTrimLenTxt">0.0s</strong></div>
-                      <div><span>End</span><strong id="wpTrimEndTxt">0:00.0</strong></div>
+                      <div><span data-translate="tool-start">Start</span><strong id="wpTrimStartTxt">0:00.0</strong></div>
+                      <div><span data-translate="tool-length">Length</span><strong id="wpTrimLenTxt">0.0s</strong></div>
+                      <div><span data-translate="tool-end">End</span><strong id="wpTrimEndTxt">0:00.0</strong></div>
                     </div>
                   </div>
-                  <p class="upload-form-hint">Drag the edge handles to choose the part to keep, click the timeline to
+                  <p class="upload-form-hint" data-translate="tool-trim-hint">Drag the edge handles to choose the part to keep, click the timeline to
                     jump to a
                     moment. Arrow keys fine-tune a focused handle. Short clips (10–30s) keep the VPK small.</p>
                 </div>
@@ -203,7 +204,7 @@
                           <span class="wp-val" id="wpWaveCountVal">16</span>
                         </div>
                         <div class="wp-fx-row wp-fx-sub">
-                          <span class="wp-fx-sublabel">Direction</span>
+                          <span class="wp-fx-sublabel" data-translate="tool-direction">Direction</span>
                           <select id="wpWaveDir" class="settings-select" data-fx="waveDir">
                             <option value="vertical" selected>Vertical</option>
                             <option value="horizontal">Horizontal</option>
@@ -356,7 +357,7 @@
                     </select>
                   </div>
                   <div class="upload-form-group">
-                    <label for="wpPakTrigger">VPK number</label>
+                    <label for="wpPakTrigger" data-translate="tool-vpk-number">VPK number</label>
                     <select id="wpPak" class="settings-select">
                       <option value="02" selected>02</option>
                     </select>
@@ -369,7 +370,7 @@
                 <div class="upload-submit-row">
                   <button type="button" class="upload-submit-btn" id="wpGenerate" disabled>
                     <span class="upload-submit-icon material-symbols-rounded" id="wpGenIcon">movie_edit</span>
-                    <span class="upload-submit-text" id="wpGenText">Create VPK</span>
+                    <span class="upload-submit-text" id="wpGenText" data-translate="tool-create-vpk">Create VPK</span>
                   </button>
                   <div class="upload-progress-wrap" id="wpProgressWrap" style="display:none;">
                     <m3e-linear-progress-indicator id="wpProgressBar" variant="wavy" value="0"
@@ -383,12 +384,12 @@
 
             <div class="upload-preview-panel">
               <div class="upload-preview-inner">
-                <h2 class="info-modal-title upload-preview-title">Preview</h2>
+                <h2 class="info-modal-title upload-preview-title" data-translate="tool-preview">Preview</h2>
                 <div class="wp-workspace" id="wpWorkspace">
                   <div class="wp-drop" id="wpDrop">
                     <span class="material-symbols-rounded">add_photo_alternate</span>
                     <p>Drop an image, GIF or video here</p>
-                    <p class="wp-drop-sub">or use the file picker on the left</p>
+                    <p class="wp-drop-sub" data-translate="tool-drop-picker">or use the file picker on the left</p>
                   </div>
                   <div class="wp-stage-wrap">
                     <div class="wp-stage" id="wpStage">
@@ -419,14 +420,14 @@
                   </div>
                   <button type="button" class="upload-submit-btn" id="wpDownload" style="display:none;">
                     <span class="upload-submit-icon material-symbols-rounded">download</span>
-                    <span class="upload-submit-text">Download</span>
+                    <span class="upload-submit-text" data-translate="tool-download">Download</span>
                   </button>
                 </div>
 
                 <div class="upload-preview-log" id="wpLog" aria-live="polite" aria-relevant="additions">
                   <div class="upload-preview-log-header">
                     <span class="material-symbols-rounded upload-preview-log-icon">terminal</span>
-                    <span class="upload-preview-log-title">Activity</span>
+                    <span class="upload-preview-log-title" data-translate="tool-activity">Activity</span>
                   </div>
                   <div class="upload-preview-log-body" id="wpLogBody"></div>
                 </div>
@@ -437,11 +438,11 @@
         <section id="cursorModal" class="tool-panel cr-modal" role="tabpanel" aria-labelledby="tab-cursors" hidden
           aria-hidden="true">
           <div class="cr-head">
-            <h2 class="info-modal-title">Cursor Creator</h2>
+            <h2 class="info-modal-title" data-translate="tool-cursors-title">Cursor Creator</h2>
           </div>
           <div class="cr-body">
             <aside class="cr-col">
-              <div class="cr-list-head"><span>Cursors</span><span id="crCount">0 / 15</span></div>
+              <div class="cr-list-head"><span data-translate="tool-cursors">Cursors</span><span id="crCount">0 / 15</span></div>
               <div class="cr-list" id="crList"></div>
             </aside>
 
@@ -452,11 +453,11 @@
                 </div>
                 <div class="cr-row">
                   <button type="button" class="cr-btn primary" id="crChoose"><span
-                      class="material-symbols-rounded">image</span>Choose image</button>
+                      class="material-symbols-rounded">image</span><span data-translate="tool-choose-image">Choose image</span></button>
                   <button type="button" class="cr-btn" id="crReset"><span
-                      class="material-symbols-rounded">restart_alt</span>Reset</button>
+                      class="material-symbols-rounded">restart_alt</span data-translate="tool-reset">Reset</button>
                   <button type="button" class="cr-btn" id="crRemove"><span
-                      class="material-symbols-rounded">delete</span>Remove</button>
+                      class="material-symbols-rounded">delete</span data-translate="tool-remove">Remove</button>
                   <button type="button" class="cr-btn" id="crImgAll"><span
                       class="material-symbols-rounded">collections</span>One image for all</button>
                 </div>
@@ -483,7 +484,7 @@
                 </div>
                 <div class="cr-ghost-row">
                   <label class="settings-toggle-label">
-                    <span class="cr-ghost-text"><strong>Show original cursor</strong><small>Faded guide for size and
+                    <span class="cr-ghost-text"><strong data-translate="tool-show-original">Show original cursor</strong><small>Faded guide for size and
                         position.</small></span>
                     <input type="checkbox" id="crGhostToggle" class="settings-toggle-input" checked>
                     <span class="settings-toggle-track"></span>
@@ -496,20 +497,20 @@
 
             <aside class="cr-col cr-col-side">
               <div class="cr-card grow-a">
-                <h3>Preview</h3>
+                <h3 data-translate="tool-preview">Preview</h3>
                 <div class="cr-test" id="crTest">
-                  <span class="cr-test-hint">Hover to preview cursor</span>
+                  <span class="cr-test-hint" data-translate="tool-hover-preview">Hover to preview cursor</span>
                 </div>
               </div>
               <div class="cr-card grow-b">
-                <h3>Activity</h3>
+                <h3 data-translate="tool-activity">Activity</h3>
                 <div class="upload-preview-log-body cr-log" id="crLog"></div>
               </div>
             </aside>
           </div>
           <div class="cr-foot">
             <div class="cr-name">
-              <label for="crName">Name</label>
+              <label for="crName" data-translate="tool-name">Name</label>
               <input type="text" id="crName" maxlength="48" value="My Cursor" placeholder="My Cursor">
             </div>
             <div class="cr-status" id="crStatus"></div>
@@ -517,24 +518,24 @@
               <span class="material-symbols-rounded">check_circle</span>
               <div><strong id="crResultText"></strong>Unpack and run Install.bat</div>
               <button type="button" class="cr-btn primary" id="crDownload"><span
-                  class="material-symbols-rounded">download</span>Download</button>
+                  class="material-symbols-rounded">download</span data-translate="tool-download">Download</button>
             </div>
             <button type="button" class="cr-btn primary" id="crGenerate" disabled><span
-                class="material-symbols-rounded">folder_zip</span>Create archive</button>
+                class="material-symbols-rounded">folder_zip</span data-translate="tool-create-archive">Create archive</button>
           </div>
         </section>
         <section id="localeModal" class="tool-panel lc-modal" role="tabpanel" aria-labelledby="tab-localization" hidden
           aria-hidden="true">
           <div class="lc-inner">
             <div class="lc-head">
-              <h2 class="info-modal-title">Localization Editor</h2>
+              <h2 class="info-modal-title" data-translate="tool-localization-title">Localization Editor</h2>
               <p class="lc-status" id="lcStatus"></p>
             </div>
 
             <div class="lc-bar" id="lcBar">
-              <div class="lc-field"><span>Language</span><select id="lcLang" class="settings-select"
+              <div class="lc-field"><span data-translate="tool-localization-language">Language</span><select id="lcLang" class="settings-select"
                   aria-label="Language"></select></div>
-              <div class="lc-field"><span>File</span><select id="lcFile" class="settings-select"
+              <div class="lc-field"><span data-translate="tool-file">File</span><select id="lcFile" class="settings-select"
                   aria-label="File"></select>
               </div>
               <input type="search" id="lcSearch" class="lc-search" placeholder="Search by key or text…"
@@ -542,10 +543,10 @@
               <label class="lc-check"><input type="checkbox" id="lcOnlyMod"> Changed only</label>
             </div>
 
-            <div class="lc-saved" id="lcSaved" hidden><span>Saved:</span><span id="lcSavedList"></span></div>
+            <div class="lc-saved" id="lcSaved" hidden><span data-translate="tool-saved">Saved:</span><span id="lcSavedList"></span></div>
             <div class="lc-banner" id="lcBanner" hidden>
               <span id="lcBannerText"></span>
-              <button type="button" class="lc-btn tonal" id="lcUpdate">Update my file</button>
+              <button type="button" class="lc-btn tonal" id="lcUpdate" data-translate="tool-update-file">Update my file</button>
             </div>
 
             <div class="lc-list" id="lcList"></div>
@@ -553,10 +554,10 @@
             <div class="lc-footer">
               <span class="lc-count" id="lcCount"></span>
               <span class="grow"></span>
-              <button type="button" class="lc-btn tonal" id="lcReset" disabled>Reset file</button>
+              <button type="button" class="lc-btn tonal" id="lcReset" disabled data-translate="tool-reset-file">Reset file</button>
               <label>VPK <input type="text" id="lcPak" class="lc-pak" inputmode="numeric" maxlength="2"
                   autocomplete="off" spellcheck="false" value="03"></label>
-              <button type="button" class="lc-btn" id="lcBuild">Build VPK</button>
+              <button type="button" class="lc-btn" id="lcBuild" data-translate="tool-build-vpk">Build VPK</button>
             </div>
           </div>
         </section>
@@ -565,11 +566,11 @@
           aria-hidden="true">
           <div class="fc-body">
             <div class="fc-form">
-              <h2 class="info-modal-title">Font Changer</h2>
+              <h2 class="info-modal-title" data-translate="tool-fonts-title">Font Changer</h2>
 
               <div class="fc-row">
                 <div class="upload-form-group">
-                  <label for="fnMainFile">Interface font</label>
+                  <label for="fnMainFile" data-translate="tool-interface-font">Interface font</label>
                   <div class="md3-file-field" id="fnMainField">
                     <input type="file" id="fnMainFile" accept=".ttf,.otf,.woff">
                     <label for="fnMainFile" class="md3-file-field-btn">
@@ -577,11 +578,11 @@
                       <span id="fnMainLabel">Choose font…</span>
                     </label>
                   </div>
-                  <p class="upload-form-hint">Replaces Radiance, the main interface font.</p>
+                  <p class="upload-form-hint" data-translate="tool-font-radiance">Replaces Radiance, the main interface font.</p>
                   <div class="fc-meta" id="fnMainMeta"></div>
                 </div>
                 <div class="upload-form-group" id="fnTitleGroup">
-                  <label for="fnTitleFile">Title font</label>
+                  <label for="fnTitleFile" data-translate="tool-title-font">Title font</label>
                   <div class="md3-file-field" id="fnTitleField">
                     <input type="file" id="fnTitleFile" accept=".ttf,.otf,.woff">
                     <label for="fnTitleFile" class="md3-file-field-btn">
@@ -589,13 +590,13 @@
                       <span id="fnTitleLabel">Choose font…</span>
                     </label>
                   </div>
-                  <p class="upload-form-hint">Replaces Reaver, used for hero names and headings.</p>
+                  <p class="upload-form-hint" data-translate="tool-font-reaver">Replaces Reaver, used for hero names and headings.</p>
                   <div class="fc-meta" id="fnTitleMeta"></div>
                 </div>
               </div>
 
               <label class="settings-toggle-label">
-                <span class="cr-ghost-text"><strong>Same font for titles</strong><small>Use the interface font instead
+                <span class="cr-ghost-text"><strong data-translate="tool-same-font">Same font for titles</strong><small>Use the interface font instead
                     of Reaver
                     too.</small></span>
                 <input type="checkbox" id="fnSame" class="settings-toggle-input" checked>
@@ -604,12 +605,12 @@
 
               <div class="fc-row fc-bottom">
                 <div class="upload-form-group">
-                  <label for="fnName">Archive name</label>
+                  <label for="fnName" data-translate="tool-archive-name">Archive name</label>
                   <input type="text" id="fnName" class="fc-name-input" value="My Font" maxlength="48" autocomplete="off"
                     spellcheck="false">
                 </div>
                 <div class="upload-form-group">
-                  <label for="fnSample">Preview text</label>
+                  <label for="fnSample" data-translate="tool-preview-text">Preview text</label>
                   <input type="text" id="fnSample" class="fc-sample" autocomplete="off" spellcheck="false">
                 </div>
               </div>
@@ -619,11 +620,11 @@
                 <div class="fc-btn-row">
                   <button type="button" class="upload-submit-btn" id="fnGenerate" disabled>
                     <span class="upload-submit-icon material-symbols-rounded">font_download</span>
-                    <span class="upload-submit-text">Create archive</span>
+                    <span class="upload-submit-text" data-translate="tool-create-archive">Create archive</span>
                   </button>
                   <button type="button" class="upload-submit-btn fc-download-btn" id="fnDownload">
                     <span class="upload-submit-icon material-symbols-rounded">download</span>
-                    <span class="upload-submit-text">Download</span>
+                    <span class="upload-submit-text" data-translate="tool-download">Download</span>
                   </button>
                   <div class="fc-result" id="fnResult">
                     <div><strong id="fnResultText"></strong>Run Install.bat inside the archive.</div>
@@ -633,21 +634,21 @@
             </div>
 
             <aside class="fc-side">
-              <h3 class="upload-preview-title">Preview</h3>
+              <h3 class="upload-preview-title" data-translate="tool-preview">Preview</h3>
               <div class="fc-pv empty" id="fnPvMain">
-                <span class="fc-pv-title">Interface</span>
+                <span class="fc-pv-title" data-translate="tool-interface">Interface</span>
                 <div class="fc-pv-line big"></div>
                 <div class="fc-pv-line small"></div>
               </div>
               <div class="fc-pv empty" id="fnPvTitle">
-                <span class="fc-pv-title">Titles</span>
+                <span class="fc-pv-title" data-translate="tool-titles">Titles</span>
                 <div class="fc-pv-line big"></div>
                 <div class="fc-pv-line small"></div>
               </div>
               <div class="upload-preview-log">
                 <div class="upload-preview-log-header">
                   <span class="material-symbols-rounded upload-preview-log-icon">terminal</span>
-                  <span class="upload-preview-log-title">Activity</span>
+                  <span class="upload-preview-log-title" data-translate="tool-activity">Activity</span>
                 </div>
                 <div class="upload-preview-log-body" id="fnLog"></div>
               </div>
@@ -663,9 +664,9 @@
                 <h2 class="info-modal-title upload-form-title" id="bnTitle">Banner Editor <span
                     class="bn-beta">BETA</span></h2>
                 <div class="bn-seg" id="bnSide">
-                  <button type="button" data-side="radiant" class="active">Radiant <i class="bn-dot"
+                  <button type="button" data-side="radiant" class="active"><span data-translate="tool-radiant">Radiant</span> <i class="bn-dot"
                       data-dot="radiant"></i></button>
-                  <button type="button" data-side="dire">Dire <i class="bn-dot" data-dot="dire"></i></button>
+                  <button type="button" data-side="dire"><span data-translate="tool-dire">Dire</span> <i class="bn-dot" data-dot="dire"></i></button>
                 </div>
                 <span id="bnSideName" hidden></span>
 
@@ -678,13 +679,13 @@
                 </div>
 
                 <div class="bn-seg bn-seg-sm" id="bnMode">
-                  <button type="button" data-mode="fit" class="active">Fit</button>
-                  <button type="button" data-mode="raw">Full texture</button>
+                  <button type="button" data-mode="fit" class="active" data-translate="tool-banner-fit">Fit</button>
+                  <button type="button" data-mode="raw" data-translate="tool-banner-raw">Full texture</button>
                 </div>
                 <p id="bnModeHint" hidden></p>
 
                 <div class="bn-fit-only">
-                  <label for="bnZoom">Size <span class="bn-val" id="bnZoomVal">100%</span></label>
+                  <label for="bnZoom"><span data-translate="tool-size">Size</span> <span class="bn-val" id="bnZoomVal">100%</span></label>
                   <div class="bn-zoom-row">
                     <input type="range" id="bnZoom" min="20" max="400" value="100" step="1">
                     <button type="button" class="settings-action-btn bn-mini" id="bnReset"
@@ -696,22 +697,22 @@
 
                 <div class="bn-clear-row">
                   <button type="button" class="bn-chip" id="bnClear" disabled>
-                    <span class="material-symbols-rounded">delete</span> <span id="bnClearText">Image</span>
+                    <span class="material-symbols-rounded">delete</span> <span id="bnClearText" data-translate="tool-image">Image</span>
                   </button>
                   <button type="button" class="bn-chip" id="bnClearTpl" disabled>
-                    <span class="material-symbols-rounded">layers_clear</span> Template
+                    <span class="material-symbols-rounded">layers_clear</span> <span data-translate="tool-template">Template</span>
                   </button>
                 </div>
 
                 <label class="bn-check">
                   <input type="checkbox" id="bnSeasonal" checked>
-                  <span>All maps</span>
+                  <span data-translate="tool-all-maps">All maps</span>
                 </label>
 
                 <div class="bn-models-option">
                   <label class="bn-check">
                     <input type="checkbox" id="bnIncludeModels">
-                    <span>Include standard banner models</span>
+                    <span data-translate="tool-standard-models">Include standard banner models</span>
                   </label>
                   <p class="bn-models-note">
                     If you use Darkpoly or the Minify landscape, enable this option.
@@ -720,17 +721,17 @@
                 </div>
 
                 <details class="bn-more-settings" open>
-                  <summary>Advanced</summary>
+                  <summary data-translate="tool-advanced">Advanced</summary>
                   <div class="bn-grid-2">
                     <div>
-                      <label for="bnFormat">Format</label>
+                      <label for="bnFormat" data-translate="tool-format">Format</label>
                       <select id="bnFormat" class="settings-select">
                         <option value="dxt5" selected>Default</option>
                         <option value="rgba8888">Lossless</option>
                       </select>
                     </div>
                     <div>
-                      <label for="bnPak">VPK number</label>
+                      <label for="bnPak" data-translate="tool-vpk-number">VPK number</label>
                       <select id="bnPak" class="settings-select"></select>
                     </div>
                   </div>
@@ -739,17 +740,17 @@
             </div>
 
             <div class="bn-gallery-panel">
-              <h2 class="info-modal-title upload-preview-title">Templates</h2>
+              <h2 class="info-modal-title upload-preview-title" data-translate="tool-templates">Templates</h2>
               <div class="bn-gallery" id="bnGallery">Loading…</div>
             </div>
 
             <div class="upload-preview-panel bn-preview-panel">
               <div class="upload-preview-inner">
                 <div class="bn-preview-head">
-                  <h2 class="info-modal-title upload-preview-title">Preview</h2>
+                  <h2 class="info-modal-title upload-preview-title" data-translate="tool-preview">Preview</h2>
                   <div class="bn-seg bn-seg-sm" id="bnView">
-                    <button type="button" data-view="banner" class="active">Banners</button>
-                    <button type="button" data-view="atlas">Texture</button>
+                    <button type="button" data-view="banner" class="active" data-translate="tool-banners">Banners</button>
+                    <button type="button" data-view="atlas" data-translate="tool-texture">Texture</button>
                   </div>
                 </div>
 
@@ -769,13 +770,13 @@
                   </div>
                   <button type="button" class="upload-submit-btn" id="bnDownload">
                     <span class="upload-submit-icon material-symbols-rounded">download</span>
-                    <span class="upload-submit-text">Download</span>
+                    <span class="upload-submit-text" data-translate="tool-download">Download</span>
                   </button>
                 </div>
                 <div class="upload-submit-row">
                   <button type="button" class="upload-submit-btn" id="bnGenerate" disabled>
                     <span class="upload-submit-icon material-symbols-rounded" id="bnGenIcon">flag</span>
-                    <span class="upload-submit-text" id="bnGenText">Create VPK</span>
+                    <span class="upload-submit-text" id="bnGenText" data-translate="tool-create-vpk">Create VPK</span>
                   </button>
                   <div class="upload-progress-wrap" id="bnProgressWrap" style="display:none;">
                     <m3e-linear-progress-indicator id="bnProgressBar" variant="wavy" value="0"
@@ -794,32 +795,32 @@
 
             <div class="upload-form-panel">
               <div class="upload-form-panel-inner bn-form">
-                <h2 class="info-modal-title upload-form-title" id="lgTitle">Logo Editor <span
+                <h2 class="info-modal-title upload-form-title" id="lgTitle"><span data-translate="tool-logos-title">Logo Editor</span> <span
                     class="bn-beta">BETA</span></h2>
-                <p class="lg-note">Choose a picture for Radiant and Dire</p>
+                <p class="lg-note" data-translate="tool-logo-note">Choose a picture for Radiant and Dire</p>
 
                 <div class="lg-pick">
-                  <span class="lg-pick-title">Radiant</span>
+                  <span class="lg-pick-title" data-translate="tool-radiant">Radiant</span>
                   <div class="md3-file-field">
                     <input type="file" id="lgFileRadiant" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp">
                     <label for="lgFileRadiant" class="md3-file-field-btn">
                       <span class="material-symbols-rounded">upload_file</span>
-                      <span id="lgLabelRadiant">Choose image…</span>
+                      <span id="lgLabelRadiant" data-translate="tool-choose-file">Choose image…</span>
                     </label>
                   </div>
                   <button type="button" class="settings-action-btn bn-mini" id="lgClearRadiant" title="Remove" disabled>
                     <span class="material-symbols-rounded">delete</span>
                   </button>
                   <div class="lg-adjust" id="lgAdjustRadiant" hidden>
-                    <label>Zoom<input type="range" id="lgZoomRadiant" min="100" max="800" value="100"
+                    <label><span data-translate="tool-zoom">Zoom</span><input type="range" id="lgZoomRadiant" min="100" max="800" value="100"
                         aria-label="Radiant Zoom"></label>
-                    <label>Left / right<input type="range" id="lgXRadiant" min="-100" max="100" value="0"
+                    <label><span data-translate="tool-left-right">Left / right</span><input type="range" id="lgXRadiant" min="-100" max="100" value="0"
                         aria-label="Radiant Left / right"></label>
-                    <label>Up / down<input type="range" id="lgYRadiant" min="-100" max="100" value="0"
+                    <label><span data-translate="tool-up-down">Up / down</span><input type="range" id="lgYRadiant" min="-100" max="100" value="0"
                         aria-label="Radiant Up / down"></label>
-                    <label>Relief<input type="range" id="lgReliefRadiant" min="0" max="200" value="100"
+                    <label><span data-translate="tool-relief">Relief</span><input type="range" id="lgReliefRadiant" min="0" max="200" value="100"
                         aria-label="Radiant Relief"></label>
-                    <label>Glow<input type="range" id="lgGlowRadiant" min="0" max="200" value="100"
+                    <label><span data-translate="tool-glow">Glow</span><input type="range" id="lgGlowRadiant" min="0" max="200" value="100"
                         aria-label="Radiant Glow"></label>
                     <button type="button" class="settings-action-btn bn-mini" id="lgResetRadiant"><span
                         class="material-symbols-rounded">restart_alt</span></button>
@@ -827,27 +828,27 @@
                 </div>
 
                 <div class="lg-pick">
-                  <span class="lg-pick-title">Dire</span>
+                  <span class="lg-pick-title" data-translate="tool-dire">Dire</span>
                   <div class="md3-file-field">
                     <input type="file" id="lgFileDire" accept="image/png,image/jpeg,image/webp,image/gif,image/bmp">
                     <label for="lgFileDire" class="md3-file-field-btn">
                       <span class="material-symbols-rounded">upload_file</span>
-                      <span id="lgLabelDire">Choose image…</span>
+                      <span id="lgLabelDire" data-translate="tool-choose-file">Choose image…</span>
                     </label>
                   </div>
                   <button type="button" class="settings-action-btn bn-mini" id="lgClearDire" title="Remove" disabled>
                     <span class="material-symbols-rounded">delete</span>
                   </button>
                   <div class="lg-adjust" id="lgAdjustDire" hidden>
-                    <label>Zoom<input type="range" id="lgZoomDire" min="100" max="800" value="100"
+                    <label><span data-translate="tool-zoom">Zoom</span><input type="range" id="lgZoomDire" min="100" max="800" value="100"
                         aria-label="Dire Zoom"></label>
-                    <label>Left / right<input type="range" id="lgXDire" min="-100" max="100" value="0"
+                    <label><span data-translate="tool-left-right">Left / right</span><input type="range" id="lgXDire" min="-100" max="100" value="0"
                         aria-label="Dire Left / right"></label>
-                    <label>Up / down<input type="range" id="lgYDire" min="-100" max="100" value="0"
+                    <label><span data-translate="tool-up-down">Up / down</span><input type="range" id="lgYDire" min="-100" max="100" value="0"
                         aria-label="Dire Up / down"></label>
-                    <label>Relief<input type="range" id="lgReliefDire" min="0" max="200" value="100"
+                    <label><span data-translate="tool-relief">Relief</span><input type="range" id="lgReliefDire" min="0" max="200" value="100"
                         aria-label="Dire Relief"></label>
-                    <label>Glow<input type="range" id="lgGlowDire" min="0" max="200" value="100"
+                    <label><span data-translate="tool-glow">Glow</span><input type="range" id="lgGlowDire" min="0" max="200" value="100"
                         aria-label="Dire Glow"></label>
                     <button type="button" class="settings-action-btn bn-mini" id="lgResetDire"><span
                         class="material-symbols-rounded">restart_alt</span></button>
@@ -859,12 +860,12 @@
             <div class="upload-preview-panel bn-preview-panel">
               <div class="upload-preview-inner">
                 <div class="bn-preview-head">
-                  <h2 class="info-modal-title upload-preview-title">Preview</h2>
+                  <h2 class="info-modal-title upload-preview-title" data-translate="tool-preview">Preview</h2>
                 </div>
 
                 <div class="bn-stage" id="lgStage">
                   <canvas id="lgCanvas" width="960" height="720"></canvas>
-                  <span class="lg-tag lg-tag-l">Radiant</span><span class="lg-tag lg-tag-r">Dire</span>
+                  <span class="lg-tag lg-tag-l" data-translate="tool-radiant">Radiant</span><span class="lg-tag lg-tag-r" data-translate="tool-dire">Dire</span>
                   <div class="bn-drop" id="lgDrop">
                     <span class="material-symbols-rounded">add_photo_alternate</span>
                     <p>Drop an image on Radiant or Dire</p>
@@ -882,13 +883,13 @@
                   </div>
                   <button type="button" class="upload-submit-btn" id="lgDownload">
                     <span class="upload-submit-icon material-symbols-rounded">download</span>
-                    <span class="upload-submit-text">Download</span>
+                    <span class="upload-submit-text" data-translate="tool-download">Download</span>
                   </button>
                 </div>
                 <div class="upload-submit-row">
                   <button type="button" class="upload-submit-btn" id="lgGenerate" disabled>
                     <span class="upload-submit-icon material-symbols-rounded" id="lgGenIcon">flag</span>
-                    <span class="upload-submit-text" id="lgGenText">Create VPK</span>
+                    <span class="upload-submit-text" id="lgGenText" data-translate="tool-create-vpk">Create VPK</span>
                   </button>
                   <div class="upload-progress-wrap" id="lgProgressWrap" style="display:none;">
                     <m3e-linear-progress-indicator id="lgProgressBar" variant="wavy" value="0"
@@ -903,13 +904,19 @@
         </section>
         <div class="tools-panel-loader" id="toolLoader" hidden>
           <m3e-loading-indicator variant="contained" aria-label="Loading tool"></m3e-loading-indicator>
-          <span id="toolLoaderText">Preparing tool…</span>
+          <span id="toolLoaderText" data-translate="tool-preparing">Preparing tool…</span>
         </div>
       </div>
     </main>
   </div>
 
   <div class="tools-toast-region" id="toolToastRegion" aria-live="polite"></div>
+  <script>
+    fetch('assets/data/constants.json')
+      .then(response => response.ok ? response.json() : Promise.reject(new Error('Could not load translations')))
+      .then(constants => window.i18n?.ready(constants))
+      .catch(error => console.error('Tool translations failed to load:', error));
+  </script>
   <script src="assets/tools/tools-page.js"></script>
 </body>
 

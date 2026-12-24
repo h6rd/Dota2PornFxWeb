@@ -142,7 +142,7 @@
     if (!toastRegion) return;
     const toast = document.createElement('div');
     toast.className = 'tools-toast';
-    toast.textContent = String(message);
+    toast.textContent = window.t ? window.t(String(message), String(message)) : String(message);
     toastRegion.appendChild(toast);
     setTimeout(() => {
       toast.style.opacity = '0';
@@ -160,7 +160,7 @@
     indicator.setAttribute('variant', 'contained');
     indicator.setAttribute('aria-label', 'Loading tool');
     const label = document.createElement('span');
-    label.textContent = text;
+    label.textContent = window.t ? window.t(text, text) : text;
     loader.append(indicator, label);
   }
 
@@ -170,13 +170,13 @@
     loader.classList.add('is-error');
     loader.innerHTML = '';
     const title = document.createElement('strong');
-    title.textContent = 'Could not load ' + TOOLS[id].title;
+    title.textContent = (window.t ? window.t('Could not load ', 'Could not load ') : 'Could not load ') + (window.t ? window.t('tool-' + id + '-title', TOOLS[id].title) : TOOLS[id].title);
     const detail = document.createElement('span');
-    detail.textContent = String((error && error.message) || error || 'Please check your connection and try again.');
+    detail.textContent = window.t ? window.t(String((error && error.message) || error || 'Please check your connection and try again.'), String((error && error.message) || error || 'Please check your connection and try again.')) : String((error && error.message) || error || 'Please check your connection and try again.');
     const retry = document.createElement('button');
     retry.type = 'button';
     retry.className = 'tools-retry-btn';
-    retry.textContent = 'Try again';
+    retry.textContent = window.t ? window.t('Try again', 'Try again') : 'Try again';
     retry.addEventListener('click', () => {
       toolCache.delete(id);
       loadAndOpen(id, ++loadToken);
@@ -284,7 +284,7 @@
       hideLoader();
       openTool(id).catch((error) => {
         console.error(error);
-        showToast('Could not reopen ' + TOOLS[id].title + '.');
+        showToast((window.t ? window.t('Could not reopen ', 'Could not reopen ') : 'Could not reopen ') + TOOLS[id].title + '.');
       });
     } else {
       loadAndOpen(id, token);
@@ -412,6 +412,15 @@
 
   window.addEventListener('popstate', () => selectTool(idFromHash(), { updateHash: false }));
   window.addEventListener('hashchange', () => selectTool(idFromHash(), { updateHash: false }));
+  document.addEventListener('i18n:change', () => {
+    const activeTab = tab(current || DEFAULT_TOOL);
+    const activePanel = panel(current || DEFAULT_TOOL);
+    if (activeTab) activeTab.setAttribute('aria-label', window.t(`tool-${current}-title`, activeTab.getAttribute('aria-label')));
+    if (activePanel) {
+      const title = activePanel.querySelector('.upload-form-title, .info-modal-title');
+      if (title && title.dataset.translate) title.textContent = window.t(title.dataset.translate, title.textContent);
+    }
+  });
 
   window.showToast = showToast;
   window.ToolsPage = {

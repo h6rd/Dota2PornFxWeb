@@ -36,19 +36,21 @@
   let resultName = '';
 
   function log(msg, kind) {
+    const raw = msg || ''; if (window.t) msg = window.t(msg, msg);
     const row = document.createElement('div');
     row.className = 'upload-preview-log-entry' + (kind ? ' ' + kind : '');
     const ic = document.createElement('span');
     ic.className = 'material-symbols-rounded';
     ic.textContent = kind === 'error' ? 'error' : kind === 'success' ? 'check_circle' : 'chevron_right';
     const tx = document.createElement('span');
-    tx.textContent = msg;
+    tx.textContent = msg; tx.dataset.i18nRaw = raw;
     row.append(ic, tx);
     el.log.appendChild(row);
     el.log.scrollTop = el.log.scrollHeight;
   }
 
   function setStatus(msg, kind) {
+    const raw = msg || ''; if (el.status) el.status.dataset.i18nRaw = raw; if (msg && window.t) msg = window.t(msg, msg);
     el.status.textContent = msg || '';
     el.status.className = 'cr-status' + (kind ? ' ' + kind : '');
   }
@@ -681,6 +683,11 @@
     syncControls();
     renderAll();
   }
+
+  document.addEventListener('i18n:change', () => {
+    document.querySelectorAll('[data-i18n-raw]').forEach((node) => { node.textContent = window.t ? window.t(node.dataset.i18nRaw, node.dataset.i18nRaw) : node.dataset.i18nRaw; });
+    document.querySelectorAll('[data-i18nRaw]').forEach((node) => { node.textContent = window.t ? window.t(node.dataset.i18nRaw, node.dataset.i18nRaw) : node.dataset.i18nRaw; });
+  });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();

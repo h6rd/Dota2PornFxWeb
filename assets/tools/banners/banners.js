@@ -147,15 +147,17 @@
   const iw = (img) => img.naturalWidth || img.width;
   const ih = (img) => img.naturalHeight || img.height;
 
-  function toast(msg) { if (typeof window.showToast === 'function') window.showToast(msg); else console.warn(msg); }
-  function setStatus(msg, kind) { el.status.textContent = msg || ''; el.status.className = 'upload-status bn-status' + (kind ? ' upload-status-' + kind : ''); }
+  function toast(msg) { if (window.t) msg = window.t(msg, msg); if (typeof window.showToast === 'function') window.showToast(msg); else console.warn(msg); }
+  function setStatus(msg, kind) {
+    const raw = msg || ''; if (el.status) el.status.dataset.i18nRaw = raw; if (msg && window.t) msg = window.t(msg, msg); el.status.textContent = msg || ''; el.status.className = 'upload-status bn-status' + (kind ? ' upload-status-' + kind : ''); }
   function logLine(msg, kind) {
+    if (msg && window.t) msg = window.t(msg, msg);
     if (!el.logBody) return;
     const row = document.createElement('div');
     row.className = 'upload-preview-log-entry ' + (kind || '');
     row.innerHTML = '<span class="material-symbols-rounded">' +
       ({ info: 'info', success: 'check_circle', error: 'error', warn: 'warning' }[kind] || 'chevron_right') + '</span><span></span>';
-    row.lastChild.textContent = msg;
+    row.lastChild.textContent = msg; row.lastChild.dataset.i18nRaw = raw;
     el.logBody.appendChild(row);
     el.logBody.scrollTop = el.logBody.scrollHeight;
   }
@@ -704,7 +706,7 @@ void main() {
     el.sideBtns.forEach(b => b.classList.toggle('active', b.dataset.side === S.side));
     for (const s of SIDES) { const d = el.dots[s]; if (d) d.classList.toggle('on', used(S.sides[s])); }
     el.sideName.textContent = LABEL[S.side];
-    el.fileLabel.textContent = sd.name || 'Choose image…';
+    el.fileLabel.textContent = sd.name || (window.t ? window.t('Choose image…', 'Choose image…') : 'Choose image…');
     el.modeBtns.forEach(b => b.classList.toggle('active', b.dataset.mode === sd.mode));
     el.fitOnly.forEach(n => { n.style.display = sd.mode === 'fit' ? '' : 'none'; });
     el.modeHint.textContent = sd.mode === 'fit'
@@ -889,11 +891,11 @@ void main() {
       const res = await fetch(GALLERY + 'index.json', { cache: 'no-cache' });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const items = await res.json();
-      box.textContent = items.length ? '' : 'No presets yet.';
+      box.textContent = items.length ? '' : (window.t ? window.t('No presets yet.', 'No presets yet.') : 'No presets yet.');
       const PAGE = 24;
       let shown = 0;
       const more = document.createElement('button');
-      more.type = 'button'; more.className = 'bn-more'; more.textContent = 'Show more';
+      more.type = 'button'; more.className = 'bn-more'; more.textContent = window.t ? window.t('Show more', 'Show more') : 'Show more';
       const addPage = () => {
         more.remove();
         for (const it of items.slice(shown, shown + PAGE)) {
@@ -1208,6 +1210,11 @@ void main() {
     window.openBannerModal = open;
     window.pauseBannerTool = stopLoop;
   }
+
+  document.addEventListener('i18n:change', () => {
+    document.querySelectorAll('[data-i18n-raw]').forEach((node) => { node.textContent = window.t ? window.t(node.dataset.i18nRaw, node.dataset.i18nRaw) : node.dataset.i18nRaw; });
+    document.querySelectorAll('[data-i18nRaw]').forEach((node) => { node.textContent = window.t ? window.t(node.dataset.i18nRaw, node.dataset.i18nRaw) : node.dataset.i18nRaw; });
+  });
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
