@@ -45,9 +45,23 @@
   <link rel="stylesheet" type="text/css" media="screen" href="style.css" />
   <link rel="stylesheet" type="text/css" media="screen" href="assets/events.css" />
   <script src="assets/events.js" defer></script>
+  <link rel="stylesheet" href="assets/boot.css">
+  <noscript><style>.app-boot{display:none}</style></noscript>
 </head>
 
 <body>
+  <div class="app-boot" id="appBoot">
+    <m3e-shape name="9-sided-cookie" aria-hidden="true"></m3e-shape>
+    <m3e-shape name="soft-burst" aria-hidden="true"></m3e-shape>
+    <m3e-shape name="4-leaf-clover" aria-hidden="true"></m3e-shape>
+    <m3e-shape name="sunny" aria-hidden="true"></m3e-shape>
+    <div class="app-boot-content">
+      <m3e-loading-indicator variant="contained" aria-hidden="true"></m3e-loading-indicator>
+      <div class="app-boot-title" translate="no">Dota2PornFx</div>
+      <div class="app-boot-status" id="appBootStatus" role="status"></div>
+    </div>
+  </div>
+  <script src="assets/boot.js"></script>
   <m3e-theme id="appTheme" color="#7b00ff" variant="tonal-spot" scheme="dark"></m3e-theme>
   <script>window.syncM3eTheme && window.syncM3eTheme();</script>
   <ul class="lightrope" id="winterGarland" aria-hidden="true"></ul>

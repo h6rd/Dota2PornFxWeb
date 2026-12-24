@@ -12,7 +12,7 @@
         en: {
             back: 'Back', 'search-placeholder': 'Search mods...', 'search-hint-file': 'search by file name', 'search-hint-author': 'search by author',
             'all-categories': 'All categories', menu: 'Menu', notes: 'Notes', settings: 'Settings', cart: 'Cart', language: 'Language', close: 'Close',
-            'home-title': 'Dota 2 Mods', 'home-description': 'Browse and download community made mods for Dota 2', 'latest-updates': 'Latest updates',
+            'home-title': 'Dota2 Mods', 'home-description': 'Browse and download community made mods for Dota 2', 'latest-updates': 'Latest updates',
             'categories-title': 'Categories', 'sort-default': 'Default', 'sort-name': 'Name', 'sort-newest': 'Newest', 'no-results': 'No results found',
             'no-mods-available': 'No mods available in this category yet.', 'about-title': 'About this project',
             'about-welcome': 'Welcome!', 'about-text': 'A community catalogue of Dota 2 mods. Browse by category or search for something specific.',
@@ -36,7 +36,7 @@
         ru: {
             back: 'Назад', 'search-placeholder': 'Поиск модов...', 'search-hint-file': 'поиск по имени файла', 'search-hint-author': 'поиск по автору',
             'all-categories': 'Все категории', menu: 'Меню', notes: 'Заметки', settings: 'Настройки', cart: 'Корзина', language: 'Язык', close: 'Закрыть',
-            'home-title': 'Моды для Dota 2', 'home-description': 'Находите и скачивайте моды для Dota 2 от сообщества', 'latest-updates': 'Последние обновления',
+            'home-title': 'Моды для Dota2', 'home-description': 'Cкачивайте моды для Dota 2 от сообщества', 'latest-updates': 'Последние обновления',
             'categories-title': 'Категории', 'sort-default': 'По умолчанию', 'sort-name': 'По названию', 'sort-newest': 'Сначала новые', 'no-results': 'Ничего не найдено',
             'no-mods-available': 'В этой категории пока нет модов.', 'about-title': 'О проекте', 'about-welcome': 'Добро пожаловать!',
             'about-text': 'Каталог модов для Dota 2, созданных сообществом. Выбирайте категорию или найдите нужное через поиск.',

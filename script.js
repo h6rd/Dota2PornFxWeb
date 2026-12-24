@@ -2006,8 +2006,10 @@ function calculateItemsPerPage() {
 }
 
 let carouselBound = false;
+let fillCarousel = () => { };
 
 function getActiveTrack() {
+    fillCarousel();
     const compact = document.body.classList.contains('compact-category-view');
     return document.getElementById(compact ? 'carouselTrackCompact' : 'carouselTrack');
 }
@@ -2037,7 +2039,7 @@ function applyCarouselState(direction = 1) {
     const pos = Math.min(state.carouselPosition, cards.length - 1);
     const per = state.itemsPerPage;
 
-    const offset = cards[pos].offsetLeft - cards[0].offsetLeft;
+    const offset = pos ? cards[pos].offsetLeft - cards[0].offsetLeft : 0;
     track.style.transform = `translateX(${-offset}px)`;
 
     cards.forEach((card, i) => {
@@ -2064,47 +2066,70 @@ function moveCarousel(direction) {
     vibrate(10);
 }
 
+let carouselToggling = false;
+
 function toggleRecentlyAdded() {
+    const section = document.getElementById('recentlyAddedSection');
     const wrapper = document.querySelector('.carousel-wrapper');
     const collapseBtn = document.getElementById('collapseBtn');
     const categoriesTitle = document.getElementById('categoriesTitle');
-    const track = getActiveTrack();
     const header = document.querySelector('.recently-added-header');
     const controls = document.querySelector('.carousel-controls');
 
-    if (!wrapper || !track) return;
+    if (!section || !wrapper || carouselToggling) return;
+    carouselToggling = true;
 
-    state.isCollapsed = !state.isCollapsed;
+    const collapse = !state.isCollapsed;
+    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const spring = { duration: 340, easing: 'cubic-bezier(0.2, 0, 0, 1)' };
 
-    if (state.isCollapsed) {
-        const currentHeight = wrapper.scrollHeight;
-        wrapper.style.maxHeight = `${currentHeight}px`;
-        requestAnimationFrame(() => {
-            wrapper.classList.add('collapsed');
-            wrapper.style.maxHeight = '0px';
-            collapseBtn?.classList.add('collapsed');
-            header?.classList.add('collapsed');
-            controls?.classList.add('collapsed');
-        });
-        setTimeout(() => categoriesTitle?.classList.add('hidden'), 200);
-    } else {
-        categoriesTitle?.classList.remove('hidden');
-        const targetHeight = track.scrollHeight + 48;
-        wrapper.style.maxHeight = '0px';
-        requestAnimationFrame(() => {
-            wrapper.classList.remove('collapsed');
-            wrapper.style.maxHeight = `${targetHeight}px`;
-            collapseBtn?.classList.remove('collapsed');
-            header?.classList.remove('collapsed');
-            controls?.classList.remove('collapsed');
-        });
-        setTimeout(() => {
-            wrapper.style.maxHeight = '1000px';
-            if (controls) controls.style.maxHeight = '48px';
-        }, 400);
+    const roots = [];
+    for (let el = section; el && el !== document.body; el = el.parentElement) {
+        for (let next = el.nextElementSibling; next; next = next.nextElementSibling) {
+            if (next.offsetParent && getComputedStyle(next).position !== 'fixed') roots.push(next);
+        }
+    }
+    const anchor = roots.find(el => el !== categoriesTitle);
+    const before = anchor ? anchor.getBoundingClientRect().top : 0;
+    const frozen = [wrapper, header, categoriesTitle].filter(Boolean);
+    frozen.forEach(el => { el.style.transition = 'none'; });
+
+    state.isCollapsed = collapse;
+    wrapper.classList.toggle('collapsed', collapse);
+    wrapper.style.maxHeight = collapse ? '0px' : '';
+    collapseBtn?.classList.toggle('collapsed', collapse);
+    header?.classList.toggle('collapsed', collapse);
+    controls?.classList.toggle('collapsed', collapse);
+    categoriesTitle?.classList.toggle('hidden', collapse);
+    if (controls) controls.style.maxHeight = collapse ? '' : '48px';
+    if (!collapse) {
+        fillCarousel();
+        applyCarouselState(1);
+        updateCarouselButtons();
+        if (typeof updateCartButtons === 'function') updateCartButtons();
+        if (typeof refreshDownloadBadges === 'function') refreshDownloadBadges();
     }
 
-    localStorage.setItem('recentlyAddedCollapsed', state.isCollapsed.toString());
+    const delta = anchor ? before - anchor.getBoundingClientRect().top : 0;
+    if (smooth && delta) {
+        const reach = window.innerHeight + Math.abs(delta);
+        const visible = [];
+        const collect = el => {
+            const rect = el.getBoundingClientRect();
+            if (!rect.height || rect.top > reach || rect.bottom < -Math.abs(delta)) return;
+            if (rect.height > window.innerHeight / 2 && el.children.length) Array.from(el.children).forEach(collect);
+            else visible.push(el);
+        };
+        roots.forEach(collect);
+        visible.forEach(el => el.animate([{ translate: `0 ${delta}px` }, { translate: '0 0' }], spring));
+        if (!collapse) wrapper.animate([{ opacity: 0, translate: '0 -16px' }, { opacity: 1, translate: '0 0' }], spring);
+    }
+
+    localStorage.setItem('recentlyAddedCollapsed', String(collapse));
+    requestAnimationFrame(() => {
+        frozen.forEach(el => { el.style.transition = ''; });
+        carouselToggling = false;
+    });
     vibrate(10);
 }
 
@@ -2440,8 +2465,13 @@ function setupRecentlyAdded() {
         });
     };
 
-    if (track) buildTrack(track, false);
-    if (trackC) buildTrack(trackC, true);
+    fillCarousel = () => {
+        const compact = document.body.classList.contains('compact-category-view');
+        const target = compact ? trackC : track;
+        if (state.isCollapsed || !target || target.childElementCount) return;
+        buildTrack(target, compact);
+    };
+    fillCarousel();
 
     state.itemsPerPage = calculateItemsPerPage();
     state.carouselPosition = 0;
@@ -2533,7 +2563,8 @@ function init() {
     });
     handleUrlParams();
     //setupWelcomeModal();
-    setupCreatorsTicker();
+    if (window.requestIdleCallback) requestIdleCallback(setupCreatorsTicker, { timeout: 1000 });
+    else setTimeout(setupCreatorsTicker, 200);
 
     if (typeof loadCart === 'function') {
         loadCart();
@@ -2617,7 +2648,7 @@ function setupCategoryNavRail() {
         if (!header) return;
         document.documentElement.style.setProperty('--header-h', `${header.offsetHeight}px`);
     }
-    syncHeaderHeight();
+    requestAnimationFrame(syncHeaderHeight);
     window.addEventListener('resize', syncHeaderHeight);
     document.fonts?.ready.then(syncHeaderHeight);
     if (window.ResizeObserver && header) new ResizeObserver(syncHeaderHeight).observe(header);
@@ -2628,7 +2659,7 @@ function setupCategoryNavRail() {
         document.documentElement.style.setProperty('--rail-w', `${w}px`);
         document.documentElement.classList.toggle('rail-open', open);
     }
-    syncRailWidth();
+    requestAnimationFrame(syncRailWidth);
     window.addEventListener('resize', syncRailWidth);
     if (window.ResizeObserver && wrapper) new ResizeObserver(syncRailWidth).observe(wrapper);
     wrapper?.addEventListener('transitionend', syncRailWidth);
@@ -2722,20 +2753,15 @@ function pinCardInView(card, duration = 1500) {
     const stop = () => { active = false; };
     events.forEach(ev => window.addEventListener(ev, stop, { once: true, passive: true }));
     const t0 = performance.now();
-    let frame = 0;
-    let want = 0;
 
     (function tick() {
         if (!active || !card.isConnected || performance.now() - t0 > duration) {
             events.forEach(ev => window.removeEventListener(ev, stop));
             return;
         }
-        // Layout can settle while images/fonts load; measure periodically instead of every frame.
-        if (frame++ % 6 === 0) {
-            let y = 0;
-            for (let el = card; el; el = el.offsetParent) y += el.offsetTop;
-            want = Math.max(0, y - (window.innerHeight - card.offsetHeight) / 2);
-        }
+        let y = 0;
+        for (let el = card; el; el = el.offsetParent) y += el.offsetTop;
+        const want = Math.max(0, y - (window.innerHeight - card.offsetHeight) / 2);
         if (Math.abs(window.scrollY - want) > 2) window.scrollTo({ top: want, behavior: 'instant' });
         requestAnimationFrame(tick);
     })();
@@ -2743,10 +2769,20 @@ function pinCardInView(card, duration = 1500) {
 
 openCategoryAndHighlightMod = async function (categoryId, modName) {
     let card = null;
-    await M3Nav.go({ to: 'category' }, () => {
-        card = _origOpenCategoryAndHighlightMod(categoryId, modName);
-        if (card) pinCardInView(card);
-    });
+    const footer = document.querySelector('footer');
+    footer?.getAnimations().forEach(animation => animation.cancel());
+    if (footer) footer.style.visibility = 'hidden';
+    try {
+        await M3Nav.go({ to: 'category' }, () => {
+            card = _origOpenCategoryAndHighlightMod(categoryId, modName);
+            if (card) pinCardInView(card);
+        });
+    } finally {
+        if (footer) {
+            footer.style.visibility = '';
+            footer.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' });
+        }
+    }
     if (!card) return;
 
     card.classList.add('cv-pinned');
@@ -2755,7 +2791,6 @@ openCategoryAndHighlightMod = async function (categoryId, modName) {
         vibrate([50, 100, 50]);
         setTimeout(() => {
             card.classList.remove('highlighted');
-            elements.modsGrid.classList.remove('cv-off');
         }, 1500);
     });
 };
@@ -4411,6 +4446,7 @@ async function loadData() {
         }
         clearTimeout(slowWarningTimer);
         if (!data) throw lastError || new Error('No data source available');
+        window.D2PFXBoot?.step(70);
 
         window.recentlyAddedMods = data.mods.recentlyAddedMods;
         window.modsData = data.mods.modsData;
@@ -4434,7 +4470,9 @@ async function loadData() {
 
         init();
         M3Nav.enable();
+        window.D2PFXBoot?.done();
     } catch (e) {
+        window.D2PFXBoot?.done();
         clearTimeout(slowWarningTimer);
         console.error("Failed to load application data:", e);
         setupFAB();
