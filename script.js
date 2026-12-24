@@ -2001,7 +2001,7 @@ function syncMobileBadges() {
 function calculateItemsPerPage() {
     const width = window.innerWidth;
     if (width < 768) return 1;
-    if (width < 1024) return 2;
+    if (width < 1024 && document.body.classList.contains('compact-category-view')) return 2;
     return 3;
 }
 
@@ -2029,6 +2029,55 @@ function updateCarouselButtons() {
     if (controls) {
         controls.style.display = total <= state.itemsPerPage ? 'none' : 'flex';
     }
+
+    updateCarouselDots(total);
+}
+
+function updateCarouselDots(total) {
+    const section = document.getElementById('recentlyAddedSection');
+    if (!section) return;
+
+    let dots = document.getElementById('carouselDots');
+    if (!dots) {
+        dots = document.createElement('div');
+        dots.id = 'carouselDots';
+        dots.className = 'carousel-dots';
+        section.appendChild(dots);
+    }
+
+    const pages = Math.ceil(total / state.itemsPerPage);
+    dots.hidden = pages <= 1;
+
+    if (dots.childElementCount !== pages) {
+        dots.replaceChildren(...Array.from({ length: pages }, (_, page) => {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'carousel-dot';
+            dot.setAttribute('aria-label', `Page ${page + 1} / ${pages}`);
+            dot.addEventListener('click', () => {
+                const next = page * state.itemsPerPage;
+                if (next === state.carouselPosition) return;
+                const direction = next > state.carouselPosition ? 1 : -1;
+                state.carouselPosition = next;
+                applyCarouselState(direction);
+                updateCarouselButtons();
+                vibrate(10);
+            });
+            return dot;
+        }));
+    }
+
+    const current = Math.ceil(state.carouselPosition / state.itemsPerPage);
+    const last = pages - 1;
+    const start = Math.max(1, Math.min(current - 2, pages - 6));
+    const end = Math.min(last - 1, start + 4);
+    [...dots.children].forEach((dot, page) => {
+        const inWindow = page >= start && page <= end;
+        dot.classList.toggle('collapsed', page !== 0 && page !== last && !inWindow);
+        dot.classList.toggle('edge', (page === start && start > 1) || (page === end && end < last - 1));
+        dot.classList.toggle('active', page === current);
+        dot.setAttribute('aria-current', String(page === current));
+    });
 }
 
 function applyCarouselState(direction = 1) {
@@ -2049,6 +2098,13 @@ function applyCarouselState(direction = 1) {
         card.style.setProperty('--stagger', `${order * 45}ms`);
         card.classList.toggle('is-offscreen', !inView);
     });
+
+    cards.slice(Math.max(0, pos - per), pos + per * 2).forEach(card => {
+        card.querySelectorAll('img[loading="lazy"]').forEach(img => {
+            img.loading = 'eager';
+            img.decode?.().catch(() => { });
+        });
+    });
 }
 
 function moveCarousel(direction) {
@@ -2056,80 +2112,13 @@ function moveCarousel(direction) {
     if (!track) return;
 
     const total = track.children.length;
-    const maxPos = Math.max(0, total - state.itemsPerPage);
+    const maxPos = Math.max(0, Math.floor((total - 1) / state.itemsPerPage) * state.itemsPerPage);
     const next = Math.max(0, Math.min(state.carouselPosition + direction * state.itemsPerPage, maxPos));
     if (next === state.carouselPosition) return;
 
     state.carouselPosition = next;
     applyCarouselState(direction);
     updateCarouselButtons();
-    vibrate(10);
-}
-
-let carouselToggling = false;
-
-function toggleRecentlyAdded() {
-    const section = document.getElementById('recentlyAddedSection');
-    const wrapper = document.querySelector('.carousel-wrapper');
-    const collapseBtn = document.getElementById('collapseBtn');
-    const categoriesTitle = document.getElementById('categoriesTitle');
-    const header = document.querySelector('.recently-added-header');
-    const controls = document.querySelector('.carousel-controls');
-
-    if (!section || !wrapper || carouselToggling) return;
-    carouselToggling = true;
-
-    const collapse = !state.isCollapsed;
-    const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const spring = { duration: 340, easing: 'cubic-bezier(0.2, 0, 0, 1)' };
-
-    const roots = [];
-    for (let el = section; el && el !== document.body; el = el.parentElement) {
-        for (let next = el.nextElementSibling; next; next = next.nextElementSibling) {
-            if (next.offsetParent && getComputedStyle(next).position !== 'fixed') roots.push(next);
-        }
-    }
-    const anchor = roots.find(el => el !== categoriesTitle);
-    const before = anchor ? anchor.getBoundingClientRect().top : 0;
-    const frozen = [wrapper, header, categoriesTitle].filter(Boolean);
-    frozen.forEach(el => { el.style.transition = 'none'; });
-
-    state.isCollapsed = collapse;
-    wrapper.classList.toggle('collapsed', collapse);
-    wrapper.style.maxHeight = collapse ? '0px' : '';
-    collapseBtn?.classList.toggle('collapsed', collapse);
-    header?.classList.toggle('collapsed', collapse);
-    controls?.classList.toggle('collapsed', collapse);
-    categoriesTitle?.classList.toggle('hidden', collapse);
-    if (controls) controls.style.maxHeight = collapse ? '' : '48px';
-    if (!collapse) {
-        fillCarousel();
-        applyCarouselState(1);
-        updateCarouselButtons();
-        if (typeof updateCartButtons === 'function') updateCartButtons();
-        if (typeof refreshDownloadBadges === 'function') refreshDownloadBadges();
-    }
-
-    const delta = anchor ? before - anchor.getBoundingClientRect().top : 0;
-    if (smooth && delta) {
-        const reach = window.innerHeight + Math.abs(delta);
-        const visible = [];
-        const collect = el => {
-            const rect = el.getBoundingClientRect();
-            if (!rect.height || rect.top > reach || rect.bottom < -Math.abs(delta)) return;
-            if (rect.height > window.innerHeight / 2 && el.children.length) Array.from(el.children).forEach(collect);
-            else visible.push(el);
-        };
-        roots.forEach(collect);
-        visible.forEach(el => el.animate([{ translate: `0 ${delta}px` }, { translate: '0 0' }], spring));
-        if (!collapse) wrapper.animate([{ opacity: 0, translate: '0 -16px' }, { opacity: 1, translate: '0 0' }], spring);
-    }
-
-    localStorage.setItem('recentlyAddedCollapsed', String(collapse));
-    requestAnimationFrame(() => {
-        frozen.forEach(el => { el.style.transition = ''; });
-        carouselToggling = false;
-    });
     vibrate(10);
 }
 
@@ -2212,16 +2201,13 @@ function setupRecentlyAdded() {
     const track = document.getElementById('carouselTrack');
     const prevBtn = document.getElementById('carouselPrev');
     const nextBtn = document.getElementById('carouselNext');
-    const collapseBtn = document.getElementById('collapseBtn');
-    const wrapper = document.querySelector('.carousel-wrapper');
     const categoriesTitle = document.getElementById('categoriesTitle');
 
-    const { hideRecentBackgrounds } = loadSettings();
+    const { hideRecentBackgrounds, hideRecentlyAdded } = loadSettings();
     const visibleMods = (window.recentlyAddedMods || []).filter(m => !(hideRecentBackgrounds && m.category === 'backgrounds'));
 
-    if (visibleMods.length === 0) {
+    if (hideRecentlyAdded || visibleMods.length === 0) {
         section?.classList.add('hidden');
-        categoriesTitle?.classList.add('hidden');
         return;
     }
 
@@ -2237,23 +2223,7 @@ function setupRecentlyAdded() {
     }
     if (trackC) trackC.innerHTML = '';
 
-    const savedCollapsed = localStorage.getItem('recentlyAddedCollapsed') !== null
-        ? localStorage.getItem('recentlyAddedCollapsed') === 'true'
-        : window.innerWidth <= 768;
-    state.isCollapsed = savedCollapsed;
-
-    if (state.isCollapsed) {
-        wrapper?.classList.add('collapsed');
-        if (wrapper) wrapper.style.maxHeight = '0px';
-        collapseBtn?.classList.add('collapsed');
-        categoriesTitle?.classList.add('hidden');
-        document.querySelector('.recently-added-header')?.classList.add('collapsed');
-        document.querySelector('.carousel-controls')?.classList.add('collapsed');
-    } else {
-        categoriesTitle?.classList.remove('hidden');
-        document.querySelector('.recently-added-header')?.classList.remove('collapsed');
-        document.querySelector('.carousel-controls')?.classList.remove('collapsed');
-    }
+    state.isCollapsed = false;
 
     const buildTrack = (track, compact) => {
         visibleMods.forEach(recentMod => {
@@ -2501,7 +2471,6 @@ function setupRecentlyAdded() {
 
     prevBtn?.addEventListener('click', () => moveCarousel(-1));
     nextBtn?.addEventListener('click', () => moveCarousel(1));
-    collapseBtn?.addEventListener('click', toggleRecentlyAdded);
 
     window.addEventListener('resize', debounce(() => {
         const perPage = calculateItemsPerPage();
@@ -3905,6 +3874,18 @@ function loadPackToCart(pack) {
     if (cartButton) cartButton.click();
 }
 
+const TAG_ICONS = {
+    effects: 'auto_awesome', icons: 'image', sounds: 'volume_up',
+    image: 'image', video: 'movie', stats: 'bar_chart', meta: 'trending_up',
+    fun: 'celebration', css: 'code', 'source-code': 'terminal',
+    base: 'person', totem: 'flag', cart: 'trolley', weapon: 'swords',
+    spiderling: 'pest_control', tail: 'gesture', legs: 'steps', bear: 'pets',
+    'off-hand': 'pan_tool', mount: 'cruelty_free', head: 'face', forge: 'hardware',
+    arm: 'front_hand', arms: 'back_hand', armor: 'security', shoulders: 'accessibility_new',
+    back: 'backpack', shield: 'shield', hair: 'face_3', neck: 'diamond',
+    rocket: 'rocket_launch', demon: 'skull'
+};
+
 function generateTagsHtml(mod, categoryId) {
     const cfg = TAG_CONFIGS[categoryId];
     const canShowTags = !!cfg && mod.tags && (mod.type !== 'guide' || cfg.allowForGuides);
@@ -3919,7 +3900,9 @@ function generateTagsHtml(mod, categoryId) {
     for (const key in tagMap) {
         if (Object.prototype.hasOwnProperty.call(mod.tags, key) && mod.tags[key]) {
             const isSlot = SLOT_TAGS.includes(key);
-            activeTags.push(`<span class="mod-tag${isSlot ? ' mod-tag--slot' : ''}">${tagMap[key]}</span>`);
+            const variant = isSlot ? 'mod-tag--slot' : `mod-tag--${key}`;
+            const icon = TAG_ICONS[key] || 'sell';
+            activeTags.push(`<span class="mod-tag ${variant}"><span class="material-symbols-rounded" translate="no" aria-hidden="true">${icon}</span>${tagMap[key]}</span>`);
         }
     }
 
@@ -3963,7 +3946,7 @@ function generateLinkButtonsHtml(mod, categoryId) {
             }
 
             linkButtons.push(`
-                <span class="link-button ${isNotSafe ? "not-safe" : ""}" 
+                <span class="link-button ${isNotSafe ? "not-safe" : ""}" data-type="${link.type}" 
                       data-url="${escapeHtml(resolvedUrl)}" 
                       data-video="${resolvedUrl.endsWith(".mp4") || resolvedUrl.endsWith(".webm")}"
                       ${link.type === "author" || link.type === "modded" ? `data-author="${escapeHtml(link.url)}"` : ""}
@@ -4003,7 +3986,7 @@ function generateLinkButtonsHtml(mod, categoryId) {
         }
 
         linkButtons.push(`
-            <span class="link-button ${isNotSafe ? "not-safe" : ""}" 
+            <span class="link-button ${isNotSafe ? "not-safe" : ""}" data-type="${mod.linkType}" 
                   data-url="${escapeHtml(resolvedUrl)}" 
                   data-video="${resolvedUrl.endsWith(".mp4") || resolvedUrl.endsWith(".webm")}"
                   ${mod.linkType === "author" || mod.linkType === "modded" ? `data-author="${escapeHtml(mod.linkUrl)}"` : ""}
@@ -4986,6 +4969,9 @@ function applySettings(s) {
     const recentBgToggle = document.getElementById('hideRecentBackgrounds');
     if (recentBgToggle) recentBgToggle.checked = !!s.hideRecentBackgrounds;
 
+    const recentToggle = document.getElementById('showRecentlyAdded');
+    if (recentToggle) recentToggle.checked = !s.hideRecentlyAdded;
+
     const compactToggle = document.getElementById('compactCategoryView');
     document.body.classList.toggle('compact-category-view', !!s.compactCategoryView);
     if (compactToggle) compactToggle.checked = !!s.compactCategoryView;
@@ -5067,6 +5053,7 @@ async function buildSettingsObject() {
         hideAnimeMods: !!s.hideAnimeMods,
         hideAdultMods: !!s.hideAdultMods,
         hideRecentBackgrounds: !!s.hideRecentBackgrounds,
+        hideRecentlyAdded: !!s.hideRecentlyAdded,
         seasonalThemes: s.seasonalThemes !== false,
         compactCategoryView: !!s.compactCategoryView,
         wallpaper: s.wallpaper || null,
@@ -5133,6 +5120,7 @@ async function applySettingsObject(rawObj, opts = {}) {
     patch.hideAnimeMods = !!obj.hideAnimeMods;
     patch.hideAdultMods = !!obj.hideAdultMods;
     patch.hideRecentBackgrounds = !!obj.hideRecentBackgrounds;
+    patch.hideRecentlyAdded = !!obj.hideRecentlyAdded;
     patch.seasonalThemes = obj.seasonalThemes !== false;
     const compactChanged = obj.compactCategoryView !== undefined &&
         !!obj.compactCategoryView !== !!loadSettings().compactCategoryView;
@@ -5449,6 +5437,12 @@ function setupSettingsModal() {
     document.getElementById('hideAnimeMods')?.addEventListener('change', function () {
         saveSettings({ hideAnimeMods: this.checked });
         if (state.currentCategory) renderMods(state.currentCategory);
+        vibrate(10);
+    });
+
+    document.getElementById('showRecentlyAdded')?.addEventListener('change', function () {
+        saveSettings({ hideRecentlyAdded: !this.checked });
+        setupRecentlyAdded();
         vibrate(10);
     });
 

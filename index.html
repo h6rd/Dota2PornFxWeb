@@ -79,22 +79,40 @@
         <button class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Menu">
           <span class="material-symbols-rounded">menu</span>
         </button>
-        <h1 class="logo">
-          <a href="#"
-            onclick="event.preventDefault(); showHomePage().then(() => setTimeout(() => window.scrollTo({top:0, behavior:'smooth'}), 50));">
-            <span class="santa-container">
-              <svg class="santa-hat-svg" viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                <path d="M 38 68 C 28 68, 18 58, 20 48 C 22 40, 32 35, 45 35 C 38 48, 30 58, 38 68 Z" fill="#990000" />
-                <path d="M 40 68 C 20 68, 15 45, 30 32 C 50 15, 85 20, 105 68 Z" fill="#d32f2f" />
-                <path d="M 35 34 C 52 18, 80 22, 98 62 C 92 30, 60 22, 35 34 Z" fill="#e53935" opacity="0.6" />
-                <circle cx="22" cy="62" r="11" fill="#ffffff" stroke="#222222" stroke-width="2.5" />
-                <rect x="32" y="60" width="80" height="20" rx="10" fill="#ffffff" stroke="#222222" stroke-width="2.5" />
-              </svg>
-              <span id="tg">Dota2</span>PornFx
-            </span>
-            <span class="sr-only"> Dota2PornFx (D2PFX) – free Dota 2 mods, hero skins, shaders</span>
-          </a>
-        </h1>
+        <div class="brand">
+          <img class="hueta" id="clickable-gif" alt="">
+          <script>
+            (function () {
+              var img = document.getElementById('clickable-gif');
+              var src = 'assets/previews/hueta/ursa.gif';
+              try {
+                var saved = localStorage.getItem('gifSrc');
+                if (saved) {
+                  if (/^https?:/.test(saved)) src = saved;
+                  else if (saved.indexOf('assets/previews/') === 0) src = saved;
+                  else src = 'assets/previews/' + saved.replace(/^\/+/, '');
+                }
+              } catch (e) { }
+              img.src = src;
+            })();
+          </script>
+          <h1 class="logo">
+            <a href="#"
+              onclick="event.preventDefault(); showHomePage().then(() => setTimeout(() => window.scrollTo({top:0, behavior:'smooth'}), 50));">
+              <span class="santa-container">
+                <svg class="santa-hat-svg" viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <path d="M 38 68 C 28 68, 18 58, 20 48 C 22 40, 32 35, 45 35 C 38 48, 30 58, 38 68 Z" fill="#990000" />
+                  <path d="M 40 68 C 20 68, 15 45, 30 32 C 50 15, 85 20, 105 68 Z" fill="#d32f2f" />
+                  <path d="M 35 34 C 52 18, 80 22, 98 62 C 92 30, 60 22, 35 34 Z" fill="#e53935" opacity="0.6" />
+                  <circle cx="22" cy="62" r="11" fill="#ffffff" stroke="#222222" stroke-width="2.5" />
+                  <rect x="32" y="60" width="80" height="20" rx="10" fill="#ffffff" stroke="#222222" stroke-width="2.5" />
+                </svg>
+                <span id="tg">Dota2</span>PornFx
+              </span>
+              <span class="sr-only"> Dota2PornFx (D2PFX) – free Dota 2 mods, hero skins, shaders</span>
+            </a>
+          </h1>
+        </div>
         <div class="search-container">
           <div class="search-box">
             <span class="material-symbols-rounded search-icon">search</span>
@@ -115,6 +133,10 @@
           </div>
         </div>
         <div class="header-actions-desktop">
+          <button class="settings-button account-button" id="accountButton" aria-label="Sign in with Discord"
+            title="Account">
+            <span class="account-button-icon" data-account-icon><span class="material-symbols-rounded">account_circle</span></span>
+          </button>
           <button class="notes-button" id="notesButton" aria-label="News">
             <span class="material-symbols-rounded">newspaper</span>
             <span class="notes-badge" id="notesBadge"></span>
@@ -122,10 +144,6 @@
           <a class="notes-button" id="toolsButton" href="tools.html" aria-label="Tools" title="Tools">
             <span class="material-symbols-rounded">construction</span>
           </a>
-          <button class="settings-button account-button" id="accountButton" aria-label="Sign in with Discord"
-            title="Account">
-            <span class="account-button-icon" data-account-icon><span class="material-symbols-rounded">account_circle</span></span>
-          </button>
           <button class="settings-button" id="settingsButton" aria-label="Settings">
             <span class="material-symbols-rounded">settings</span>
           </button>
@@ -146,6 +164,10 @@
           </div>
         </div>
         <div class="mobile-menu-actions">
+          <button class="mobile-menu-item" id="mobileAccountButton" aria-label="Sign in with Discord">
+            <span class="account-button-icon" data-account-icon><span class="material-symbols-rounded">account_circle</span></span>
+            <span data-account-label>Sign in</span>
+          </button>
           <button class="mobile-menu-item" id="mobileNotesButton" aria-label="Updates & Notes">
             <span class="material-symbols-rounded">edit_note</span>
             <span>Notes</span>
@@ -155,10 +177,6 @@
             <span class="material-symbols-rounded">construction</span>
             <span>Tools</span>
           </a>
-          <button class="mobile-menu-item" id="mobileAccountButton" aria-label="Sign in with Discord">
-            <span class="account-button-icon" data-account-icon><span class="material-symbols-rounded">account_circle</span></span>
-            <span data-account-label>Sign in</span>
-          </button>
           <button class="mobile-menu-item" id="mobileSettingsButton" aria-label="Settings">
             <span class="material-symbols-rounded">settings</span>
             <span>Settings</span>
@@ -193,23 +211,6 @@
           <nav aria-label="Mod categories"><ul><li><a href="category-shaders.html">Dota 2 Shaders mods</a></li><li><a href="category-ti-bp-effects.html">Dota 2 Effect Packs</a></li><li><a href="category-heroes.html">Dota 2 Heroes mods</a></li><li><a href="category-terrains.html">Dota 2 Terrains mods</a></li><li><a href="category-trees.html">Dota 2 Trees mods</a></li><li><a href="category-creeps.html">Dota 2 Creeps mods</a></li><li><a href="category-creep-deny.html">Dota 2 Creep Deny mods</a></li><li><a href="category-emblems.html">Dota 2 Emblems mods</a></li><li><a href="category-backgrounds.html">Dota 2 Backgrounds mods</a></li><li><a href="category-hero-items.html">Dota 2 Hero Items mods</a></li><li><a href="category-herofx.html">Dota 2 Hero Spells mods</a></li><li><a href="category-hero-sounds.html">Dota 2 Hero Sounds mods</a></li><li><a href="category-sounds.html">Dota 2 Sounds mods</a></li><li><a href="category-wards.html">Dota 2 Wards mods</a></li><li><a href="category-couriers.html">Dota 2 Couriers mods</a></li><li><a href="category-river.html">Dota 2 River mods</a></li><li><a href="category-item-effects.html">Dota 2 Item Effects mods</a></li><li><a href="category-ranged-attack.html">Dota 2 Ranged Attack mods</a></li><li><a href="category-pings.html">Dota 2 Pings mods</a></li><li><a href="category-parts.html">Dota 2 Parts mods</a></li><li><a href="category-huds.html">Dota 2 Huds mods</a></li><li><a href="category-packs.html">Dota 2 Packs</a></li><li><a href="category-versus-screens.html">Dota 2 Versus Screens mods</a></li><li><a href="category-mega-kill.html">Dota 2 Mega-Kill mods</a></li><li><a href="category-announcers.html">Dota 2 Announcers mods</a></li><li><a href="category-music.html">Dota 2 Music mods</a></li><li><a href="category-roshan.html">Dota 2 Roshan mods</a></li><li><a href="category-ancient.html">Dota 2 Ancient mods</a></li><li><a href="category-tormentor.html">Dota 2 Tormentor mods</a></li><li><a href="category-towers.html">Dota 2 Towers mods</a></li><li><a href="category-pedestal.html">Dota 2 Pedestal mods</a></li><li><a href="category-high-five.html">Dota 2 High Five mods</a></li><li><a href="category-item-icons.html">Dota 2 Item Icons mods</a></li><li><a href="category-hero-icons.html">Dota 2 Hero Icons mods</a></li><li><a href="category-ranks.html">Dota 2 Rank Icons mods</a></li><li><a href="category-cursors.html">Dota 2 Cursors mods</a></li><li><a href="category-fonts.html">Dota 2 Fonts mods</a></li><li><a href="category-other.html">Dota 2 Other mods</a></li><li><a href="category-optimization.html">Dota 2 Optimization mods</a></li><li><a href="category-tools.html">Dota 2 Tools</a></li><li><a href="category-guides.html">Dota 2 Guides</a></li><li><a href="category-sites.html">Dota 2 Websites</a></li></ul></nav>
         </noscript>
         <div id="homePage">
-          <h2 class="page-title"><span data-translate="home-title">Dota2 Mods</span><img class="hueta" id="clickable-gif" alt="">
-          <script>
-            (function () {
-              var img = document.getElementById('clickable-gif');
-              var src = 'assets/previews/hueta/ursa.gif';
-              try {
-                var saved = localStorage.getItem('gifSrc');
-                if (saved) {
-                  if (/^https?:/.test(saved)) src = saved;
-                  else if (saved.indexOf('assets/previews/') === 0) src = saved;
-                  else src = 'assets/previews/' + saved.replace(/^\/+/, '');
-                }
-              } catch (e) { }
-              img.src = src;
-            })();
-          </script>
-          </h2>
           <p class="page-description page-description-hidden" aria-hidden="true"></p>
   
           <!-- Recently Added -->
@@ -217,9 +218,6 @@
             <div class="recently-added-header">
               <div class="recently-added-title-wrapper">
                 <h3 class="recently-added-title" data-translate="latest-updates">Latest Updates</h3>
-                <button class="collapse-btn" id="collapseBtn">
-                  <span class="material-symbols-rounded">expand_less</span>
-                </button>
               </div>
               <div class="carousel-controls">
                 <button class="carousel-btn carousel-btn-prev" id="carouselPrev" disabled>
@@ -237,7 +235,7 @@
             </div>
           </div>
   
-          <h3 class="categories-title hidden" id="categoriesTitle" data-translate="categories-title">Categories</h3>
+          <h3 class="categories-title" id="categoriesTitle" data-translate="categories-title">Categories</h3>
   
           <div class="grid" id="categoriesGrid"></div>
         </div>
@@ -886,6 +884,15 @@
           <div class="st-block">
             <h4 class="st-block-title">Layout</h4>
             <div class="st-group">
+              <label class="st-row">
+                <span class="st-row-icon"><span class="material-symbols-rounded">bolt</span></span>
+                <span class="st-row-text">
+                  <span class="st-row-title">Latest Updates</span>
+                  <span class="st-row-desc">Show new mods on the home page</span>
+                </span>
+                <input type="checkbox" id="showRecentlyAdded" class="st-switch-input" checked>
+                <span class="st-switch-track"><span class="st-switch-thumb"><span class="material-symbols-rounded">check</span></span></span>
+              </label>
               <label class="st-row">
                 <span class="st-row-icon"><span class="material-symbols-rounded">view_agenda</span></span>
                 <span class="st-row-text">
