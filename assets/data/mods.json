@@ -1,6 +1,54 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Ambient 20",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Brewmaster The Four Ronin",
+      "category": "heroes"
+    },
+    {
+      "name": "Largo Ult A Ya Ebu Y Ne Potey",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Forest V2",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Kez Samurai Katana",
+      "category": "heroes"
+    },
+    {
+      "name": "Tokyo Ghoul City",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Ambient 48",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Ambient 50",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Stephansdom",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Morphling Lowpoly Morpling",
+      "category": "heroes"
+    },
+    {
+      "name": "Ambient 37",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Pudge Chotkiy Voice Pack",
+      "category": "hero-sounds"
+    },
+    {
       "name": "Dota 2 Mod Manager",
       "category": "tools"
     },
@@ -27354,6 +27402,59 @@
         "meta": {
           "date": 1798059683
         }
+      },
+      {
+        "name": "Morphling Lowpoly Morpling",
+        "preview": "Morphling Lowpoly Morpling.webp",
+        "file": "Morphling Lowpoly Morpling.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "нᴇполучᴀᴇтся"
+          }
+        ],
+        "meta": {
+          "date": 1798170987,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Kez Samurai Katana",
+        "preview": "Kez Samurai Katana.webp",
+        "file": "Kez Samurai Katana.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "Akvyla"
+          }
+        ],
+        "meta": {
+          "date": 1798170987,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Brewmaster The Four Ronin",
+        "preview": "Brewmaster The Four Ronin.webp",
+        "file": "Brewmaster The Four Ronin.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "bayonetov"
+          }
+        ],
+        "meta": {
+          "date": 1798170988,
+          "commit-sha": ""
+        }
       }
     ],
     "shaders": [
@@ -42443,6 +42544,172 @@
         "meta": {
           "date": 1797944432
         }
+      },
+      {
+        "name": "Ambient 37",
+        "preview": "Ambient 37.webp",
+        "file": "Ambient 37.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          },
+          {
+            "type": "source",
+            "url": "https://t.me/umbriferous01"
+          }
+        ],
+        "meta": {
+          "date": 1798170987,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Stephansdom",
+        "preview": "Stephansdom.webp",
+        "file": "Stephansdom.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          },
+          {
+            "type": "source",
+            "url": "https://t.me/umbriferous01"
+          }
+        ],
+        "meta": {
+          "date": 1798170987,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Ambient 50",
+        "preview": "Ambient 50.webp",
+        "file": "Ambient 50.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          },
+          {
+            "type": "source",
+            "url": "https://t.me/umbriferous01"
+          }
+        ],
+        "meta": {
+          "date": 1798170987,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Ambient 48",
+        "preview": "Ambient 48.webp",
+        "file": "Ambient 48.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          },
+          {
+            "type": "source",
+            "url": "https://t.me/umbriferous01"
+          }
+        ],
+        "meta": {
+          "date": 1798170987,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Tokyo Ghoul City",
+        "preview": "Tokyo Ghoul City.webp",
+        "file": "Tokyo Ghoul City.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          },
+          {
+            "type": "source",
+            "url": "https://t.me/umbriferous01"
+          }
+        ],
+        "meta": {
+          "date": 1798170987,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Forest V2",
+        "styles": [
+          {
+            "label": "1",
+            "color": "#000000",
+            "preview": "Forest V2.webp",
+            "file": "Forest V2.zip"
+          },
+          {
+            "label": "2",
+            "color": "#000000",
+            "preview": "Forest V2 2.webp",
+            "file": "Forest V2 2.zip"
+          }
+        ],
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          },
+          {
+            "type": "source",
+            "url": "https://t.me/umbriferous01"
+          }
+        ],
+        "meta": {
+          "date": 1798170987,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Ambient 20",
+        "preview": "Ambient 20.webp",
+        "file": "Ambient 20.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          },
+          {
+            "type": "source",
+            "url": "https://t.me/umbriferous01"
+          }
+        ],
+        "meta": {
+          "date": 1798170988,
+          "commit-sha": ""
+        }
       }
     ],
     "tools": [
@@ -48173,6 +48440,40 @@
         ],
         "meta": {
           "date": 1797880241
+        }
+      },
+      {
+        "name": "Pudge Chotkiy Voice Pack",
+        "preview": "Pudge Chotkiy Voice Pack.webp",
+        "file": "Pudge Chotkiy Voice Pack.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Golubets"
+          },
+          {
+            "type": "author",
+            "url": "lenya_carasik"
+          }
+        ],
+        "meta": {
+          "date": 1798170987,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Largo Ult A Ya Ebu Y Ne Potey",
+        "preview": "Largo Ult A Ya Ebu Y Ne Potey.webp",
+        "file": "Largo Ult A Ya Ebu Y Ne Potey.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Шарбек Гульвижинов"
+          }
+        ],
+        "meta": {
+          "date": 1798170988,
+          "commit-sha": ""
         }
       }
     ],
