@@ -1,6 +1,34 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "The Speech Of The Units",
+      "category": "mega-kill"
+    },
+    {
+      "name": "Shadow Fiend Bukaki Zxc",
+      "category": "heroes"
+    },
+    {
+      "name": "Nyx Assassin Cosmic",
+      "category": "heroes"
+    },
+    {
+      "name": "Doomshop Mega-Kill",
+      "category": "mega-kill"
+    },
+    {
+      "name": "Kez Samurai Katana",
+      "category": "heroes"
+    },
+    {
+      "name": "Hoodwink Xranitel Lesa",
+      "category": "heroes"
+    },
+    {
+      "name": "Ogre Magi Fernando",
+      "category": "heroes"
+    },
+    {
       "name": "Dota 2 Mod Manager",
       "category": "tools"
     },
@@ -19,10 +47,6 @@
     {
       "name": "Forest V2",
       "category": "backgrounds"
-    },
-    {
-      "name": "Kez Samurai Katana",
-      "category": "heroes"
     },
     {
       "name": "Tokyo Ghoul City",
@@ -27432,7 +27456,8 @@
           }
         ],
         "meta": {
-          "date": 1798170988
+          "date": 1798227198,
+          "commit-sha": ""
         }
       },
       {
@@ -27451,6 +27476,77 @@
         ],
         "meta": {
           "date": 1798170988
+        }
+      },
+      {
+        "name": "Ogre Magi Fernando",
+        "preview": "Ogre Magi Fernando.webp",
+        "file": "Ogre Magi Fernando.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Mirik522"
+          }
+        ],
+        "meta": {
+          "date": 1798227198,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Hoodwink Xranitel Lesa",
+        "preview": "Hoodwink Xranitel Lesa.webp",
+        "file": "Hoodwink Xranitel Lesa.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "Akvyla"
+          }
+        ],
+        "meta": {
+          "date": 1798227198,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Nyx Assassin Cosmic",
+        "preview": "Nyx Assassin Cosmic.webp",
+        "file": "Nyx Assassin Cosmic.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "Anonymous"
+          }
+        ],
+        "meta": {
+          "date": 1798227198,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Shadow Fiend Bukaki Zxc",
+        "preview": "Shadow Fiend Bukaki Zxc.webp",
+        "file": "Shadow Fiend Bukaki Zxc.zip",
+        "tags": {
+          "effects": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "Mirik522"
+          }
+        ],
+        "meta": {
+          "date": 1798227198,
+          "commit-sha": ""
         }
       }
     ],
@@ -34585,6 +34681,36 @@
         ],
         "meta": {
           "date": 1798008939
+        }
+      },
+      {
+        "name": "Doomshop Mega-Kill",
+        "preview": "Doomshop Mega-Kill.webp",
+        "file": "Doomshop Mega-Kill.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Voxmane"
+          }
+        ],
+        "meta": {
+          "date": 1798227198,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "The Speech Of The Units",
+        "preview": "The Speech Of The Units.webp",
+        "file": "The Speech Of The Units.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Boush"
+          }
+        ],
+        "meta": {
+          "date": 1798227198,
+          "commit-sha": ""
         }
       }
     ],
