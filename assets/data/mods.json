@@ -1,6 +1,10 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Dota 2 Mod Manager",
+      "category": "tools"
+    },
+    {
       "name": "Ambient 20",
       "category": "backgrounds"
     },
@@ -47,10 +51,6 @@
     {
       "name": "Pudge Chotkiy Voice Pack",
       "category": "hero-sounds"
-    },
-    {
-      "name": "Dota 2 Mod Manager",
-      "category": "tools"
     },
     {
       "name": "Yearly Recap",
