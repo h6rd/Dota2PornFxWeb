@@ -1,6 +1,10 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Broodmother Gofren",
+      "category": "heroes"
+    },
+    {
       "name": "Kez Rimuru Tempest",
       "category": "heroes"
     },
@@ -27671,6 +27675,25 @@
         ],
         "meta": {
           "date": 1798305328
+        }
+      },
+      {
+        "name": "Broodmother Gofren",
+        "preview": "Broodmother Gofren.webp",
+        "file": "Broodmother Gofren.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "Mirik522"
+          }
+        ],
+        "meta": {
+          "date": 1798309296,
+          "commit-sha": ""
         }
       }
     ],
