@@ -1,6 +1,78 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Feitan Portor Background",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Glow",
+      "category": "item-icons"
+    },
+    {
+      "name": "25 30 Tier Pings",
+      "category": "pings"
+    },
+    {
+      "name": "Pink Emblem",
+      "category": "emblems"
+    },
+    {
+      "name": "Eiooossrt Enchantress",
+      "category": "heroes"
+    },
+    {
+      "name": "Citrus Anime Hud",
+      "category": "huds"
+    },
+    {
+      "name": "Legion Commander Expedition",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Sora Emblem",
+      "category": "emblems"
+    },
+    {
+      "name": "Keeper Of The Light Ult Rammstein",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Votivkirche",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Tinker Iron-Man V2",
+      "category": "heroes"
+    },
+    {
+      "name": "Shadow Fiend Desolation Gold",
+      "category": "hero-items"
+    },
+    {
+      "name": "Ambient 41",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Original Quake",
+      "category": "mega-kill"
+    },
+    {
+      "name": "Toxic Emblem",
+      "category": "emblems"
+    },
+    {
+      "name": "Animated Rain Portrait",
+      "category": "hero-icons"
+    },
+    {
+      "name": "Flower Emblem",
+      "category": "emblems"
+    },
+    {
+      "name": "Abaddon Dark Souls Like",
+      "category": "hero-items"
+    },
+    {
       "name": "Dota 2 Mod Manager",
       "category": "tools"
     },
@@ -27543,6 +27615,43 @@
         "meta": {
           "date": 1798227198
         }
+      },
+      {
+        "name": "Tinker Iron-Man V2",
+        "preview": "Tinker Iron-Man V2.webp",
+        "file": "Tinker Iron-Man V2.zip",
+        "tags": {
+          "effects": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "kwazik"
+          }
+        ],
+        "meta": {
+          "date": 1798304162,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Eiooossrt Enchantress",
+        "preview": "Eiooossrt Enchantress.webp",
+        "file": "Eiooossrt Enchantress.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "eiooossrt"
+          }
+        ],
+        "meta": {
+          "date": 1798304162,
+          "commit-sha": ""
+        }
       }
     ],
     "shaders": [
@@ -28854,6 +28963,66 @@
           "date": 1793998477,
           "commit-sha": "dce8441db20f42ac17d1cbc5eab5de8d2fce538b"
         }
+      },
+      {
+        "name": "Flower Emblem",
+        "preview": "Flower Emblem.webp",
+        "file": "Flower Emblem.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "smirnoff"
+          }
+        ],
+        "meta": {
+          "date": 1798304162,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Toxic Emblem",
+        "preview": "Toxic Emblem.webp",
+        "file": "Toxic Emblem.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "smirnoff"
+          }
+        ],
+        "meta": {
+          "date": 1798304162,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Sora Emblem",
+        "preview": "Sora Emblem.webp",
+        "file": "Sora Emblem.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "smirnoff"
+          }
+        ],
+        "meta": {
+          "date": 1798304162,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Pink Emblem",
+        "preview": "Pink Emblem.webp",
+        "file": "Pink Emblem.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "smirnoff"
+          }
+        ],
+        "meta": {
+          "date": 1798304162,
+          "commit-sha": ""
+        }
       }
     ],
     "versus-screens": [
@@ -29826,7 +29995,27 @@
         {
           "id": "abaddon",
           "name": "Abaddon",
-          "mods": []
+          "mods": [
+            {
+              "name": "Abaddon Dark Souls Like",
+              "preview": "Abaddon Dark Souls Like.webp",
+              "file": "Abaddon Dark Souls Like.zip",
+              "tags": {
+                "weapon": true,
+                "effects": true
+              },
+              "links": [
+                {
+                  "type": "author",
+                  "url": "Fraud"
+                }
+              ],
+              "meta": {
+                "date": 1798304162,
+                "commit-sha": ""
+              }
+            }
+          ]
         },
         {
           "id": "alchemist",
@@ -32387,6 +32576,25 @@
               "meta": {
                 "date": 1798058265
               }
+            },
+            {
+              "name": "Shadow Fiend Desolation Gold",
+              "preview": "Shadow Fiend Desolation Gold.webp",
+              "file": "Shadow Fiend Desolation Gold.zip",
+              "tags": {
+                "arms": true,
+                "effects": true
+              },
+              "links": [
+                {
+                  "type": "author",
+                  "url": "XIIIpsiblade"
+                }
+              ],
+              "meta": {
+                "date": 1798304162,
+                "commit-sha": ""
+              }
             }
           ]
         },
@@ -34704,6 +34912,25 @@
         ],
         "meta": {
           "date": 1798227198
+        }
+      },
+      {
+        "name": "Original Quake",
+        "preview": "Original Quake.webp",
+        "file": "Original Quake.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "razvyx15"
+          },
+          {
+            "type": "modded",
+            "url": "ttk-razvy_ttv"
+          }
+        ],
+        "meta": {
+          "date": 1798304162,
+          "commit-sha": ""
         }
       }
     ],
@@ -37113,6 +37340,21 @@
         ],
         "meta": {
           "date": 1797880241
+        }
+      },
+      {
+        "name": "Citrus Anime Hud",
+        "preview": "Citrus Anime Hud.webp",
+        "file": "Citrus Anime Hud.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "tapich"
+          }
+        ],
+        "meta": {
+          "date": 1798304162,
+          "commit-sha": ""
         }
       }
     ],
@@ -42819,6 +43061,68 @@
         "meta": {
           "date": 1798170988
         }
+      },
+      {
+        "name": "Ambient 41",
+        "preview": "Ambient 41.webp",
+        "file": "Ambient 41.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          },
+          {
+            "type": "source",
+            "url": "https://t.me/umbriferous01"
+          }
+        ],
+        "meta": {
+          "date": 1798304162,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Votivkirche",
+        "preview": "Votivkirche.webp",
+        "file": "Votivkirche.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          },
+          {
+            "type": "source",
+            "url": "https://t.me/umbriferous01"
+          }
+        ],
+        "meta": {
+          "date": 1798304162,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Feitan Portor Background",
+        "preview": "Feitan Portor Background.webp",
+        "file": "Feitan Portor Background.zip",
+        "tags": {
+          "image": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "rittesketcha"
+          }
+        ],
+        "meta": {
+          "date": 1798304163,
+          "commit-sha": ""
+        }
       }
     ],
     "tools": [
@@ -43701,6 +44005,21 @@
         "meta": {
           "date": 1797762246
         }
+      },
+      {
+        "name": "Glow",
+        "preview": "Glow.webp",
+        "file": "Glow.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "YZT"
+          }
+        ],
+        "meta": {
+          "date": 1798304163,
+          "commit-sha": ""
+        }
       }
     ],
     "hero-icons": [
@@ -44033,6 +44352,21 @@
         ],
         "meta": {
           "date": 1797318391
+        }
+      },
+      {
+        "name": "Animated Rain Portrait",
+        "preview": "Animated Rain Portrait.webp",
+        "file": "Animated Rain Portrait.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "emorose"
+          }
+        ],
+        "meta": {
+          "date": 1798304162,
+          "commit-sha": ""
         }
       }
     ],
@@ -46242,6 +46576,33 @@
         "meta": {
           "date": 1793264883,
           "commit-sha": "b93e9198757777f0aeec144c00a87cb082d58a66"
+        }
+      },
+      {
+        "name": "25 30 Tier Pings",
+        "styles": [
+          {
+            "label": "30 tier",
+            "color": "#ddd4ff",
+            "preview": "25 30 Tier Pings.webp",
+            "file": "25 30 Tier Pings.zip"
+          },
+          {
+            "label": "25",
+            "color": "#ff8f8f",
+            "preview": "25 30 Tier Pings 25.webp",
+            "file": "25 30 Tier Pings 25.zip"
+          }
+        ],
+        "links": [
+          {
+            "type": "author",
+            "url": "emorose"
+          }
+        ],
+        "meta": {
+          "date": 1798304163,
+          "commit-sha": ""
         }
       }
     ],
@@ -48581,6 +48942,36 @@
         ],
         "meta": {
           "date": 1798170988
+        }
+      },
+      {
+        "name": "Keeper Of The Light Ult Rammstein",
+        "preview": "Keeper Of The Light Ult Rammstein.webp",
+        "file": "Keeper Of The Light Ult Rammstein.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Gibus"
+          }
+        ],
+        "meta": {
+          "date": 1798304162,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Legion Commander Expedition",
+        "preview": "Legion Commander Expedition.webp",
+        "file": "Legion Commander Expedition.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Verso"
+          }
+        ],
+        "meta": {
+          "date": 1798304162,
+          "commit-sha": ""
         }
       }
     ],
