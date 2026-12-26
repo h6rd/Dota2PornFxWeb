@@ -1,8 +1,12 @@
 {
   "recentlyAddedMods": [
     {
-      "name": "Dota 2 Mod Manager",
-      "category": "tools"
+      "name": "Kez Rimuru Tempest",
+      "category": "heroes"
+    },
+    {
+      "name": "Bex Bogg Dynasty",
+      "category": "hero-sounds"
     },
     {
       "name": "Feitan Portor Background",
@@ -45,7 +49,7 @@
       "category": "backgrounds"
     },
     {
-      "name": "Tinker Iron-Man V2",
+      "name": "Tinker Iron-Man",
       "category": "heroes"
     },
     {
@@ -27617,9 +27621,9 @@
         }
       },
       {
-        "name": "Tinker Iron-Man V2",
-        "preview": "Tinker Iron-Man V2.webp",
-        "file": "Tinker Iron-Man V2.zip",
+        "name": "Tinker Iron-Man",
+        "preview": "Tinker Iron-Man.webp",
+        "file": "Tinker Iron-Man.zip",
         "tags": {
           "effects": true
         },
@@ -27649,6 +27653,25 @@
         ],
         "meta": {
           "date": 1798304163
+        }
+      },
+      {
+        "name": "Kez Rimuru Tempest",
+        "preview": "Kez Rimuru Tempest.webp",
+        "file": "Kez Rimuru Tempest.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "NahuiToSay"
+          }
+        ],
+        "meta": {
+          "date": 1798305339,
+          "commit-sha": ""
         }
       }
     ],
@@ -48954,6 +48977,21 @@
         ],
         "meta": {
           "date": 1798304163
+        }
+      },
+      {
+        "name": "Bex Bogg Dynasty",
+        "preview": "Bex Bogg Dynasty.webp",
+        "file": "Bex Bogg Dynasty.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "sakerada"
+          }
+        ],
+        "meta": {
+          "date": 1798305149,
+          "commit-sha": ""
         }
       }
     ],
