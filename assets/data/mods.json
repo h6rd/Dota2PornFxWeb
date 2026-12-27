@@ -1,6 +1,38 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Natures Prophet Po Farmy Chempion",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Juggernaut Red String",
+      "category": "heroes"
+    },
+    {
+      "name": "Shadow Knight",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Beastmasterult Scream Gromko",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Sora Emblem",
+      "category": "emblems"
+    },
+    {
+      "name": "Musashi Miyamoto",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Flower Emblem",
+      "category": "emblems"
+    },
+    {
+      "name": "Neuschwanstein Castle",
+      "category": "backgrounds"
+    },
+    {
       "name": "Dota 2 Mod Manager",
       "category": "tools"
     },
@@ -45,10 +77,6 @@
       "category": "hero-sounds"
     },
     {
-      "name": "Sora Emblem",
-      "category": "emblems"
-    },
-    {
       "name": "Keeper Of The Light Ult Rammstein",
       "category": "hero-sounds"
     },
@@ -79,10 +107,6 @@
     {
       "name": "Animated Rain Portrait",
       "category": "hero-icons"
-    },
-    {
-      "name": "Flower Emblem",
-      "category": "emblems"
     },
     {
       "name": "Abaddon Dark Souls Like",
@@ -27698,6 +27722,21 @@
         "meta": {
           "date": 1798309297
         }
+      },
+      {
+        "name": "Juggernaut Red String",
+        "preview": "Juggernaut Red String.webp",
+        "file": "Juggernaut Red String.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Mirik522"
+          }
+        ],
+        "meta": {
+          "date": 1798391237,
+          "commit-sha": ""
+        }
       }
     ],
     "shaders": [
@@ -29021,7 +29060,8 @@
           }
         ],
         "meta": {
-          "date": 1798304163
+          "date": 1798391237,
+          "commit-sha": ""
         }
       },
       {
@@ -29049,7 +29089,8 @@
           }
         ],
         "meta": {
-          "date": 1798304163
+          "date": 1798391237,
+          "commit-sha": ""
         }
       },
       {
@@ -43158,6 +43199,64 @@
         "meta": {
           "date": 1798304163
         }
+      },
+      {
+        "name": "Neuschwanstein Castle",
+        "preview": "Neuschwanstein Castle.webp",
+        "file": "Neuschwanstein Castle.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          },
+          {
+            "type": "source",
+            "url": "https://t.me/umbriferous01"
+          }
+        ],
+        "meta": {
+          "date": 1798391237,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Musashi Miyamoto",
+        "preview": "Musashi Miyamoto.webp",
+        "file": "Musashi Miyamoto.zip",
+        "tags": {
+          "image": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "Anonymous"
+          }
+        ],
+        "meta": {
+          "date": 1798391237,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Shadow Knight",
+        "preview": "Shadow Knight.webp",
+        "file": "Shadow Knight.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "Akiwx"
+          }
+        ],
+        "meta": {
+          "date": 1798391237,
+          "commit-sha": ""
+        }
       }
     ],
     "tools": [
@@ -49016,6 +49115,40 @@
         ],
         "meta": {
           "date": 1798305136
+        }
+      },
+      {
+        "name": "Beastmasterult Scream Gromko",
+        "preview": "Beastmasterult Scream Gromko.webp",
+        "file": "Beastmasterult Scream Gromko.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Шарбек Гульвижинов"
+          },
+          {
+            "type": "preview",
+            "url": "https://youtu.be/NabHv7kQXow"
+          }
+        ],
+        "meta": {
+          "date": 1798391237,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Natures Prophet Po Farmy Chempion",
+        "preview": "Natures Prophet Po Farmy Chempion.webp",
+        "file": "Natures Prophet Po Farmy Chempion.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "blazeq0"
+          }
+        ],
+        "meta": {
+          "date": 1798391238,
+          "commit-sha": ""
         }
       }
     ],
