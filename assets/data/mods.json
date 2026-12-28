@@ -1,6 +1,10 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Dota 2 Mod Manager",
+      "category": "tools"
+    },
+    {
       "name": "Natures Prophet Po Farmy Chempion",
       "category": "hero-sounds"
     },
@@ -31,10 +35,6 @@
     {
       "name": "Neuschwanstein Castle",
       "category": "backgrounds"
-    },
-    {
-      "name": "Dota 2 Mod Manager",
-      "category": "tools"
     },
     {
       "name": "Broodmother Gofren",
