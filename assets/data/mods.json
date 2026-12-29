@@ -1,6 +1,58 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Dota 2 Lost Media",
+      "category": "sounds"
+    },
+    {
+      "name": "Invoker Blood Harlord",
+      "category": "heroes"
+    },
+    {
+      "name": "Mellstroy You Are Ready",
+      "category": "sounds"
+    },
+    {
+      "name": "Clown Ping Nemestice 2021",
+      "category": "pings"
+    },
+    {
+      "name": "Faceless Void Timeless Void",
+      "category": "heroes"
+    },
+    {
+      "name": "Broodmother Broodnaga",
+      "category": "hero-items"
+    },
+    {
+      "name": "Beastmaster Tiktok Roar Bass",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Winlose E3E3E3 Sound Kit",
+      "category": "sounds"
+    },
+    {
+      "name": "Beastmaster Egorstrubkami",
+      "category": "heroes"
+    },
+    {
+      "name": "Wraith King Papich Real",
+      "category": "heroes"
+    },
+    {
+      "name": "Luna Black And Dark",
+      "category": "heroes"
+    },
+    {
+      "name": "Shadow Fiend White",
+      "category": "heroes"
+    },
+    {
+      "name": "Kez Itachi",
+      "category": "heroes"
+    },
+    {
       "name": "Dota 2 Mod Manager",
       "category": "tools"
     },
@@ -18630,7 +18682,8 @@
           }
         ],
         "meta": {
-          "date": 1796125753
+          "date": 1798520652,
+          "commit-sha": ""
         }
       },
       {
@@ -27736,6 +27789,126 @@
         "meta": {
           "date": 1798391238
         }
+      },
+      {
+        "name": "Shadow Fiend White",
+        "preview": "Shadow Fiend White.webp",
+        "file": "Shadow Fiend White.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "Harlord"
+          }
+        ],
+        "meta": {
+          "date": 1798520652,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Luna Black And Dark",
+        "preview": "Luna Black And Dark.webp",
+        "file": "Luna Black And Dark.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "Harlord"
+          }
+        ],
+        "meta": {
+          "date": 1798520652,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Wraith King Papich Real",
+        "preview": "Wraith King Papich Real.webp",
+        "file": "Wraith King Papich Real.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Mirik522"
+          }
+        ],
+        "meta": {
+          "date": 1798520652,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Beastmaster Egorstrubkami",
+        "preview": "Beastmaster Egorstrubkami.webp",
+        "file": "Beastmaster Egorstrubkami.zip",
+        "tags": {
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "cvrsxd4425"
+          }
+        ],
+        "meta": {
+          "date": 1798520652,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Faceless Void Timeless Void",
+        "preview": "Faceless Void Timeless Void.webp",
+        "file": "Faceless Void Timeless Void.zip",
+        "tags": {
+          "effects": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "Mirik522"
+          }
+        ],
+        "meta": {
+          "date": 1798520652,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Invoker Blood Harlord",
+        "styles": [
+          {
+            "label": "with icon",
+            "color": "#ddd4ff",
+            "preview": "Invoker Blood Harlord.webp",
+            "file": "Invoker Blood Harlord.zip"
+          },
+          {
+            "label": "without icon",
+            "color": "#ff8f8f",
+            "preview": "Invoker Blood Harlord without icon.webp",
+            "file": "Invoker Blood Harlord without icon.zip"
+          }
+        ],
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "Harlord"
+          }
+        ],
+        "meta": {
+          "date": 1798520652,
+          "commit-sha": ""
+        }
       }
     ],
     "shaders": [
@@ -30403,6 +30576,24 @@
               ],
               "meta": {
                 "date": 1796300795
+              }
+            },
+            {
+              "name": "Broodmother Broodnaga",
+              "preview": "Broodmother Broodnaga.webp",
+              "file": "Broodmother Broodnaga.zip",
+              "tags": {
+                "spiderling": true
+              },
+              "links": [
+                {
+                  "type": "author",
+                  "url": "tt-user4tfzbyzu0t"
+                }
+              ],
+              "meta": {
+                "date": 1798520652,
+                "commit-sha": ""
               }
             }
           ]
@@ -46729,6 +46920,33 @@
         "meta": {
           "date": 1798304163
         }
+      },
+      {
+        "name": "Clown Ping Nemestice 2021",
+        "styles": [
+          {
+            "label": "NewClownPing",
+            "color": "#ddd4ff",
+            "preview": "Clown Ping Nemestice 2021.webp",
+            "file": "Clown Ping Nemestice 2021.zip"
+          },
+          {
+            "label": "OldClownPing",
+            "color": "#ff8f8f",
+            "preview": "Clown Ping Nemestice 2021 OldClownPing.webp",
+            "file": "Clown Ping Nemestice 2021 OldClownPing.zip"
+          }
+        ],
+        "links": [
+          {
+            "type": "author",
+            "url": "rittesketcha"
+          }
+        ],
+        "meta": {
+          "date": 1798520652,
+          "commit-sha": ""
+        }
       }
     ],
     "herofx": [
@@ -49142,6 +49360,21 @@
         "meta": {
           "date": 1798391238
         }
+      },
+      {
+        "name": "Beastmaster Tiktok Roar Bass",
+        "preview": "Beastmaster Tiktok Roar Bass.webp",
+        "file": "Beastmaster Tiktok Roar Bass.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "emorose"
+          }
+        ],
+        "meta": {
+          "date": 1798520652,
+          "commit-sha": ""
+        }
       }
     ],
     "sounds": [
@@ -49874,6 +50107,59 @@
         ],
         "meta": {
           "date": 1797762246
+        }
+      },
+      {
+        "name": "Winlose E3E3E3 Sound Kit",
+        "preview": "Winlose E3E3E3 Sound Kit.webp",
+        "file": "Winlose E3E3E3 Sound Kit.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "e3e3e3"
+          },
+          {
+            "type": "preview",
+            "url": "https://www.youtube.com/watch?v=E9XM8C_YK4k"
+          }
+        ],
+        "meta": {
+          "date": 1798520652,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Mellstroy You Are Ready",
+        "preview": "Mellstroy You Are Ready.webp",
+        "file": "Mellstroy You Are Ready.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Шарбек Гульвижинов"
+          }
+        ],
+        "meta": {
+          "date": 1798520652,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Dota 2 Lost Media",
+        "preview": "Dota 2 Lost Media.webp",
+        "file": "Dota 2 Lost Media.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "waitureally"
+          },
+          {
+            "type": "source",
+            "url": "https://web.telegram.org/a/#-1001684734302"
+          }
+        ],
+        "meta": {
+          "date": 1798520652,
+          "commit-sha": ""
         }
       }
     ],
