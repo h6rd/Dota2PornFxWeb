@@ -1,6 +1,10 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Shadow Demon SD Crown of the Nightworld",
+      "category": "heroes"
+    },
+    {
       "name": "Ambient 35",
       "category": "backgrounds"
     },
@@ -24664,7 +24668,8 @@
           }
         ],
         "meta": {
-          "date": 1796576769
+          "date": 1798524273,
+          "commit-sha": ""
         }
       },
       {
