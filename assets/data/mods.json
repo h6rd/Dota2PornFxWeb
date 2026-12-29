@@ -1,6 +1,10 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Ambient 35",
+      "category": "backgrounds"
+    },
+    {
       "name": "Dota 2 Lost Media",
       "category": "sounds"
     },
@@ -43433,6 +43437,28 @@
         ],
         "meta": {
           "date": 1798391238
+        }
+      },
+      {
+        "name": "Ambient 35",
+        "preview": "Ambient 35.webp",
+        "file": "Ambient 35.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          },
+          {
+            "type": "source",
+            "url": "https://t.me/umbriferous01"
+          }
+        ],
+        "meta": {
+          "date": 1798522775,
+          "commit-sha": ""
         }
       }
     ],
