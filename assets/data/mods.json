@@ -1,6 +1,46 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Moscow And Kazan",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Pudge Proshaet Teba",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Ambient 24",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Hypergamy",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Mei Misaki",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Marci Friren",
+      "category": "heroes"
+    },
+    {
+      "name": "Mega-Kill Text",
+      "category": "other"
+    },
+    {
+      "name": "Alchemist Taunt Malo Polovin",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Arc Warden Sounds And Taunt",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Ambient 14",
+      "category": "backgrounds"
+    },
+    {
       "name": "Shadow Demon SD Crown of the Nightworld",
       "category": "heroes"
     },
@@ -27910,6 +27950,21 @@
         "meta": {
           "date": 1798520652
         }
+      },
+      {
+        "name": "Marci Friren",
+        "preview": "Marci Friren.webp",
+        "file": "Marci Friren.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "danier"
+          }
+        ],
+        "meta": {
+          "date": 1798585300,
+          "commit-sha": ""
+        }
       }
     ],
     "shaders": [
@@ -38229,6 +38284,21 @@
         "meta": {
           "date": 1797880241
         }
+      },
+      {
+        "name": "Mega-Kill Text",
+        "preview": "Mega-Kill Text.webp",
+        "file": "Mega-Kill Text.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Boush"
+          }
+        ],
+        "meta": {
+          "date": 1798585300,
+          "commit-sha": ""
+        }
       }
     ],
     "river": [
@@ -43462,6 +43532,123 @@
         ],
         "meta": {
           "date": 1798522775
+        }
+      },
+      {
+        "name": "Ambient 14",
+        "preview": "Ambient 14.webp",
+        "file": "Ambient 14.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          },
+          {
+            "type": "source",
+            "url": "https://t.me/umbriferous01"
+          }
+        ],
+        "meta": {
+          "date": 1798585300,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Mei Misaki",
+        "preview": "Mei Misaki.webp",
+        "file": "Mei Misaki.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "asame"
+          }
+        ],
+        "meta": {
+          "date": 1798585300,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Hypergamy",
+        "preview": "Hypergamy.webp",
+        "file": "Hypergamy.zip",
+        "tags": {
+          "image": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "theyalldeath"
+          }
+        ],
+        "meta": {
+          "date": 1798585300,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Ambient 24",
+        "preview": "Ambient 24.webp",
+        "file": "Ambient 24.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          },
+          {
+            "type": "source",
+            "url": "https://t.me/umbriferous01"
+          }
+        ],
+        "meta": {
+          "date": 1798585300,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Moscow And Kazan",
+        "styles": [
+          {
+            "label": "1",
+            "color": "#ffffff",
+            "preview": "Moscow And Kazan.webp",
+            "file": "Moscow And Kazan.zip"
+          },
+          {
+            "label": "2",
+            "color": "#ffffff",
+            "preview": "Moscow And Kazan 2.webp",
+            "file": "Moscow And Kazan 2.zip"
+          },
+          {
+            "label": "Kazan",
+            "color": "#ffffff",
+            "preview": "Moscow And Kazan Kazan.webp",
+            "file": "Moscow And Kazan Kazan.zip"
+          }
+        ],
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          },
+          {
+            "type": "source",
+            "url": "https://t.me/umbriferous01"
+          }
+        ],
+        "meta": {
+          "date": 1798585300,
+          "commit-sha": ""
         }
       }
     ],
@@ -49393,6 +49580,63 @@
         ],
         "meta": {
           "date": 1798520652
+        }
+      },
+      {
+        "name": "Arc Warden Sounds And Taunt",
+        "preview": "Arc Warden Sounds And Taunt.webp",
+        "file": "Arc Warden Sounds And Taunt.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "e3e3e3"
+          },
+          {
+            "type": "preview",
+            "url": "https://youtu.be/kUizgfaXj1E"
+          }
+        ],
+        "meta": {
+          "date": 1798585300,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Alchemist Taunt Malo Polovin",
+        "preview": "Alchemist Taunt Malo Polovin.webp",
+        "file": "Alchemist Taunt Malo Polovin.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Когда"
+          },
+          {
+            "type": "preview",
+            "url": "https://youtu.be/KivD2TW6jhg"
+          }
+        ],
+        "meta": {
+          "date": 1798585300,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Pudge Proshaet Teba",
+        "preview": "Pudge Proshaet Teba.webp",
+        "file": "Pudge Proshaet Teba.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Когда"
+          },
+          {
+            "type": "preview",
+            "url": "https://youtu.be/JY-h60LyBQk"
+          }
+        ],
+        "meta": {
+          "date": 1798585300,
+          "commit-sha": ""
         }
       }
     ],
