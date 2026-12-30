@@ -386,11 +386,11 @@
       }
 
       nav {
-        left: 50%;
+        left: calc(50% + 144px);
         right: auto;
         bottom: 24px;
         transform: translateX(-50%);
-        width: min(680px, 90vw);
+        width: min(680px, calc(100vw - 320px));
         border-radius: 40px
       }
     }
@@ -448,7 +448,7 @@
       const list = add('div', {});
       const draw = query => {
         list.textContent = '';
-        const found = names.filter(n => n.toLowerCase().includes(query.toLowerCase()));
+        const found = names.filter(n => n.toLowerCase().includes(query.toLowerCase())).sort((a, b) => (b === S[key]) - (a === S[key]));
         chips(found.map(n => [n, n]), v => v === S[key], v => { S[key] = v; }, list).classList.add('scroll');
       };
       search.oninput = () => { S[key] = ''; draw(search.value); };
@@ -835,6 +835,7 @@
         });
         const data = await upload(fd);
         status('Done', 1);
+        $('next').textContent = 'Sent';
         say('Submitted for review');
         if (data.prUrl) add('button', { textContent: 'Open pull request', onclick: () => tg.openLink(data.prUrl) }, $('msg'));
         $('next').disabled = true;
