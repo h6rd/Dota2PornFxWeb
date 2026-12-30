@@ -281,6 +281,41 @@
       accent-color: var(--p)
     }
 
+    .card img {
+      border-radius: 16px
+    }
+
+    .card small {
+      color: var(--dim);
+      overflow-wrap: anywhere
+    }
+
+    dl {
+      display: grid !important;
+      grid-template-columns: auto 1fr;
+      gap: 8px 16px;
+      margin: 0
+    }
+
+    dt {
+      color: var(--dim)
+    }
+
+    dd {
+      margin: 0;
+      overflow-wrap: anywhere
+    }
+
+    #progress {
+      margin-top: 16px
+    }
+
+    progress {
+      width: 100%;
+      height: 12px;
+      accent-color: var(--p)
+    }
+
     #msg {
       margin: 16px 0;
       color: var(--p);
@@ -370,6 +405,9 @@
       <h1 id="title"></h1>
       <div id="step"></div>
       <div id="captcha"></div>
+      <div id="progress" role="status" hidden><progress id="meter" max="1"></progress>
+        <p id="stage"></p>
+      </div>
       <p id="msg" role="status"></p>
     </main>
   </div>
@@ -498,6 +536,7 @@
       const entries = unzip(zip);
       const [path, vpk] = Object.entries(entries)[0];
       const clean = path.split('/').pop().replace(/[:*?"<>|\\\u0000-\u001f]|\.\./g, '_');
+      st.fileName = file.name;
       st.zip = new Blob([fflate.zipSync({ [clean]: vpk }, { level: 6 })]);
       if (image) await setImage(st, new File([image], 'preview', { type: imageType }));
       render();
@@ -663,11 +702,71 @@
       if (VIDEO.includes(cat)) field('video', 'YouTube preview link (optional)');
     }, () => (!HERO.includes(S.category) || S.hero) && (!SUB.includes(S.category) || S.mode === 'update' || S.sub)];
 
+    const size = bytes => (bytes / MB).toFixed(1) + ' MB';
+
     const sendStep = ['Review and send', () => {
-      const who = S.mode === 'new' ? `\nAuthor: ${S.author || 'Anonymous'}` : '\nAuthor stays unchanged';
-      add('p', { textContent: `${S.name}\nCategory: ${S.category} ${S.hero} ${S.sub}${who}` }).style.whiteSpace = 'pre-wrap';
+      used().forEach((st, i) => {
+        const card = add('div', { className: 'card' });
+        add('img', { src: URL.createObjectURL(st.preview), alt: 'Preview' }, card);
+        if (S.count > 1) add('b', { textContent: `Style ${i + 1}: ${st.label}` }, card);
+        add('small', { textContent: `${st.fileName} (${size(st.zip.size)} packed)` }, card);
+      });
+      const info = add('dl', { className: 'card' });
+      const extraName = S.extra || S.extraUrl;
+      const rows = [
+        ['Name', S.name],
+        ['Type', S.mode === 'update' ? 'Update' : 'New mod'],
+        ['Category', S.category],
+        ['Hero', HERO.includes(S.category) && S.hero],
+        ['Subcategory', S.mode === 'new' && S.sub],
+        ['Tags', Object.keys(S.tags).filter(t => S.tags[t]).join(', ')],
+        ['Author', S.mode === 'new' ? S.author || 'Anonymous' : 'Unchanged'],
+        ['Extra credit', S.extraMode !== 'none' && `${S.extraMode}: ${extraName}`],
+        ['Preview video', S.video]
+      ];
+      for (const [label, value] of rows) {
+        if (!value) continue;
+        add('dt', { textContent: label }, info);
+        add('dd', { textContent: value }, info);
+      }
       add('p', { textContent: 'By pressing “Send” you accept the upload terms.' });
     }, () => true];
+
+    function status(text, value) {
+      $('progress').hidden = false;
+      $('stage').textContent = text;
+      if (value === null) $('meter').removeAttribute('value');
+      else $('meter').value = value;
+    }
+
+    function upload(fd) {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        let timer;
+        const fail = message => { clearInterval(timer); reject(new Error(message)); };
+        xhr.open('POST', `${API}/api/submit`);
+        xhr.timeout = 600000;
+        xhr.upload.onprogress = e => {
+          if (e.lengthComputable) status(`Uploading ${Math.round(e.loaded / e.total * 100)}% (${size(e.loaded)} of ${size(e.total)})`, e.loaded / e.total);
+        };
+        xhr.upload.onload = () => {
+          const start = Date.now();
+          const tick = () => status(`Upload complete. Server is creating the submission: ${Math.round((Date.now() - start) / 1000)} s`, null);
+          tick();
+          timer = setInterval(tick, 1000);
+        };
+        xhr.onload = () => {
+          clearInterval(timer);
+          let data = {};
+          try { data = JSON.parse(xhr.responseText); } catch { }
+          if (xhr.status >= 200 && xhr.status < 300) resolve(data);
+          else fail(data.message || data.error || `Server error ${xhr.status}`);
+        };
+        xhr.onerror = () => fail('Network error. It is unknown whether the submission was created.');
+        xhr.ontimeout = () => fail('No response for 10 minutes. It is unknown whether the submission was created.');
+        xhr.send(fd);
+      });
+    }
 
     const flow = () => S.mode === 'new'
       ? [modeStep, vpkStep, imageStep, nameStep, authorStep, extraStep, categoryStep, detailStep, sendStep]
@@ -690,6 +789,7 @@
       if (changed) scrollTo(0, 0);
       $('step').textContent = '';
       say('');
+      $('progress').hidden = true;
       draw();
       $('next').textContent = last ? 'Send' : 'Next';
       $('back').hidden = step === 0;
@@ -701,7 +801,10 @@
       const captcha = turnstile.getResponse(widget);
       if (!captcha) return say('Complete the captcha');
       busy = true;
-      say('Sending...');
+      say('');
+      $('next').disabled = true;
+      $('next').textContent = 'Sending...';
+      status('Preparing...', null);
       try {
         const consent = await (await fetch(`${API}/api/consent`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ version: '1', accepted: true }) })).json();
         const known = Object.keys(C.MOD_AUTHOR).find(a => a.toLowerCase() === 'anonymous');
@@ -730,14 +833,17 @@
           fd.set(`modZip${n}`, st.zip, `${file}.zip`);
           fd.set(`preview${n}`, st.preview, `${file}.webp`);
         });
-        const res = await fetch(`${API}/api/submit`, { method: 'POST', body: fd });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.message || data.error);
+        const data = await upload(fd);
+        status('Done', 1);
         say('Submitted for review');
+        if (data.prUrl) add('button', { textContent: 'Open pull request', onclick: () => tg.openLink(data.prUrl) }, $('msg'));
         $('next').disabled = true;
         $('back').disabled = true;
       } catch (err) {
         say(err.message);
+        $('progress').hidden = true;
+        $('next').disabled = false;
+        $('next').textContent = 'Send';
         turnstile.reset(widget);
       }
       busy = false;
