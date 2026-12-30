@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Submit a mod</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
+  <script
+    type="importmap">{"imports":{"wasm-feature-detect":"https://cdn.jsdelivr.net/npm/wasm-feature-detect@1.8.0/dist/esm/index.js"}}</script>
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wght@8..144,400..800&display=swap">
+  <link rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0">
+  <style>
+    :root {
+      color-scheme: dark;
+      --p: #d0bcff;
+      --onp: #381e72;
+      --pc: #4f378b;
+      --onpc: #eaddff;
+      --sc: #4a4458;
+      --onsc: #e8def8;
+      --bg: #141218;
+      --c1: #1d1b20;
+      --c2: #211f26;
+      --c3: #2b2930;
+      --c4: #36343b;
+      --fg: #e6e0e9;
+      --dim: #cac4d0;
+      --line: #49454f;
+      --spring: cubic-bezier(.34, 1.56, .64, 1)
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    [hidden] {
+      display: none !important
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font: 16px/1.5 'Roboto Flex', system-ui, sans-serif
+    }
+
+    .app {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px 16px calc(112px + env(safe-area-inset-bottom))
+    }
+
+    #rail {
+      display: none
+    }
+
+    .bar {
+      display: flex;
+      gap: 4px;
+      margin: 4px 0 20px
+    }
+
+    .bar i {
+      flex: 1;
+      height: 8px;
+      border-radius: 8px;
+      background: var(--sc)
+    }
+
+    .bar i.done {
+      background: var(--p)
+    }
+
+    h1 {
+      font-size: clamp(32px, 8vw, 48px);
+      line-height: 1.1;
+      font-weight: 750;
+      letter-spacing: -.01em;
+      margin: 0 0 20px
+    }
+
+    #step {
+      display: flex;
+      flex-direction: column;
+      gap: 16px
+    }
+
+    #step.enter {
+      animation: in .35s var(--spring)
+    }
+
+    @keyframes in {
+      from {
+        opacity: 0;
+        transform: translateY(16px)
+      }
+    }
+
+    p {
+      margin: 0
+    }
+
+    .sym {
+      font-family: 'Material Symbols Rounded';
+      font-size: 24px;
+      line-height: 1;
+      overflow: hidden;
+      width: 1em;
+      white-space: nowrap
+    }
+
+    .card {
+      background: var(--c2);
+      border-radius: 28px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px
+    }
+
+    .drop {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      padding: 32px 16px;
+      border: 2px dashed var(--line);
+      border-radius: 28px;
+      background: var(--c1);
+      cursor: pointer;
+      transition: border-radius .3s var(--spring), background .2s
+    }
+
+    .drop:hover,
+    .drop.over {
+      background: var(--c3);
+      border-color: var(--p);
+      border-radius: 44px
+    }
+
+    .drop.done {
+      border-style: solid;
+      border-color: var(--pc);
+      background: var(--pc);
+      color: var(--onpc)
+    }
+
+    .drop .sym {
+      font-size: 44px
+    }
+
+    .drop b {
+      font-size: 18px;
+      overflow-wrap: anywhere
+    }
+
+    .drop small {
+      opacity: .8
+    }
+
+    .drop input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px
+    }
+
+    .drop:focus-within,
+    button:focus-visible {
+      outline: 3px solid var(--p);
+      outline-offset: 2px
+    }
+
+    .field {
+      display: block;
+      background: var(--c4);
+      border-radius: 16px 16px 4px 4px;
+      border-bottom: 2px solid var(--dim);
+      padding: 8px 16px 6px
+    }
+
+    .field:focus-within {
+      border-color: var(--p)
+    }
+
+    .field span {
+      display: block;
+      font-size: 12px;
+      color: var(--p)
+    }
+
+    .field input {
+      width: 100%;
+      background: none;
+      border: 0;
+      outline: 0;
+      color: var(--fg);
+      font: inherit;
+      padding: 2px 0
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px
+    }
+
+    .scroll {
+      max-height: 264px;
+      overflow: auto;
+      padding: 4px
+    }
+
+    button {
+      font: inherit;
+      font-weight: 550;
+      border: 0;
+      min-height: 48px;
+      padding: 10px 20px;
+      border-radius: 24px;
+      background: var(--c4);
+      color: var(--fg);
+      cursor: pointer;
+      transition: border-radius .3s var(--spring), transform .2s var(--spring)
+    }
+
+    button:active {
+      transform: scale(.94);
+      border-radius: 12px
+    }
+
+    button.on {
+      background: var(--p);
+      color: var(--onp);
+      border-radius: 14px
+    }
+
+    button:disabled {
+      opacity: .38;
+      cursor: default
+    }
+
+    input[type=color] {
+      width: 64px;
+      height: 48px;
+      border: 0;
+      padding: 0;
+      background: none
+    }
+
+    img {
+      width: 100%;
+      aspect-ratio: 16/9;
+      object-fit: cover;
+      border-radius: 28px
+    }
+
+    #msg {
+      margin: 16px 0;
+      color: var(--p);
+      min-height: 24px
+    }
+
+    nav {
+      position: fixed;
+      inset: auto 0 0;
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+      background: var(--c2);
+      border-radius: 28px 28px 0 0
+    }
+
+    nav button {
+      min-height: 56px;
+      font-size: 17px;
+      border-radius: 28px;
+      min-width: 112px
+    }
+
+    #next {
+      flex: 1;
+      max-width: 520px;
+      background: var(--p);
+      color: var(--onp)
+    }
+
+    @media(min-width:840px) {
+      .app {
+        display: grid;
+        grid-template-columns: 240px minmax(0, 680px);
+        gap: 48px;
+        justify-content: center;
+        padding-top: 40px
+      }
+
+      #rail {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        align-self: start;
+        position: sticky;
+        top: 24px;
+        background: var(--c1);
+        border-radius: 28px;
+        padding: 12px
+      }
+
+      #rail button {
+        text-align: left;
+        background: none;
+        color: var(--dim);
+        opacity: 1
+      }
+
+      #rail button.on {
+        background: var(--sc);
+        color: var(--onsc);
+        border-radius: 24px
+      }
+
+      .bar {
+        display: none
+      }
+
+      nav {
+        left: 50%;
+        right: auto;
+        bottom: 24px;
+        transform: translateX(-50%);
+        width: min(680px, 90vw);
+        border-radius: 40px
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app">
+    <aside id="rail" aria-label="Steps"></aside>
+    <main>
+      <div class="bar" id="bar"></div>
+      <h1 id="title"></h1>
+      <div id="step"></div>
+      <div id="captcha"></div>
+      <p id="msg" role="status"></p>
+    </main>
+  </div>
+  <nav><button id="back">Back</button><button id="next">Next</button></nav>
+  <script>
+    const API = 'https://uploader.hrdq.workers.dev';
+    const SITEKEY = '0x4AAAAAAE98FxEQ8HQ40ZH2';
+    const DATA = 'https://raw.githubusercontent.com/h6rd/Dota2PornFxWeb/main/assets/data/';
+    const HERO = ['heroes', 'hero-items', 'herofx', 'hero-sounds'];
+    const SUB = ['item-effects', 'creeps', 'creep-deny', 'parts'];
+    const HIDDEN = ['packs', 'cursors', 'tools', 'news', 'guides', 'sites', 'fonts'];
+    const VIDEO = ['sounds', 'hero-sounds', 'huds', 'ti-bp-effects'];
+    const tg = window.Telegram.WebApp;
+    const $ = id => document.getElementById(id);
+    const slot = () => ({ zip: null, preview: null, label: '', c1: '#c8442f', c2: '#ffffff', two: false });
+    const S = { mode: 'new', count: 1, slots: [slot(), slot(), slot()], name: '', authorMode: 'existing', author: '', authorUrl: '', extraMode: 'none', extraOld: true, extra: '', extraUrl: '', category: '', hero: '', sub: '', tags: {}, video: '' };
+    let C, M, step = 0, widget = null, busy = false;
+
+    function add(tag, props, parent = $('step')) {
+      const node = Object.assign(document.createElement(tag), props);
+      parent.appendChild(node);
+      return node;
+    }
+    function chips(items, isOn, pick, parent) {
+      const box = add('div', { className: 'chips' }, parent);
+      for (const [value, label] of items) {
+        add('button', { textContent: label, className: isOn(value) ? 'on' : '', onclick: () => { pick(value); render(); } }, box);
+      }
+      return box;
+    }
+    function field(key, label, target = S, parent) {
+      const wrap = add('label', { className: 'field' }, parent);
+      add('span', { textContent: label }, wrap);
+      return add('input', { value: target[key], oninput: e => { target[key] = e.target.value.trim(); } }, wrap);
+    }
+    function picker(key, names) {
+      const search = field(key, 'Search');
+      const list = add('div', {});
+      const draw = query => {
+        list.textContent = '';
+        const found = names.filter(n => n.toLowerCase().includes(query.toLowerCase()));
+        chips(found.map(n => [n, n]), v => v === S[key], v => { S[key] = v; }, list).classList.add('scroll');
+      };
+      search.oninput = () => { S[key] = ''; draw(search.value); };
+      draw('');
+    }
+    function drop(icon, title, hint, done, accept, onFile, parent) {
+      const zone = add('label', { className: done ? 'drop done' : 'drop' }, parent);
+      add('span', { className: 'sym', textContent: done ? 'check_circle' : icon }, zone);
+      add('b', { textContent: title }, zone);
+      add('small', { textContent: hint }, zone);
+      const run = file => { say('Processing...'); onFile(file).catch(err => say(err.message)); };
+      add('input', { type: 'file', accept, onchange: e => run(e.target.files[0]) }, zone);
+      zone.ondragover = e => { e.preventDefault(); zone.classList.add('over'); };
+      zone.ondragleave = () => zone.classList.remove('over');
+      zone.ondrop = e => { e.preventDefault(); zone.classList.remove('over'); run(e.dataTransfer.files[0]); };
+    }
+    function say(text) { $('msg').textContent = text; }
+
+    const MB = 1048576;
+    const check = (ok, message) => { if (!ok) throw new Error(message); };
+    const sha256 = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('');
+
+    function unzip(bytes) {
+      let count = 0, total = 0;
+      return fflate.unzipSync(bytes, {
+        filter: f => {
+          total += f.originalSize;
+          check(++count <= 1000, 'Too many files in the archive');
+          check(f.originalSize <= 100 * MB && total <= 250 * MB, 'The archive expands to too much data');
+          check(f.originalSize <= 200 * Math.max(f.size, 1), 'Suspicious compression ratio (possible zip bomb)');
+          check(!/^\/|(^|\/)\.\.(\/|$)/.test(f.name.replace(/\\/g, '/')), 'Unsafe path in the archive');
+          return !f.name.endsWith('/');
+        }
+      });
+    }
+
+    function checkVpk(vpk) {
+      check(vpk.length <= 50 * MB, 'VPK is larger than 50 MB');
+      check(vpk.length >= 12 && [0x34, 0x12, 0xaa, 0x55].every((b, i) => vpk[i] === b), 'Not a valid VPK');
+    }
+
+    function singleVpk(zip) {
+      const entries = unzip(zip);
+      const names = Object.keys(entries);
+      check(names.length === 1 && /\.vpk$/i.test(names[0]), 'The mod zip must contain exactly one .vpk');
+      checkVpk(entries[names[0]]);
+      return entries[names[0]];
+    }
+
+    async function setMod(st, file) {
+      st.zip = null;
+      if (!file) return;
+      check(file.size <= 100 * MB, 'File is larger than 100 MB');
+      const bytes = new Uint8Array(await file.arrayBuffer());
+      let zip, image, imageType;
+      if (/\.vpk$/i.test(file.name)) {
+        checkVpk(bytes);
+        zip = fflate.zipSync({ [file.name]: bytes }, { level: 6 });
+      } else {
+        check(/\.zip$/i.test(file.name), 'Choose a .vpk or .zip');
+        const entries = unzip(bytes);
+        const names = Object.keys(entries);
+        const find = re => names.find(n => re.test(n));
+        const inner = find(/\.zip$/i);
+        const hashes = find(/(^|\/)hash\.json$/i);
+        const imageName = find(/\.(webp|png|jpe?g)$/i);
+        image = entries[imageName];
+        imageType = /webp$/i.test(imageName) ? 'image/webp' : '';
+        if (inner || hashes) {
+          check(inner && hashes, 'A premod archive needs both the mod zip and hash.json');
+          zip = entries[inner];
+          const data = JSON.parse(new TextDecoder().decode(entries[hashes]));
+          check(await sha256(zip) === String(data.vpk_zip_hash).toLowerCase().trim(), 'Zip hash mismatch');
+          check(await sha256(singleVpk(zip)) === String(data.vpk_hash).toLowerCase().trim(), 'VPK hash mismatch');
+        } else if (image) {
+          const vpks = names.filter(n => /\.vpk$/i.test(n));
+          check(vpks.length === 1 && names.length === 2, 'The archive must contain only one .vpk and one image');
+          checkVpk(entries[vpks[0]]);
+          zip = fflate.zipSync({ [vpks[0].split('/').pop()]: entries[vpks[0]] }, { level: 6 });
+        } else {
+          singleVpk(bytes);
+          zip = bytes;
+        }
+      }
+      st.zip = new Blob([zip]);
+      if (image) await setImage(st, new File([image], 'preview', { type: imageType }));
+      render();
+    }
+
+    async function toWebp(canvas) {
+      const native = await new Promise(done => canvas.toBlob(done, 'image/webp', 0.86));
+      if (native?.type === 'image/webp') return native;
+      const { default: encode } = await import('https://cdn.jsdelivr.net/npm/@jsquash/webp@1.4.0/encode.js');
+      const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+      return new Blob([await encode(data, { quality: 86 })], { type: 'image/webp' });
+    }
+
+    async function setImage(st, file) {
+      st.preview = null;
+      if (!file) return;
+      check(file.size <= 30 * MB, 'The image is larger than 30 MB');
+      const img = await createImageBitmap(file);
+      if (file.type === 'image/webp' && file.size <= 8 * MB && img.width === 854 && img.height === 480) st.preview = file;
+      else {
+        say('Resizing...');
+        const canvas = Object.assign(document.createElement('canvas'), { width: 854, height: 480 });
+        const scale = Math.max(854 / img.width, 480 / img.height);
+        const w = img.width * scale, h = img.height * scale;
+        canvas.getContext('2d').drawImage(img, (854 - w) / 2, (480 - h) / 2, w, h);
+        st.preview = await toWebp(canvas);
+      }
+      render();
+    }
+
+    function catalog(category) {
+      const d = M[category];
+      const list = Array.isArray(d) ? d : (d?.groups || []).flatMap(g => g.mods || []);
+      return list.filter(m => /^[^\\/]+\.zip$/i.test(m.file || '') && !m.styles);
+    }
+
+    function prefill() {
+      const mod = catalog(S.category).find(m => m.name === S.name);
+      if (!mod) return;
+      const links = mod.links || [];
+      const extra = links.find(l => l.type === 'source' || l.type === 'modded');
+      const reg = extra?.type === 'source' ? C.MOD_SOURCES : C.MOD_AUTHOR;
+      const known = extra && Object.keys(reg).find(k => reg[k] === extra.url);
+      Object.assign(S, {
+        tags: { ...mod.tags }, video: links.find(l => l.type === 'preview')?.url || '',
+        extraMode: extra?.type || 'none', extraOld: !!known || !extra, extra: known || '', extraUrl: known ? '' : extra?.url || ''
+      });
+    }
+
+    const used = () => S.slots.slice(0, S.count);
+    const styleName = (st, i) => S.count > 1 ? ` (style ${i + 1}${st.label ? ': ' + st.label : ''})` : '';
+
+    const modeStep = ['What are we doing?', () => {
+      chips([['new', 'New mod'], ['update', 'Update a mod']], v => v === S.mode, v => {
+        Object.assign(S, { mode: v, count: 1, category: '', name: '', hero: '', sub: '', tags: {}, video: '', extraMode: 'none', extra: '', extraUrl: '' });
+      });
+      if (S.mode === 'new') {
+        add('p', { textContent: 'Number of styles' });
+        chips([[1, 'No styles'], [2, '2'], [3, '3']], v => v === S.count, v => { S.count = v; });
+      }
+    }, () => true];
+
+    const vpkStep = ['Mod file', () => used().forEach((st, i) => {
+      const card = S.count > 1 ? add('div', { className: 'card' }) : $('step');
+      drop('upload_file', st.zip ? `File ready${styleName(st, i)}` : `Choose a file${styleName(st, i)}`, '.vpk or .zip (including premod archives)', st.zip, '', f => setMod(st, f), card);
+      if (S.count < 2) return;
+      field('label', 'Style name (English)', st, card).maxLength = 24;
+      const row = add('div', { className: 'chips' }, card);
+      add('input', { type: 'color', value: st.c1, ariaLabel: 'First color', oninput: e => { st.c1 = e.target.value; } }, row);
+      if (st.two) add('input', { type: 'color', value: st.c2, ariaLabel: 'Second color', oninput: e => { st.c2 = e.target.value; } }, row);
+      add('button', { textContent: st.two ? 'Remove second color' : 'Add second color', onclick: () => { st.two = !st.two; render(); } }, row);
+    }), () => {
+      if (used().some(st => !st.zip)) return false;
+      if (S.count < 2) return true;
+      const labels = used().map(st => st.label.toLowerCase());
+      return labels.every(l => /^[a-z0-9 _.\-!]+$/.test(l)) && new Set(labels).size === S.count
+        && used().reduce((n, st) => n + st.zip.size, 0) <= 60 * 1048576;
+    }];
+
+    const imageStep = ['Preview image', () => used().forEach((st, i) => {
+      drop('image', `${st.preview ? 'Replace image' : 'Choose an image'}${styleName(st, i)}`, 'Any image, converted to 854×480 WebP', st.preview, 'image/*', f => setImage(st, f));
+      if (st.preview) add('img', { src: URL.createObjectURL(st.preview), alt: 'Preview' });
+    }), () => used().every(st => st.preview)];
+
+    const nameStep = ['Mod name', () => field('name', 'English letters and digits'),
+      () => S.name.length <= 30 && /^[a-zA-Z0-9]+([ -][a-zA-Z0-9]+)*$/.test(S.name)];
+
+    const authorStep = ['Author', () => {
+      chips([['existing', 'From the list'], ['new', 'New']], v => v === S.authorMode, v => { S.authorMode = v; S.author = ''; });
+      if (S.authorMode === 'existing') picker('author', Object.keys(C.MOD_AUTHOR).sort());
+      else { field('author', 'Nickname (empty = Anonymous)'); field('authorUrl', 'https:// link (optional)'); }
+    }, () => true];
+
+    const extraStep = ['Extra credit', () => {
+      const modes = [['none', 'None'], ['author', 'Co-author'], ['source', 'Source'], ['modded', 'Modded by']];
+      chips(modes.filter(m => S.mode === 'new' || m[0] !== 'author'), v => v === S.extraMode, v => { S.extraMode = v; S.extra = ''; S.extraUrl = ''; });
+      if (S.extraMode === 'none') return;
+      chips([[true, 'From the list'], [false, 'New']], v => v === S.extraOld, v => { S.extraOld = v; S.extra = ''; });
+      if (S.extraOld) picker('extra', Object.keys(S.extraMode === 'source' ? C.MOD_SOURCES : C.MOD_AUTHOR).sort());
+      else { field('extra', 'Name'); field('extraUrl', 'https:// link'); }
+    }, () => S.extraMode === 'none' || (S.extraOld ? S.extra : S.extraMode === 'source' ? S.extraUrl : S.extra)];
+
+    const categoryStep = ['Category', () => {
+      const list = C.categories.filter(c => !HIDDEN.includes(c.id));
+      chips(list.map(c => [c.id, `${c.emoji} ${C.translations.en[c.key] || c.id}`]), v => v === S.category,
+        v => { Object.assign(S, { category: v, hero: '', sub: '', tags: {}, video: '' }); if (S.mode === 'update') S.name = ''; });
+    }, () => S.category];
+
+    const targetStep = ['Which mod to update', () => picker('name', catalog(S.category).map(m => m.name).sort()),
+      () => catalog(S.category).some(m => m.name === S.name)];
+
+    const detailStep = ['Details', () => {
+      const cat = S.category;
+      if (HERO.includes(cat)) picker('hero', C.HEROES_LIST);
+      if (SUB.includes(cat) && S.mode === 'new') chips((M[cat]?.groups || []).filter(g => g.id).map(g => [g.id, g.name]), v => v === S.sub, v => { S.sub = v; });
+      const slots = C.slotTags[cat] || [];
+      const extra = Object.keys(C.TAG_CONFIGS[cat]?.map || {}).filter(t => !slots.includes(t) && !(t === 'sounds' && ['herofx', 'hero-items'].includes(cat)));
+      if (slots.length) chips(slots.map(t => [t, t]), t => S.tags[t], t => { slots.forEach(x => delete S.tags[x]); S.tags[t] = true; });
+      chips(extra.map(t => [t, C.TAG_CONFIGS[cat].map[t]]), t => S.tags[t], t => { if (S.tags[t]) delete S.tags[t]; else S.tags[t] = true; });
+      if (VIDEO.includes(cat)) field('video', 'YouTube preview link (optional)');
+    }, () => (!HERO.includes(S.category) || S.hero) && (!SUB.includes(S.category) || S.mode === 'update' || S.sub)];
+
+    const sendStep = ['Review and send', () => {
+      const who = S.mode === 'new' ? `\nAuthor: ${S.author || 'Anonymous'}` : '\nAuthor stays unchanged';
+      add('p', { textContent: `${S.name}\nCategory: ${S.category} ${S.hero} ${S.sub}${who}` }).style.whiteSpace = 'pre-wrap';
+      add('p', { textContent: 'By pressing “Send” you accept the upload terms.' });
+    }, () => true];
+
+    const flow = () => S.mode === 'new'
+      ? [modeStep, vpkStep, imageStep, nameStep, authorStep, extraStep, categoryStep, detailStep, sendStep]
+      : [modeStep, categoryStep, targetStep, vpkStep, imageStep, extraStep, detailStep, sendStep];
+
+    function render() {
+      const steps = flow();
+      const [title, draw] = steps[step];
+      const last = step === steps.length - 1;
+      $('title').textContent = title;
+      const changed = $('step').dataset.name !== title;
+      $('step').dataset.name = title;
+      $('step').classList.toggle('enter', changed);
+      $('bar').textContent = '';
+      $('rail').textContent = '';
+      steps.forEach(([name], i) => {
+        add('i', { className: i <= step ? 'done' : '' }, $('bar'));
+        add('button', { textContent: name, className: i === step ? 'on' : '', disabled: i > step, onclick: () => { if (!busy && !$('next').disabled) { step = i; render(); } } }, $('rail'));
+      });
+      if (changed) scrollTo(0, 0);
+      $('step').textContent = '';
+      say('');
+      draw();
+      $('next').textContent = last ? 'Send' : 'Next';
+      $('back').hidden = step === 0;
+      $('captcha').hidden = !last;
+      if (last && widget === null) widget = turnstile.render('#captcha', { sitekey: SITEKEY, action: 'submit_mod' });
+    }
+
+    async function send() {
+      const captcha = turnstile.getResponse(widget);
+      if (!captcha) return say('Complete the captcha');
+      busy = true;
+      say('Sending...');
+      try {
+        const consent = await (await fetch(`${API}/api/consent`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ version: '1', accepted: true }) })).json();
+        const known = Object.keys(C.MOD_AUTHOR).find(a => a.toLowerCase() === 'anonymous');
+        const fd = new FormData();
+        const fields = {
+          'cf-turnstile-response': captcha, consentToken: consent.token, mode: 'new', name: S.name, category: S.category,
+          hero: S.hero, subcategory: S.sub, tags: JSON.stringify(S.tags), previewVideo: S.video,
+          authorMode: S.author ? S.authorMode : known ? 'existing' : 'new', authorName: S.author || known || 'Anonymous',
+          authorUrl: S.authorUrl, extraMode: S.extraMode, tgInitData: tg.initData
+        };
+        if (S.extraMode !== 'none') Object.assign(fields, S.extraOld ? { extraExistingName: S.extra } : { extraName: S.extra, extraUrl: S.extraUrl });
+        if (S.mode === 'update') {
+          Object.assign(fields, { mode: 'update', existingName: S.name, subcategory: '' });
+          delete fields.authorMode;
+          delete fields.authorName;
+          delete fields.authorUrl;
+        }
+        if (S.count > 1) Object.assign(fields, {
+          styled: '1',
+          styles: JSON.stringify(used().map(st => ({ label: st.label, colors: st.two ? [st.c1, st.c2] : [st.c1] })))
+        });
+        for (const [key, value] of Object.entries(fields)) fd.set(key, value);
+        used().forEach((st, i) => {
+          const n = i ? i + 1 : '';
+          const file = i ? `${S.name} Style ${i + 1}` : S.name;
+          fd.set(`modZip${n}`, st.zip, `${file}.zip`);
+          fd.set(`preview${n}`, st.preview, `${file}.webp`);
+        });
+        const res = await fetch(`${API}/api/submit`, { method: 'POST', body: fd });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || data.error);
+        say('Submitted for review');
+        $('next').disabled = true;
+        $('back').disabled = true;
+      } catch (err) {
+        say(err.message);
+        turnstile.reset(widget);
+      }
+      busy = false;
+    }
+
+    $('back').onclick = () => { if (!busy) { step--; render(); } };
+    $('next').onclick = () => {
+      if (busy) return;
+      const steps = flow();
+      if (!steps[step][2]()) return say('Complete this step first');
+      if (step === steps.length - 1) return send();
+      if (steps[step] === targetStep) prefill();
+      step++;
+      render();
+    };
+
+    (async () => {
+      tg.ready();
+      tg.expand();
+      tg.setHeaderColor?.('#141218');
+      tg.setBackgroundColor?.('#141218');
+      [C, M] = await Promise.all(['constants.json', 'mods.json'].map(async f => (await fetch(DATA + f)).json()));
+      render();
+    })().catch(() => say('Could not load data, reopen the app'));
+  </script>
+</body>
+
+</html>
