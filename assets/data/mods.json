@@ -1,6 +1,26 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Enigma Black Hole",
+      "category": "heroes"
+    },
+    {
+      "name": "Lil Uzi Vert",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Pug Tree",
+      "category": "trees"
+    },
+    {
+      "name": "Spectre Crescent Huntress",
+      "category": "heroes"
+    },
+    {
+      "name": "Keeper Of The Light Bratan",
+      "category": "heroes"
+    },
+    {
       "name": "Moscow And Kazan",
       "category": "backgrounds"
     },
@@ -27964,6 +27984,64 @@
         "meta": {
           "date": 1798585300
         }
+      },
+      {
+        "name": "Keeper Of The Light Bratan",
+        "preview": "Keeper Of The Light Bratan.webp",
+        "file": "Keeper Of The Light Bratan.zip",
+        "tags": {
+          "effects": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "opiumseed"
+          }
+        ],
+        "meta": {
+          "date": 1798662007,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Spectre Crescent Huntress",
+        "preview": "Spectre Crescent Huntress.webp",
+        "file": "Spectre Crescent Huntress.zip",
+        "tags": {
+          "effects": true
+        },
+        "links": [
+          {
+            "type": "modded",
+            "url": "bldthx"
+          },
+          {
+            "type": "author",
+            "url": "Harlord"
+          }
+        ],
+        "meta": {
+          "date": 1798662007,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Enigma Black Hole",
+        "preview": "Enigma Black Hole.webp",
+        "file": "Enigma Black Hole.zip",
+        "tags": {
+          "effects": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "Mirik522"
+          }
+        ],
+        "meta": {
+          "date": 1798662007,
+          "commit-sha": ""
+        }
       }
     ],
     "shaders": [
@@ -30295,6 +30373,21 @@
         ],
         "meta": {
           "date": 1797040613
+        }
+      },
+      {
+        "name": "Pug Tree",
+        "preview": "Pug Tree.webp",
+        "file": "Pug Tree.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "danier"
+          }
+        ],
+        "meta": {
+          "date": 1798662007,
+          "commit-sha": ""
         }
       }
     ],
@@ -43642,6 +43735,21 @@
         ],
         "meta": {
           "date": 1798585300
+        }
+      },
+      {
+        "name": "Lil Uzi Vert",
+        "preview": "Lil Uzi Vert.webp",
+        "file": "Lil Uzi Vert.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "красивое уебище"
+          }
+        ],
+        "meta": {
+          "date": 1798662007,
+          "commit-sha": ""
         }
       }
     ],
