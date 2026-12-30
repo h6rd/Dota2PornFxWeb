@@ -4465,27 +4465,43 @@ async function loadData() {
         const isTimeout = e.name === 'AbortError';
         grid.innerHTML = `
             <div class="mirror-error">
-                <span class="material-symbols-rounded mirror-error-icon">cloud_off</span>
+                <div class="mirror-error-badge">
+                    <span class="material-symbols-rounded">cloud_off</span>
+                </div>
                 <div class="mirror-error-title">${isTimeout ? 'Connection timed out' : 'Failed to load data'}</div>
                 <div class="mirror-error-subtitle">
-                    ${isTimeout
-                ? 'Servers are taking too long<br>Try a VPN or one of the mirrors:'
-                : 'All data sources are unavailable<br>Try a VPN or one of the mirrors:'}
+                    ${isTimeout ? 'Servers are taking too long.' : 'All data sources are unavailable.'} Try a VPN or another way to get your mods.
                 </div>
-                <div class="mirror-error-links">
-                    <a href="https://d2pfx.netlify.app/" target="_blank" rel="noopener" class="mirror-error-btn mirror-error-btn--primary">
-                        d2pfx.netlify.app
-                        <span class="material-symbols-rounded">open_in_new</span>
-                    </a>
-                    <a href="https://d2pfx.vercel.app/" target="_blank" rel="noopener" class="mirror-error-btn mirror-error-btn--secondary">
-                        d2pfx.vercel.app
-                        <span class="material-symbols-rounded">open_in_new</span>
-                    </a>
-                   <a href="https://d2pfx.onrender.com/" target="_blank" rel="noopener" class="mirror-error-btn mirror-error-btn--secondary">
-                        d2pfx.onrender.com
-                        <span class="material-symbols-rounded">open_in_new</span>
-                    </a>
-                </div>
+                <section class="mirror-error-section">
+                    <div class="mirror-error-heading">Site mirrors</div>
+                    <div class="mirror-error-links">
+                        <a href="https://d2pfx.netlify.app/" target="_blank" rel="noopener" class="mirror-error-link">
+                            <span class="material-symbols-rounded">language</span>
+                            <span class="mirror-error-link-label">d2pfx.netlify.app</span>
+                            <span class="material-symbols-rounded">arrow_outward</span>
+                        </a>
+                        <a href="https://d2pfx.vercel.app/" target="_blank" rel="noopener" class="mirror-error-link">
+                            <span class="material-symbols-rounded">language</span>
+                            <span class="mirror-error-link-label">d2pfx.vercel.app</span>
+                            <span class="material-symbols-rounded">arrow_outward</span>
+                        </a>
+                    </div>
+                </section>
+                <section class="mirror-error-section">
+                    <div class="mirror-error-heading">Download with an app</div>
+                    <div class="mirror-error-apps">
+                        <a href="https://dota2modmanager.com/" target="_blank" rel="noopener" class="mirror-error-app">
+                            <img src="assets/previews/hueta/mod-manager.ico" class="mirror-error-app-icon" alt="">
+                            <span class="mirror-error-app-name">Mod Manager</span>
+                            <span class="material-symbols-rounded">download</span>
+                        </a>
+                        <a href="https://egezenn.github.io/dota2-minify/" target="_blank" rel="noopener" class="mirror-error-app">
+                            <img src="assets/previews/hueta/minify.ico" class="mirror-error-app-icon" alt="">
+                            <span class="mirror-error-app-name">Minify</span>
+                            <span class="material-symbols-rounded">download</span>
+                        </a>
+                    </div>
+                </section>
             </div>`;
     }
 }
