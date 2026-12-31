@@ -1,6 +1,22 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Ambient 44",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Ambient 33",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Muerta Kurumi Tokisaki",
+      "category": "heroes"
+    },
+    {
+      "name": "Cursed Spell Radius",
+      "category": "other"
+    },
+    {
       "name": "Poleteli Massa Mellstroy Match",
       "category": "sounds"
     },
@@ -28043,6 +28059,25 @@
         "meta": {
           "date": 1798662007
         }
+      },
+      {
+        "name": "Muerta Kurumi Tokisaki",
+        "preview": "Muerta Kurumi Tokisaki.webp",
+        "file": "Muerta Kurumi Tokisaki.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothbleed"
+          }
+        ],
+        "meta": {
+          "date": 1798681845,
+          "commit-sha": ""
+        }
       }
     ],
     "shaders": [
@@ -38390,6 +38425,21 @@
         "meta": {
           "date": 1798585300
         }
+      },
+      {
+        "name": "Cursed Spell Radius",
+        "preview": "Cursed Spell Radius.webp",
+        "file": "Cursed Spell Radius.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "YZT"
+          }
+        ],
+        "meta": {
+          "date": 1798681845,
+          "commit-sha": ""
+        }
       }
     ],
     "river": [
@@ -43749,6 +43799,50 @@
         ],
         "meta": {
           "date": 1798662007
+        }
+      },
+      {
+        "name": "Ambient 33",
+        "preview": "Ambient 33.webp",
+        "file": "Ambient 33.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          },
+          {
+            "type": "source",
+            "url": "https://t.me/umbriferous01"
+          }
+        ],
+        "meta": {
+          "date": 1798681845,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Ambient 44",
+        "preview": "Ambient 44.webp",
+        "file": "Ambient 44.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          },
+          {
+            "type": "source",
+            "url": "https://t.me/umbriferous01"
+          }
+        ],
+        "meta": {
+          "date": 1798681845,
+          "commit-sha": ""
         }
       }
     ],
