@@ -2316,6 +2316,11 @@ function setupRecentlyAdded() {
                     }
                 }
 
+                if (!compact && !track.children.length && window.matchMedia('(min-width: 768px)').matches) {
+                    const badge = newCard.querySelector('.dl-count');
+                    if (badge) newCard.querySelector('.card-buttons-group')?.appendChild(badge);
+                }
+
                 const linkButtonElements = newCard.querySelectorAll('.link-button');
                 linkButtonElements.forEach(button => {
                     button.addEventListener('click', (e) => {
