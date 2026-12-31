@@ -1,6 +1,22 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Ambient 34",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Ambient 22",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Kaneki Na Stule",
+      "category": "backgrounds"
+    },
+    {
+      "name": "Tinker Blueprint",
+      "category": "heroes"
+    },
+    {
       "name": "Ambient 44",
       "category": "backgrounds"
     },
@@ -28077,6 +28093,25 @@
         "meta": {
           "date": 1798681845
         }
+      },
+      {
+        "name": "Tinker Blueprint",
+        "preview": "Tinker Blueprint.webp",
+        "file": "Tinker Blueprint.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "Mirik522"
+          }
+        ],
+        "meta": {
+          "date": 1798746811,
+          "commit-sha": ""
+        }
       }
     ],
     "shaders": [
@@ -43839,6 +43874,68 @@
         ],
         "meta": {
           "date": 1798681845
+        }
+      },
+      {
+        "name": "Kaneki Na Stule",
+        "preview": "Kaneki Na Stule.webp",
+        "file": "Kaneki Na Stule.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "turboglist"
+          }
+        ],
+        "meta": {
+          "date": 1798746811,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Ambient 22",
+        "preview": "Ambient 22.webp",
+        "file": "Ambient 22.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          },
+          {
+            "type": "source",
+            "url": "https://t.me/umbriferous01"
+          }
+        ],
+        "meta": {
+          "date": 1798746811,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Ambient 34",
+        "preview": "Ambient 34.webp",
+        "file": "Ambient 34.zip",
+        "tags": {
+          "video": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "gothprince"
+          },
+          {
+            "type": "source",
+            "url": "https://t.me/umbriferous01"
+          }
+        ],
+        "meta": {
+          "date": 1798746811,
+          "commit-sha": ""
         }
       }
     ],
