@@ -1,6 +1,10 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Compiler",
+      "category": "tools"
+    },
+    {
       "name": "Ambient 34",
       "category": "backgrounds"
     },
@@ -699,10 +703,6 @@
     {
       "name": "Material You Interface",
       "category": "parts"
-    },
-    {
-      "name": "Compiler",
-      "category": "tools"
     },
     {
       "name": "Dark Willow Fanat Vocaloidov",
