@@ -1,6 +1,22 @@
 {
   "recentlyAddedMods": [
     {
+      "name": "Void Spirit Cosmic Lord",
+      "category": "heroes"
+    },
+    {
+      "name": "Verity Juggernaut",
+      "category": "heroes"
+    },
+    {
+      "name": "Beastmaster Opa Y Menya Toje",
+      "category": "hero-sounds"
+    },
+    {
+      "name": "Pudge Arcana Ru",
+      "category": "hero-sounds"
+    },
+    {
       "name": "Compiler",
       "category": "tools"
     },
@@ -28107,6 +28123,43 @@
         "meta": {
           "date": 1798746811
         }
+      },
+      {
+        "name": "Verity Juggernaut",
+        "preview": "Verity Juggernaut.webp",
+        "file": "Verity Juggernaut.zip",
+        "tags": {
+          "effects": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "пенис"
+          }
+        ],
+        "meta": {
+          "date": 1798883205,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Void Spirit Cosmic Lord",
+        "preview": "Void Spirit Cosmic Lord.webp",
+        "file": "Void Spirit Cosmic Lord.zip",
+        "tags": {
+          "effects": true,
+          "icons": true
+        },
+        "links": [
+          {
+            "type": "author",
+            "url": "Akvyla"
+          }
+        ],
+        "meta": {
+          "date": 1798883205,
+          "commit-sha": ""
+        }
       }
     ],
     "shaders": [
@@ -49895,6 +49948,48 @@
         ],
         "meta": {
           "date": 1798585300
+        }
+      },
+      {
+        "name": "Pudge Arcana Ru",
+        "preview": "Pudge Arcana Ru.webp",
+        "file": "Pudge Arcana Ru.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "Swin-РукаBlood"
+          },
+          {
+            "type": "preview",
+            "url": "https://www.youtube.com/watch?v=nDGN9xzilJA"
+          }
+        ],
+        "meta": {
+          "date": 1798883205,
+          "commit-sha": ""
+        }
+      },
+      {
+        "name": "Beastmaster Opa Y Menya Toje",
+        "preview": "Beastmaster Opa Y Menya Toje.webp",
+        "file": "Beastmaster Opa Y Menya Toje.zip",
+        "links": [
+          {
+            "type": "author",
+            "url": "atleastasdeepasthepacificocean"
+          },
+          {
+            "type": "author",
+            "url": "barhat3b3t"
+          },
+          {
+            "type": "preview",
+            "url": "https://youtu.be/7Z0cE9k1Z-8"
+          }
+        ],
+        "meta": {
+          "date": 1798883205,
+          "commit-sha": ""
         }
       }
     ],
