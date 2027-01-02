@@ -1,10 +1,10 @@
 {
   "Egezenn/dota2-minify": {
-    "version": "Minify-v2.0.2",
+    "version": "Minify-v2.0.3",
     "hashes": {
-      "Minify-Portable-v2.0.2.exe": "4ccbaa6e35f8899a2c81952b0d495b6c3e2e6629894fdee7a8e3bea0f1b2133b",
-      "Minify-Setup-v2.0.2.exe": "f846c4b7c7c0722f96e1a90734bc61ea83b4108057e3b0e39364c9a304a4f87d",
-      "Minify-v2.0.2-linux.zip": "9423060cd5c1d1f2a8c1be6fabbff6e85bbd260315b9418f46ebf96b472fb0fc"
+      "Minify-Portable-v2.0.3.exe": "aafbc5048d21927459d02757bb66295b1c5f3b968fffaac90b337c6d1704231a",
+      "Minify-Setup-v2.0.3.exe": "e2248f7c0c9d4f9466c22ca59370dcb10a14f5cc7248cdf9f2591fa05efc293e",
+      "Minify-v2.0.3-linux.zip": "aa9baf0e29281c2e14afefae912d84b2018f9b997b56b3331fb6b8733a9b6e3b"
     }
   },
   "TheFleece/dota2-mod-manager": {
