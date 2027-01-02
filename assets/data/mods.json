@@ -113,10 +113,6 @@
       "category": "heroes"
     },
     {
-      "name": "Mellstroy You Are Ready",
-      "category": "sounds"
-    },
-    {
       "name": "Clown Ping Nemestice 2021",
       "category": "pings"
     },
@@ -49386,24 +49382,6 @@
         }
       },
       {
-        "name": "No Homo Largo",
-        "preview": "No Homo Largo.webp",
-        "file": "No Homo Largo.zip",
-        "links": [
-          {
-            "type": "author",
-            "url": "Tom Snus"
-          },
-          {
-            "type": "author",
-            "url": "Choni"
-          }
-        ],
-        "meta": {
-          "date": 1797226106
-        }
-      },
-      {
         "name": "Alchemist Glamournfc2000",
         "preview": "Alchemist Glamournfc2000.webp",
         "file": "Alchemist Glamournfc2000.zip",
@@ -50664,20 +50642,6 @@
           {
             "type": "preview",
             "url": "https://www.youtube.com/watch?v=E9XM8C_YK4k"
-          }
-        ],
-        "meta": {
-          "date": 1798520652
-        }
-      },
-      {
-        "name": "Mellstroy You Are Ready",
-        "preview": "Mellstroy You Are Ready.webp",
-        "file": "Mellstroy You Are Ready.zip",
-        "links": [
-          {
-            "type": "author",
-            "url": "Шарбек Гульвижинов"
           }
         ],
         "meta": {
